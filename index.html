@@ -609,6 +609,10 @@
                         <div class="text-xs font-bold text-slate-400 mb-1.5 px-1">タグ</div>
                         <div id="taskTagList" class="flex flex-wrap lg:flex-col gap-1.5"></div>
                     </div>
+                    <div>
+                        <div class="text-xs font-bold text-slate-400 mb-1.5 px-1">年間の記録</div>
+                        <button type="button" onclick="openYearExport()" class="flex items-center gap-2 font-bold text-sm px-3.5 py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-600 transition touch-target lg:w-full text-left"><i class="fa-solid fa-file-excel text-teal-600"></i> エクセルで出力</button>
+                    </div>
                 </aside>
 
                 <div class="flex-1 w-full min-w-0 space-y-3">
@@ -625,6 +629,21 @@
             </div>
             <div id="taskPopup" class="hidden fixed z-50"></div>
             <div id="calEventPopup" class="hidden fixed z-50"></div>
+            <div id="yearExportModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(15,23,42,.45)">
+                <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-5 space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <h3 class="font-black text-lg text-slate-800"><i class="fa-solid fa-file-excel text-teal-600"></i> 年間の記録を出力</h3>
+                        <button type="button" onclick="closeYearExport()" class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 transition"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <p class="text-sm text-slate-500">選んだ年度（4月〜3月）のタスクと、Googleカレンダー「拓海の仕事」の予定を、エクセルファイルでダウンロードします。</p>
+                    <label class="block">
+                        <span class="text-xs font-bold text-slate-400">年度</span>
+                        <select id="yearExportSelect" class="mt-1 w-full border-2 border-slate-200 rounded-xl px-3 py-2.5 font-bold text-slate-700 bg-white"></select>
+                    </label>
+                    <p id="yearExportStatus" class="text-sm font-bold text-teal-600 min-h-[1.25rem]"></p>
+                    <button type="button" id="yearExportBtn" onclick="downloadYearExport()" class="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold rounded-xl px-4 py-3 transition touch-target"><i class="fa-solid fa-download"></i> 出力する</button>
+                </div>
+            </div>
         </div>
 
         <!-- タスク追加・編集ビュー -->
@@ -2864,6 +2883,247 @@
         }
         document.addEventListener('click', (e) => { if (calEventPopupData && !(e.target && e.target.closest && e.target.closest('#calEventPopup'))) closeCalEventPopup(); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && calEventPopupData) closeCalEventPopup(); });
+        // ===== 年間の記録（エクセル出力） =====
+        function yearExportFiscalStart(date) { const d = date || new Date(); return d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; }
+        function openYearExport() {
+            const sel = document.getElementById('yearExportSelect');
+            if (sel) {
+                const cur = yearExportFiscalStart(new Date());
+                let opts = '';
+                for (let y = cur + 1; y >= cur - 3; y--) opts += '<option value="' + y + '"' + (y === cur ? ' selected' : '') + '>' + y + '年度（' + y + '年4月〜' + (y + 1) + '年3月）</option>';
+                sel.innerHTML = opts;
+            }
+            const st = document.getElementById('yearExportStatus');
+            if (st) st.textContent = '';
+            document.getElementById('yearExportModal').classList.remove('hidden');
+        }
+        function closeYearExport() { document.getElementById('yearExportModal').classList.add('hidden'); }
+        function yearTaskDate(t) {
+            if (t.due) return t.due;
+            if (t.start) return t.start;
+            if (t.doneAt) return taskDateStr(new Date(t.doneAt));
+            return '';
+        }
+        function collectYearTasks(fy) {
+            const from = fy + '-04-01', to = (fy + 1) + '-03-31';
+            return schoolTasks.filter(t => { const d = yearTaskDate(t); return d && d >= from && d <= to; })
+                .slice().sort((a, b) => { const da = yearTaskDate(a), db = yearTaskDate(b); return da < db ? -1 : (da > db ? 1 : (a.createdAt || 0) - (b.createdAt || 0)); });
+        }
+        async function fetchYearEvents(fy, onProgress) {
+            const cfg = taskCalCfg();
+            if (!cfg) return null;
+            const seen = {};
+            const out = [];
+            let okCount = 0;
+            for (let i = 0; i < 12; i++) {
+                const y = fy + Math.floor((3 + i) / 12), m = (3 + i) % 12;
+                const mm = String(m + 1).padStart(2, '0');
+                const from = y + '-' + mm + '-01';
+                const to = y + '-' + mm + '-' + String(new Date(y, m + 1, 0).getDate()).padStart(2, '0');
+                try {
+                    const res = await fetch(cfg.url + '?token=' + encodeURIComponent(cfg.token || '') + '&action=calEvents&from=' + from + '&to=' + to);
+                    const json = await res.json();
+                    if (json && json.ok && Array.isArray(json.events)) {
+                        okCount++;
+                        json.events.forEach(ev => { if (ev.calName === '拓海の仕事' && !seen[ev.id]) { seen[ev.id] = 1; out.push(ev); } });
+                    }
+                } catch (e) {}
+                if (onProgress) onProgress(i + 1);
+            }
+            if (!okCount) return null;
+            out.sort((a, b) => (a.start < b.start ? -1 : (a.start > b.start ? 1 : 0)));
+            return out;
+        }
+        // --- 最小構成のxlsx（圧縮なしZIP）を作る ---
+        const XLSX_CRC_TABLE = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; } return t; })();
+        function xlsxCrc32(bytes) { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = XLSX_CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+        function xlsxEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function xlsxColName(n) { let s = ''; n++; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; }
+        function xlsxSheetXml(rows, widths) {
+            let cols = '';
+            (widths || []).forEach((w, i) => { cols += '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; });
+            let body = '';
+            rows.forEach((row, ri) => {
+                body += '<row r="' + (ri + 1) + '"' + (row.h ? ' ht="' + row.h + '" customHeight="1"' : '') + '>';
+                (row.cells || []).forEach((cell, ci) => {
+                    if (!cell) return;
+                    const ref = xlsxColName(ci) + (ri + 1);
+                    const st = cell.s != null ? ' s="' + cell.s + '"' : '';
+                    if (cell.n != null) body += '<c r="' + ref + '"' + st + '><v>' + cell.n + '</v></c>';
+                    else body += '<c r="' + ref + '"' + st + ' t="inlineStr"><is><t xml:space="preserve">' + xlsxEsc(cell.v) + '</t></is></c>';
+                });
+                body += '</row>';
+            });
+            return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + cols + '</cols><sheetData>' + body + '</sheetData></worksheet>';
+        }
+        const XLSX_STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            + '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="15"/><name val="Calibri"/></font></fonts>'
+            + '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9D9D9"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFBDD7EE"/></patternFill></fill></fills>'
+            + '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border></borders>'
+            + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+            + '<cellXfs count="7">'
+            + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+            + '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0"/>'
+            + '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+            + '<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf>'
+            + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'
+            + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>'
+            + '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'
+            + '</cellXfs><cellStyles count="1"><cellStyle name="標準" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+        function xlsxZip(files) {
+            const enc = new TextEncoder();
+            const chunks = [];
+            const central = [];
+            let offset = 0;
+            const push = b => { chunks.push(b); offset += b.length; };
+            files.forEach(f => {
+                const name = enc.encode(f.name);
+                const data = enc.encode(f.content);
+                const crc = xlsxCrc32(data);
+                const local = new DataView(new ArrayBuffer(30));
+                local.setUint32(0, 0x04034b50, true);
+                local.setUint16(4, 20, true);
+                local.setUint16(6, 0x0800, true);
+                local.setUint32(14, crc, true);
+                local.setUint32(18, data.length, true);
+                local.setUint32(22, data.length, true);
+                local.setUint16(26, name.length, true);
+                const start = offset;
+                push(new Uint8Array(local.buffer)); push(name); push(data);
+                const cen = new DataView(new ArrayBuffer(46));
+                cen.setUint32(0, 0x02014b50, true);
+                cen.setUint16(4, 20, true); cen.setUint16(6, 20, true);
+                cen.setUint16(8, 0x0800, true);
+                cen.setUint16(14, 0x21, true);
+                cen.setUint32(16, crc, true);
+                cen.setUint32(20, data.length, true);
+                cen.setUint32(24, data.length, true);
+                cen.setUint16(28, name.length, true);
+                cen.setUint32(42, start, true);
+                central.push({ head: new Uint8Array(cen.buffer), name: name });
+            });
+            const cenStart = offset;
+            central.forEach(c => { push(c.head); push(c.name); });
+            const cenSize = offset - cenStart;
+            const end = new DataView(new ArrayBuffer(22));
+            end.setUint32(0, 0x06054b50, true);
+            end.setUint16(8, files.length, true);
+            end.setUint16(10, files.length, true);
+            end.setUint32(12, cenSize, true);
+            end.setUint32(16, cenStart, true);
+            push(new Uint8Array(end.buffer));
+            const total = new Uint8Array(offset);
+            let p = 0;
+            chunks.forEach(c => { total.set(c, p); p += c.length; });
+            return total;
+        }
+        function xlsxDateLabel(dateStr) { const d = new Date(dateStr + 'T00:00:00'); return isNaN(d) ? (dateStr || '') : (d.getMonth() + 1) + '/' + d.getDate() + '（' + TASK_WD[d.getDay()] + '）'; }
+        function xlsxDateShort(dateStr) { const d = new Date(dateStr + 'T00:00:00'); return isNaN(d) ? '' : (d.getMonth() + 1) + '/' + d.getDate(); }
+        function buildYearXlsx(fy, tasks, events) {
+            const monthKeys = [];
+            for (let i = 0; i < 12; i++) { const y = fy + Math.floor((3 + i) / 12), m = (3 + i) % 12; monthKeys.push({ y: y, m: m, key: y + '-' + String(m + 1).padStart(2, '0'), label: y + '年' + (m + 1) + '月' }); }
+            const taskMonth = {}, evMonth = {};
+            tasks.forEach(t => { const k = yearTaskDate(t).slice(0, 7); if (!taskMonth[k]) taskMonth[k] = { n: 0, done: 0 }; taskMonth[k].n++; if (t.done) taskMonth[k].done++; });
+            if (events) events.forEach(ev => { const d = new Date(ev.start); if (isNaN(d)) return; const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); evMonth[k] = (evMonth[k] || 0) + 1; });
+            // 概要
+            const doneCount = tasks.filter(t => t.done).length;
+            const sumRows = [
+                { cells: [{ v: fy + '年度 年間の記録', s: 1 }], h: 26 },
+                { cells: [{ v: '期間：' + fy + '年4月1日 〜 ' + (fy + 1) + '年3月31日' }] },
+                { cells: [{ v: 'タスク：全' + tasks.length + '件（完了 ' + doneCount + '件）／ 予定（拓海の仕事）：' + (events ? '全' + events.length + '件' : '取得できませんでした') }] },
+                { cells: [] },
+                { cells: [{ v: '月', s: 2 }, { v: 'タスク（件）', s: 2 }, { v: 'うち完了（件）', s: 2 }, { v: '予定（件）', s: 2 }] }
+            ];
+            monthKeys.forEach(mk => { const tm = taskMonth[mk.key] || { n: 0, done: 0 }; sumRows.push({ cells: [{ v: mk.label, s: 4 }, { n: tm.n, s: 5 }, { n: tm.done, s: 5 }, { n: evMonth[mk.key] || 0, s: 5 }] }); });
+            sumRows.push({ cells: [{ v: '合計', s: 6 }, { n: tasks.length, s: 5 }, { n: doneCount, s: 5 }, { n: events ? events.length : 0, s: 5 }] });
+            // タスク一覧
+            const priLabel = p => p === 'high' || p === true ? '高' : p === 'mid' ? '中' : p === 'low' ? '低' : '—';
+            const taskRows = [{ cells: [{ v: '日付', s: 2 }, { v: 'タイトル', s: 2 }, { v: '状態', s: 2 }, { v: '完了日', s: 2 }, { v: '優先度', s: 2 }, { v: 'タグ', s: 2 }, { v: 'サブタスク', s: 2 }] }];
+            let curMonth = '';
+            tasks.forEach(t => {
+                const d = yearTaskDate(t);
+                const mk = d.slice(0, 7);
+                if (mk !== curMonth) { curMonth = mk; const md = new Date(d + 'T00:00:00'); const cnt = (taskMonth[mk] || { n: 0 }).n; taskRows.push({ cells: [{ v: md.getFullYear() + '年' + (md.getMonth() + 1) + '月（' + cnt + '件）', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 }] }); }
+                const dateCell = (t.start && t.due && t.start !== t.due) ? xlsxDateShort(t.start) + '〜' + xlsxDateLabel(t.due) : xlsxDateLabel(d);
+                const subs = (Array.isArray(t.subtasks) ? t.subtasks : []).map(st => (st.done ? '☑ ' : '☐ ') + (st.title || '') + (st.due ? '（' + xlsxDateShort(st.due) + 'まで）' : '')).join('\n');
+                taskRows.push({ cells: [
+                    { v: dateCell, s: 4 },
+                    { v: t.title || '', s: 4 },
+                    { v: t.done ? '完了' : '未完了', s: 5 },
+                    { v: t.doneAt ? xlsxDateLabel(taskDateStr(new Date(t.doneAt))) : '', s: 5 },
+                    { v: priLabel(t.priority), s: 5 },
+                    { v: (Array.isArray(t.tags) ? t.tags : []).join('、'), s: 4 },
+                    { v: subs, s: 4 }
+                ] });
+            });
+            if (!tasks.length) taskRows.push({ cells: [{ v: 'この年度のタスクはありません。', s: 4 }] });
+            // 予定一覧
+            const evRows = [{ cells: [{ v: '日付', s: 2 }, { v: '曜日', s: 2 }, { v: '時刻', s: 2 }, { v: 'タイトル', s: 2 }, { v: '場所', s: 2 }] }];
+            if (!events) {
+                evRows.push({ cells: [{ v: '予定を取得できませんでした。通信の状態を確認して、もう一度出力してください。', s: 4 }] });
+            } else {
+                let curM = '';
+                events.forEach(ev => {
+                    const s = new Date(ev.start), e = new Date(ev.end);
+                    if (isNaN(s) || isNaN(e)) return;
+                    const sd = calEvDayStart(s);
+                    let ed = calEvDayStart(e);
+                    if (ev.allDay || e.getTime() === ed.getTime()) ed.setDate(ed.getDate() - 1);
+                    if (ed < sd) ed = new Date(sd);
+                    const mk = sd.getFullYear() + '-' + String(sd.getMonth() + 1).padStart(2, '0');
+                    if (mk !== curM) { curM = mk; evRows.push({ cells: [{ v: sd.getFullYear() + '年' + (sd.getMonth() + 1) + '月（' + (evMonth[mk] || 0) + '件）', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 }] }); }
+                    const dateCell = taskDateStr(ed) !== taskDateStr(sd) ? (sd.getMonth() + 1) + '/' + sd.getDate() + '〜' + (ed.getMonth() + 1) + '/' + ed.getDate() : (sd.getMonth() + 1) + '/' + sd.getDate();
+                    evRows.push({ cells: [
+                        { v: dateCell, s: 5 },
+                        { v: TASK_WD[sd.getDay()], s: 5 },
+                        { v: ev.allDay ? '終日' : calEvTimeLabel(s) + '〜' + calEvTimeLabel(e), s: 5 },
+                        { v: ev.title || '', s: 4 },
+                        { v: ev.location || '', s: 4 }
+                    ] });
+                });
+                if (!events.length) evRows.push({ cells: [{ v: 'この年度の予定はありません。', s: 4 }] });
+            }
+            const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+            const rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+            const workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="概要" sheetId="1" r:id="rId1"/><sheet name="タスク一覧" sheetId="2" r:id="rId2"/><sheet name="予定一覧" sheetId="3" r:id="rId3"/></sheets></workbook>';
+            const workbookRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+            return xlsxZip([
+                { name: '[Content_Types].xml', content: contentTypes },
+                { name: '_rels/.rels', content: rootRels },
+                { name: 'xl/workbook.xml', content: workbook },
+                { name: 'xl/_rels/workbook.xml.rels', content: workbookRels },
+                { name: 'xl/styles.xml', content: XLSX_STYLES },
+                { name: 'xl/worksheets/sheet1.xml', content: xlsxSheetXml(sumRows, [16, 14, 16, 12]) },
+                { name: 'xl/worksheets/sheet2.xml', content: xlsxSheetXml(taskRows, [18, 40, 9, 14, 9, 18, 44]) },
+                { name: 'xl/worksheets/sheet3.xml', content: xlsxSheetXml(evRows, [16, 7, 15, 44, 22]) }
+            ]);
+        }
+        async function downloadYearExport() {
+            const sel = document.getElementById('yearExportSelect');
+            const fy = sel ? parseInt(sel.value, 10) : yearExportFiscalStart(new Date());
+            const status = document.getElementById('yearExportStatus');
+            const btn = document.getElementById('yearExportBtn');
+            if (btn) btn.disabled = true;
+            try {
+                if (status) status.textContent = '予定を読み込んでいます…';
+                const tasks = collectYearTasks(fy);
+                const events = await fetchYearEvents(fy, n => { if (status) status.textContent = '予定を読み込んでいます…（' + n + '/12か月）'; });
+                const bytes = buildYearXlsx(fy, tasks, events);
+                const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = '年間の記録_' + fy + '年度.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+                if (status) status.textContent = 'ダウンロードしました（タスク' + tasks.length + '件' + (events ? '・予定' + events.length + '件' : '・予定は取得できませんでした') + '）';
+            } catch (e) {
+                if (status) status.textContent = '出力に失敗しました。もう一度試してください。';
+            }
+            if (btn) btn.disabled = false;
+        }
         function renderTaskCalendar() {
             const wrap = document.getElementById('taskCalendarView');
             if (!wrap) return;
