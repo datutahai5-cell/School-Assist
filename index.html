@@ -2132,7 +2132,7 @@
         function subtaskDueHtml(st, parentDone) {
             if (!st || !st.due) return '';
             const overdue = !st.done && !parentDone && st.due < taskTodayStr();
-            return '<span class="text-[11px] font-bold shrink-0 ' + ((st.done || parentDone) ? 'text-slate-400' : (overdue ? 'text-red-500' : 'text-slate-500')) + '">' + escapeHtml(taskStartLabel(st.due)) + 'まで</span>';
+            return '<span class="text-[11px] font-bold shrink-0 ' + ((st.done || parentDone) ? 'text-slate-400' : (overdue ? 'text-red-600' : 'text-red-500')) + '">' + escapeHtml(taskStartLabel(st.due)) + 'まで</span>';
         }
         function clearTaskDrive() {
             const u = document.getElementById('taskDriveUrlInput'); if (u) u.value = '';
