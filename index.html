@@ -584,9 +584,9 @@
         <!-- VIEW: TASKS -->
         <div id="view-tasks" class="hidden space-y-4">
             <header class="bg-indigo-500 text-white rounded-2xl p-3 sm:p-4 shadow-md flex flex-wrap justify-between items-center gap-3">
-                <button onclick="showHomeView()" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 rounded-xl px-3 py-2 font-bold text-sm transition touch-target">
+                <button onclick="backFromTasks()" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 rounded-xl px-3 py-2 font-bold text-sm transition touch-target">
                     <i class="fa-solid fa-arrow-left"></i>
-                    <span>ホームへ戻る</span>
+                    <span id="taskBackLabel">ホームへ戻る</span>
                 </button>
                 <h2 class="text-xl sm:text-2xl font-bold flex items-center gap-2">
                     <i class="fa-solid fa-list-check"></i> タスク
@@ -819,6 +819,10 @@
                     <button type="button" onclick="showMemosView()" class="bg-teal-500 hover:bg-teal-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 touch-target shadow-sm">
                         <i class="fa-solid fa-pen-to-square"></i>
                         <span>メモ</span>
+                    </button>
+                    <button type="button" onclick="showTasksView()" class="bg-indigo-500 hover:bg-indigo-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 touch-target shadow-sm">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>タスク</span>
                     </button>
                     <div class="relative">
                     <button id="weekMenuBtn" type="button" onclick="toggleWeekMenu(event)" class="bg-white/20 hover:bg-white/30 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 touch-target">
@@ -1849,7 +1853,17 @@
             renderRenrakuTargets();
         }
 
+        let taskReturnView = 'home';
+        function backFromTasks() {
+            if (taskReturnView === 'detail') showDetailView();
+            else showHomeView();
+        }
+
         function showTasksView() {
+            if (!document.getElementById('view-detail').classList.contains('hidden')) taskReturnView = 'detail';
+            else if (!document.getElementById('view-home').classList.contains('hidden')) taskReturnView = 'home';
+            const taskBackLbl = document.getElementById('taskBackLabel');
+            if (taskBackLbl) taskBackLbl.textContent = taskReturnView === 'detail' ? '週案管理へ戻る' : 'ホームへ戻る';
             document.getElementById('view-task-form').classList.add('hidden');
             document.getElementById('view-memos').classList.add('hidden');
             document.getElementById('view-homework').classList.add('hidden');
