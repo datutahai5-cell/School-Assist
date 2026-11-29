@@ -1870,6 +1870,7 @@
         let schoolTasks = [];
         let taskEditId = null;
         let taskCalCapable = null;
+        let taskTasksCapable = null;
 
         function loadTasks() {
             try {
@@ -2237,6 +2238,7 @@
             saveTasks();
             renderTasks();
             renderSidePanelTasks();
+            taskTasksSync(t, 'upsert');
         }
 
         function resetTaskForm() {
@@ -2303,6 +2305,7 @@
             resetTaskForm();
             showTasksView();
             if (saved) taskCalSync(saved, 'upsert');
+            if (saved) taskTasksSync(saved, 'upsert');
             showToast(wasEdit ? 'タスクを更新しました' : 'タスクを追加しました');
         }
         function editTask(id) {
@@ -2340,6 +2343,7 @@
             const t = schoolTasks.find(x => x.id === id);
             if (!t) return;
             if (t.calEventId) taskCalSync(t, 'delete');
+            if (t.gtaskId) taskTasksSync(t, 'delete');
             schoolTasks = schoolTasks.filter(x => x.id !== id);
             if (taskEditId === id) resetTaskForm();
             saveTasks();
@@ -2383,6 +2387,8 @@
             renderSidePanelTasks();
             taskCalSync(t, 'upsert');
             if (spawned) taskCalSync(spawned, 'upsert');
+            taskTasksSync(t, 'upsert');
+            if (spawned) taskTasksSync(spawned, 'upsert');
         }
 
 
@@ -2905,17 +2911,21 @@
             const cfg = taskCalCfg();
             if (!cfg) {
                 taskCalCapable = false;
-                if (status) status.textContent = 'クラウド未接続のため、カレンダー表示はオフです（タスク自体はこの端末に保存されます）。';
+                taskTasksCapable = false;
+                if (status) status.textContent = 'クラウド未接続のため、ToDoリスト表示はオフです（タスク自体はこの端末に保存されます）。';
                 return;
             }
             try {
                 const res = await fetch(cfg.url + '?token=' + encodeURIComponent(cfg.token || '') + '&action=cap');
                 const json = await res.json();
                 taskCalCapable = !!(json && json.calCapable);
-            } catch (e) { taskCalCapable = false; }
-            if (status) status.textContent = taskCalCapable
-                ? '期限のあるタスクは、Googleカレンダーの「School Assist タスク」にも表示されます。完了するとカレンダーからも消えます。'
-                : 'カレンダー表示はまだ有効になっていません（Apps Scriptの更新後に使えます）。タスクの保存は今まで通りシートに行われます。';
+                taskTasksCapable = !!(json && json.tasksCapable);
+            } catch (e) { taskCalCapable = false; taskTasksCapable = false; }
+            if (status) status.textContent = taskTasksCapable
+                ? '期限のあるタスクは、Google ToDoリストの「School Assist」にも入ります（Googleカレンダーにもタスクとして表示されます）。'
+                : (taskCalCapable
+                    ? '期限のあるタスクは、Googleカレンダーの「School Assist タスク」にも表示されます。完了するとカレンダーからも消えます。'
+                    : 'ToDoリスト表示はまだ有効になっていません（Apps Scriptの更新後に使えます）。タスクの保存は今まで通りシートに行われます。');
         }
         async function taskCalSync(task, op) {
             if (taskCalCapable === null) await taskCalCheck();
@@ -2932,6 +2942,25 @@
                 if (json && json.ok && op === 'upsert') {
                     const newId = json.calEventId || null;
                     if (task.calEventId !== newId) { task.calEventId = newId; saveTasks(); }
+                }
+            } catch (e) {}
+        }
+
+        async function taskTasksSync(task, op) {
+            if (taskTasksCapable === null) await taskCalCheck();
+            if (!taskTasksCapable) return;
+            const cfg = taskCalCfg();
+            if (!cfg) return;
+            try {
+                const res = await fetch(cfg.url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ token: cfg.token || '', action: 'taskTasks', op: op, task: { id: task.id, title: task.title, due: task.due || '', dueTime: task.dueTime || '', start: task.start || '', memo: task.memo || '', priority: task.priority, repeat: task.repeat || '', tags: Array.isArray(task.tags) ? task.tags : [], driveLink: task.driveLink || null, subtasks: Array.isArray(task.subtasks) ? task.subtasks : [], done: !!task.done, gtaskId: task.gtaskId || '' } })
+                });
+                const json = await res.json();
+                if (json && json.ok && op === 'upsert') {
+                    const newId = json.gtaskId || null;
+                    if (task.gtaskId !== newId) { task.gtaskId = newId; saveTasks(); }
                 }
             } catch (e) {}
         }
