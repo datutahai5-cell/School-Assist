@@ -624,6 +624,7 @@
                 <div id="taskDetailPanel" class="hidden w-full lg:w-80 shrink-0"></div>
             </div>
             <div id="taskPopup" class="hidden fixed z-50"></div>
+            <div id="calEventPopup" class="hidden fixed z-50"></div>
         </div>
 
         <!-- タスク追加・編集ビュー -->
@@ -2640,6 +2641,7 @@
 
         function setTaskView(mode) {
             closeTaskPopup();
+            closeCalEventPopup();
             taskViewMode = mode;
             try { localStorage.setItem('edu_task_view', mode); } catch (e) {}
             renderTasks();
@@ -2657,12 +2659,219 @@
         }
 
         // --- カレンダー表示 ---
+        // ===== 予定カレンダー（Googleカレンダー読み取り専用） =====
+        let taskCalMode = 'tasks';
+        try { if (localStorage.getItem('edu_task_cal_mode') === 'events') taskCalMode = 'events'; } catch (e) {}
+        let calEventsCache = {};
+        let calEventRegistry = [];
+        let calEventPopupData = null;
+        let calEventPopupPos = { x: 0, y: 0 };
+
+        function setTaskCalMode(mode) {
+            closeTaskPopup();
+            closeCalEventPopup();
+            taskCalMode = mode === 'events' ? 'events' : 'tasks';
+            try { localStorage.setItem('edu_task_cal_mode', taskCalMode); } catch (e) {}
+            renderTasks();
+        }
+        function taskCalHeaderHtml(y, m, extraRight) {
+            const seg = '<span class="flex items-center bg-slate-100 border border-slate-200 rounded-full p-1 gap-1">'
+                + '<button type="button" onclick="setTaskCalMode(\'tasks\')" class="px-3.5 py-1.5 rounded-full text-sm font-bold transition ' + (taskCalMode === 'tasks' ? 'bg-indigo-500 text-white shadow' : 'text-slate-500 hover:text-slate-700') + '">タスク</button>'
+                + '<button type="button" onclick="setTaskCalMode(\'events\')" class="px-3.5 py-1.5 rounded-full text-sm font-bold transition ' + (taskCalMode === 'events' ? 'bg-teal-500 text-white shadow' : 'text-slate-500 hover:text-slate-700') + '">予定</button>'
+                + '</span>';
+            return '<div class="flex items-center justify-between gap-2 flex-wrap">'
+                + '<div class="flex gap-2">' + taskNavBtn('fa-chevron-left', 'shiftTaskCalMonth(-1)', '') + taskNavBtn('fa-chevron-right', 'shiftTaskCalMonth(1)', '') + '</div>'
+                + '<div class="flex items-center gap-2 sm:gap-3 flex-wrap"><span class="font-bold text-slate-700 text-lg">' + y + '年' + (m + 1) + '月</span>' + seg + '</div>'
+                + '<div class="flex gap-2">' + (extraRight || '') + taskNavBtn('', 'goTaskCalToday()', '今月') + '</div>'
+                + '</div>';
+        }
+        function calEvDayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+        function calEvTimeLabel(d) { return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
+        function calEvDateLabel(d) { return (d.getMonth() + 1) + '/' + d.getDate() + '（' + TASK_WD[d.getDay()] + '）'; }
+        async function loadCalEvents(cacheKey, gridStart, gridEnd) {
+            calEventsCache[cacheKey] = { state: 'loading', events: [], calendars: [] };
+            const cfg = taskCalCfg();
+            if (!cfg) { calEventsCache[cacheKey] = { state: 'nocap', events: [], calendars: [] }; }
+            else {
+                try {
+                    const res = await fetch(cfg.url + '?token=' + encodeURIComponent(cfg.token || '') + '&action=calEvents&from=' + taskDateStr(gridStart) + '&to=' + taskDateStr(gridEnd));
+                    const json = await res.json();
+                    if (json && json.ok && Array.isArray(json.events)) calEventsCache[cacheKey] = { state: 'ready', events: json.events, calendars: Array.isArray(json.calendars) ? json.calendars : [] };
+                    else calEventsCache[cacheKey] = { state: 'nocap', events: [], calendars: [] };
+                } catch (e) { calEventsCache[cacheKey] = { state: 'error', events: [], calendars: [] }; }
+            }
+            if (taskCalMode === 'events' && taskViewMode === 'calendar') renderTaskCalendar();
+        }
+        function reloadCalEvents() {
+            if (!taskCalCursor) return;
+            const off = new Date(taskCalCursor.getFullYear(), taskCalCursor.getMonth(), 1).getDay();
+            const gs = new Date(taskCalCursor.getFullYear(), taskCalCursor.getMonth(), 1 - off);
+            delete calEventsCache[taskDateStr(gs)];
+            renderTaskCalendar();
+        }
+        function renderCalEventsCalendar() {
+            closeCalEventPopup();
+            const wrap = document.getElementById('taskCalendarView');
+            if (!wrap) return;
+            const today = taskTodayStr();
+            if (!taskCalCursor) { const n = new Date(); taskCalCursor = new Date(n.getFullYear(), n.getMonth(), 1); }
+            if (!taskCalSelected) taskCalSelected = today;
+            const y = taskCalCursor.getFullYear(), m = taskCalCursor.getMonth();
+            const startOffset = new Date(y, m, 1).getDay();
+            const gridStart = new Date(y, m, 1 - startOffset);
+            const daysInMonth = new Date(y, m + 1, 0).getDate();
+            const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+            const weekCount = totalCells / 7;
+            const gridEnd = new Date(gridStart); gridEnd.setDate(gridStart.getDate() + totalCells - 1);
+            const cacheKey = taskDateStr(gridStart);
+            let entry = calEventsCache[cacheKey];
+            if (!entry) { loadCalEvents(cacheKey, gridStart, gridEnd); entry = calEventsCache[cacheKey]; }
+            const header = taskCalHeaderHtml(y, m, taskNavBtn('fa-rotate-right', 'reloadCalEvents()', ''));
+            const wdHead = TASK_WD.map((w, i) => '<div class="text-center text-sm font-bold py-1.5 ' + (i === 0 ? 'text-red-500' : (i === 6 ? 'text-blue-500' : 'text-slate-500')) + '">' + w + '</div>').join('');
+            if (!entry || entry.state === 'loading') {
+                wrap.innerHTML = header + '<div class="grid grid-cols-7 gap-1.5">' + wdHead + '</div>' + '<p class="font-bold text-slate-400 text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> 予定を読み込んでいます…</p>';
+                return;
+            }
+            if (entry.state === 'nocap') {
+                wrap.innerHTML = header + '<div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5 text-center space-y-2"><p class="font-bold text-amber-800">予定カレンダーはまだ準備中です</p><p class="text-sm text-amber-700">Apps Script（コード.gs）の更新と再デプロイが終わると、ここにGoogleカレンダー（拓海の仕事・拓海の予定）の予定が自動で表示されます。</p></div>';
+                return;
+            }
+            if (entry.state === 'error') {
+                wrap.innerHTML = header + '<div class="bg-red-50 border-2 border-red-200 rounded-2xl p-5 text-center space-y-2"><p class="font-bold text-red-700">予定を読み込めませんでした</p><p class="text-sm text-red-600">通信の状態を確認して、右上の <i class="fa-solid fa-rotate-right"></i> ボタンでもう一度試してください。</p></div>';
+                return;
+            }
+            calEventRegistry = entry.events;
+            const timedByDate = {};
+            const spanEvs = [];
+            entry.events.forEach((ev, idx) => {
+                const s = new Date(ev.start), e = new Date(ev.end);
+                if (isNaN(s) || isNaN(e)) return;
+                let sd = calEvDayStart(s);
+                let ed = calEvDayStart(e);
+                if (ev.allDay || e.getTime() === ed.getTime()) ed.setDate(ed.getDate() - 1);
+                if (ed < sd) ed = new Date(sd);
+                const spanDays = Math.round((ed - sd) / 86400000);
+                if (ev.allDay || spanDays >= 1) spanEvs.push({ ev: ev, idx: idx, sd: sd, ed: ed });
+                else (timedByDate[taskDateStr(sd)] = timedByDate[taskDateStr(sd)] || []).push({ ev: ev, idx: idx, time: calEvTimeLabel(s), sortKey: ev.start });
+            });
+            Object.keys(timedByDate).forEach(k => timedByDate[k].sort((a, b) => (a.sortKey < b.sortKey ? -1 : (a.sortKey > b.sortKey ? 1 : 0))));
+            const legend = entry.calendars.length ? '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-0.5 mb-1.5">' + entry.calendars.map(c => '<span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + escapeHtml(c.color || '#94a3b8') + '"></span>' + escapeHtml(c.name || '') + '</span>').join('') + '</div>' : '';
+            let weeksHtml = '';
+            for (let w = 0; w < weekCount; w++) {
+                const days = [];
+                for (let c = 0; c < 7; c++) { const d = new Date(gridStart); d.setDate(gridStart.getDate() + w * 7 + c); days.push(d); }
+                const wStart = days[0], wEnd = days[6];
+                const segs = [];
+                spanEvs.forEach(sp => {
+                    if (sp.ed < wStart || sp.sd > wEnd) return;
+                    const segS = sp.sd < wStart ? wStart : sp.sd;
+                    const segE = sp.ed > wEnd ? wEnd : sp.ed;
+                    segs.push({ ev: sp.ev, idx: sp.idx, c0: Math.round((segS - wStart) / 86400000), c1: Math.round((segE - wStart) / 86400000), isStart: segS.getTime() === sp.sd.getTime(), isEnd: segE.getTime() === sp.ed.getTime(), lane: 0 });
+                });
+                segs.sort((a, b) => (a.c0 - b.c0) || ((b.c1 - b.c0) - (a.c1 - a.c0)));
+                const laneLast = [];
+                const barSegs = [];
+                segs.forEach(sg => {
+                    let lane = -1;
+                    for (let l = 0; l < laneLast.length; l++) { if (laneLast[l] < sg.c0) { lane = l; break; } }
+                    if (lane === -1 && laneLast.length < 4) { laneLast.push(-1); lane = laneLast.length - 1; }
+                    if (lane === -1) {
+                        for (let c = sg.c0; c <= sg.c1; c++) { const k = taskDateStr(days[c]); (timedByDate[k] = timedByDate[k] || []).push({ ev: sg.ev, idx: sg.idx, time: '', sortKey: sg.ev.start }); }
+                        return;
+                    }
+                    laneLast[lane] = sg.c1;
+                    sg.lane = lane;
+                    barSegs.push(sg);
+                });
+                const laneCount = laneLast.length;
+                const totalRows = laneCount + 2;
+                let items = '';
+                for (let c = 0; c < 7; c++) {
+                    const d = days[c];
+                    const key = taskDateStr(d);
+                    const inMonth = d.getMonth() === m;
+                    const isToday = key === today, isSel = key === taskCalSelected, dow = d.getDay();
+                    items += '<div onclick="selectTaskCalDay(\'' + key + '\')" style="grid-column:' + (c + 1) + ';grid-row:1 / span ' + totalRows + '" class="cursor-pointer border ' + (isSel ? 'border-teal-400 bg-teal-50/60' : 'border-slate-200 bg-white') + ' rounded-xl' + (inMonth ? '' : ' opacity-40') + '"></div>';
+                    items += '<div style="grid-column:' + (c + 1) + ';grid-row:1" class="px-2 pt-2 pointer-events-none' + (inMonth ? '' : ' opacity-40') + '"><span class="text-sm sm:text-base font-bold ' + (isToday ? 'bg-teal-500 text-white rounded-full w-6 h-6 sm:w-7 sm:h-7 inline-flex items-center justify-center' : (dow === 0 ? 'text-red-500' : (dow === 6 ? 'text-blue-500' : 'text-slate-600'))) + '">' + d.getDate() + '</span></div>';
+                    const dayEvs = (timedByDate[key] || []).slice();
+                    let rows = dayEvs.slice(0, 4).map(en => {
+                        const color = escapeHtml(en.ev.color || '#94a3b8');
+                        return '<div onclick="event.stopPropagation(); openCalEventPopup(' + en.idx + ', event)" title="' + escapeHtml(en.ev.title || '') + '" class="pointer-events-auto flex items-center gap-1 text-xs leading-tight rounded-md px-1.5 py-1 cursor-pointer hover:bg-slate-100">'
+                            + '<span class="w-2 h-2 rounded-full shrink-0" style="background:' + color + '"></span>'
+                            + (en.time ? '<span class="font-bold text-slate-400 shrink-0">' + en.time + '</span>' : '')
+                            + '<span class="truncate text-slate-700">' + escapeHtml(en.ev.title || '') + '</span></div>';
+                    }).join('');
+                    if (dayEvs.length > 4) rows += '<div class="text-[11px] text-slate-400 font-bold px-1">＋' + (dayEvs.length - 4) + '件</div>';
+                    items += '<div style="grid-column:' + (c + 1) + ';grid-row:' + (laneCount + 2) + '" class="px-1.5 pb-2 flex flex-col gap-1 min-h-[5.5rem] sm:min-h-[7.5rem] pointer-events-none' + (inMonth ? '' : ' opacity-40') + '">' + rows + '</div>';
+                }
+                barSegs.forEach(sg => {
+                    const color = escapeHtml(sg.ev.color || '#94a3b8');
+                    const roundL = sg.isStart ? 'rounded-l-md ' : 'rounded-l-none ';
+                    const roundR = sg.isEnd ? 'rounded-r-md' : 'rounded-r-none';
+                    items += '<div onclick="event.stopPropagation(); openCalEventPopup(' + sg.idx + ', event)" title="' + escapeHtml(sg.ev.title || '') + '" style="grid-column:' + (sg.c0 + 1) + ' / span ' + (sg.c1 - sg.c0 + 1) + ';grid-row:' + (sg.lane + 2) + ';background:' + color + '2e;border-left:4px solid ' + color + '" class="pointer-events-auto z-10 mx-1 h-6 flex items-center px-1.5 cursor-pointer hover:opacity-80 ' + roundL + roundR + '">'
+                        + '<span class="truncate text-xs font-bold text-slate-700">' + escapeHtml(sg.ev.title || '') + '</span></div>';
+                });
+                weeksHtml += '<div class="grid grid-cols-7 gap-1.5' + (w < weekCount - 1 ? ' mb-1.5' : '') + '">' + items + '</div>';
+            }
+            wrap.innerHTML = header
+                + '<div class="grid grid-cols-7 gap-1.5 mb-1.5">' + wdHead + '</div>'
+                + legend
+                + weeksHtml
+                + '<p class="text-xs text-slate-400 mt-2">Googleカレンダー（拓海の仕事・拓海の予定）の予定を表示しています。予定の追加や変更はGoogleカレンダーで行ってください。予定をタップすると詳細が出ます。</p>';
+        }
+        function openCalEventPopup(idx, ev) {
+            const data = calEventRegistry[idx];
+            if (!data) return;
+            calEventPopupData = data;
+            if (ev && typeof ev.clientX === 'number') calEventPopupPos = { x: ev.clientX, y: ev.clientY };
+            renderCalEventPopup();
+        }
+        function closeCalEventPopup() {
+            calEventPopupData = null;
+            const p = document.getElementById('calEventPopup');
+            if (p) { p.classList.add('hidden'); p.innerHTML = ''; }
+        }
+        function renderCalEventPopup() {
+            const p = document.getElementById('calEventPopup');
+            if (!p || !calEventPopupData) return;
+            const ev = calEventPopupData;
+            const s = new Date(ev.start), e = new Date(ev.end);
+            let when = '';
+            if (ev.allDay) {
+                const eDisp = new Date(e); eDisp.setDate(eDisp.getDate() - 1);
+                when = '終日 ' + calEvDateLabel(s) + (taskDateStr(eDisp) !== taskDateStr(s) ? ' 〜 ' + calEvDateLabel(eDisp) : '');
+            } else {
+                when = calEvDateLabel(s) + ' ' + calEvTimeLabel(s) + ' 〜 ' + (taskDateStr(e) !== taskDateStr(s) ? calEvDateLabel(e) + ' ' : '') + calEvTimeLabel(e);
+            }
+            const color = escapeHtml(ev.color || '#94a3b8');
+            p.innerHTML = '<div class="relative bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 space-y-2.5">'
+                + '<div class="flex items-start justify-between gap-2">'
+                + '<span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-white rounded-full px-2.5 py-1" style="background:' + color + '">' + escapeHtml(ev.calName || '予定') + '</span>'
+                + '<button type="button" onclick="closeCalEventPopup()" class="w-7 h-7 shrink-0 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 transition"><i class="fa-solid fa-xmark"></i></button></div>'
+                + '<h3 class="font-bold text-base break-words text-slate-800">' + escapeHtml(ev.title || '（無題）') + '</h3>'
+                + '<div class="text-sm font-bold text-slate-500"><i class="fa-regular fa-clock"></i> ' + escapeHtml(when) + '</div>'
+                + (ev.location ? '<div class="text-sm text-slate-600 break-words"><i class="fa-solid fa-location-dot text-slate-400"></i> ' + escapeHtml(ev.location) + '</div>' : '')
+                + (ev.desc ? '<p class="text-sm text-slate-600 whitespace-pre-wrap break-words">' + escapeHtml(ev.desc) + '</p>' : '')
+                + '</div>';
+            p.classList.remove('hidden');
+            const W = 330;
+            const vw = window.innerWidth || 360, vh = window.innerHeight || 640;
+            p.style.width = W + 'px';
+            p.style.left = Math.max(12, Math.min(calEventPopupPos.x - 24, vw - W - 12)) + 'px';
+            const h = p.offsetHeight || 300;
+            let top = calEventPopupPos.y + 14;
+            if (top + h > vh - 12) top = Math.max(12, calEventPopupPos.y - h - 14);
+            p.style.top = top + 'px';
+        }
+        document.addEventListener('click', (e) => { if (calEventPopupData && !(e.target && e.target.closest && e.target.closest('#calEventPopup'))) closeCalEventPopup(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && calEventPopupData) closeCalEventPopup(); });
         function renderTaskCalendar() {
             const wrap = document.getElementById('taskCalendarView');
             if (!wrap) return;
             const today = taskTodayStr();
             if (!taskCalCursor) { const n = new Date(); taskCalCursor = new Date(n.getFullYear(), n.getMonth(), 1); }
             if (!taskCalSelected) taskCalSelected = today;
+            if (taskCalMode === 'events') { renderCalEventsCalendar(); return; }
             const y = taskCalCursor.getFullYear(), m = taskCalCursor.getMonth();
             const startOffset = new Date(y, m, 1).getDay();
             const gridStart = new Date(y, m, 1 - startOffset);
@@ -2756,11 +2965,7 @@
                 weeksHtml += '<div class="grid grid-cols-7 gap-1.5' + (w < weekCount - 1 ? ' mb-1.5' : '') + '">' + items + '</div>';
             }
             const wdHead = TASK_WD.map((w, i) => '<div class="text-center text-sm font-bold py-1.5 ' + (i === 0 ? 'text-red-500' : (i === 6 ? 'text-blue-500' : 'text-slate-500')) + '">' + w + '</div>').join('');
-            wrap.innerHTML = '<div class="flex items-center justify-between gap-2">'
-                + '<div class="flex gap-2">' + taskNavBtn('fa-chevron-left', 'shiftTaskCalMonth(-1)', '') + taskNavBtn('fa-chevron-right', 'shiftTaskCalMonth(1)', '') + '</div>'
-                + '<div class="font-bold text-slate-700 text-lg">' + y + '年' + (m + 1) + '月</div>'
-                + taskNavBtn('', 'goTaskCalToday()', '今月')
-                + '</div>'
+            wrap.innerHTML = taskCalHeaderHtml(y, m, '')
                 + '<div class="grid grid-cols-7 gap-1.5 mb-1.5">' + wdHead + '</div>'
                 + weeksHtml
                 + '<p class="text-xs text-slate-400 mt-2">タスクをタップすると詳細が吹き出しで出ます。期間のあるタスクはバーでつなげて表示されます。サブタスクの期限も「↳」付きで表示されます。期限のないタスクはカレンダーに出ません（リスト表示で見られます）。</p>';
