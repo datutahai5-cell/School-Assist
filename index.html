@@ -2956,15 +2956,17 @@
                 list.innerHTML = '<p class="[column-span:all] font-bold text-slate-400 text-center py-8">まだメモがありません。上のボタンから追加できます。</p>';
                 return;
             }
-            const sorted = schoolMemos.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            const sorted = schoolMemos.slice().sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || ((b.updatedAt || 0) - (a.updatedAt || 0)));
             list.innerHTML = sorted.map(m => {
                 const st = memoNoteStyle(m);
-                return '<div class="memo-note break-inside-avoid w-full rounded-lg shadow-md px-4 pt-5 pb-3.5 mb-4" style="background:' + st.color + '; --rot:' + st.rot + 'deg;">'
+                return '<div class="memo-note relative break-inside-avoid w-full rounded-lg shadow-md px-4 pt-5 pb-3.5 mb-4" style="background:' + st.color + '; --rot:' + st.rot + 'deg;">'
+                + (m.pinned ? '<span class="absolute top-1.5 right-2 text-red-500 text-sm drop-shadow-sm" title="ピン留め中"><i class="fa-solid fa-thumbtack"></i></span>' : '')
                 + (m.title ? '<div class="font-bold text-slate-800 break-words handwriting-title text-lg leading-snug">' + escapeHtml(m.title) + '</div>' : '')
                 + (m.body ? '<div class="text-sm text-slate-700 whitespace-pre-wrap break-words leading-relaxed mt-1">' + escapeHtml(m.body) + '</div>' : '')
                 + '<div class="flex items-center justify-between mt-3">'
                 + '<span class="text-[11px] font-bold text-slate-500">' + memoDateLabel(m.updatedAt) + '</span>'
                 + '<span class="flex gap-1.5">'
+                + '<button type="button" onclick="toggleMemoPin(\'' + m.id + '\')" title="' + (m.pinned ? 'ピン留めを外す' : 'ピン留めする') + '" class="w-7 h-7 flex items-center justify-center rounded-lg ' + (m.pinned ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-white/60 hover:bg-white text-slate-400 hover:text-red-500') + ' text-xs transition shadow-sm"><i class="fa-solid fa-thumbtack"></i></button>'
                 + '<button type="button" onclick="editMemo(\'' + m.id + '\')" title="編集" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white/60 hover:bg-white text-slate-600 text-xs transition shadow-sm"><i class="fa-solid fa-pen"></i></button>'
                 + '<button type="button" onclick="deleteMemo(\'' + m.id + '\')" title="削除" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white/60 hover:bg-white text-slate-600 hover:text-red-500 text-xs transition shadow-sm"><i class="fa-solid fa-trash"></i></button>'
                 + '</span></div></div>';
@@ -3028,6 +3030,13 @@
             if (titleEl) titleEl.focus();
         }
         function cancelMemoEdit() { resetMemoForm(); showMemosView(); }
+        function toggleMemoPin(id) {
+            const m = schoolMemos.find(x => x.id === id);
+            if (!m) return;
+            m.pinned = !m.pinned;
+            saveMemos();
+            renderMemos();
+        }
         function deleteMemo(id) {
             schoolMemos = schoolMemos.filter(x => x.id !== id);
             if (memoEditId === id) resetMemoForm();
