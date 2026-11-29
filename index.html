@@ -2941,7 +2941,7 @@
                 const json = await res.json();
                 if (json && json.ok && op === 'upsert') {
                     const newId = json.calEventId || null;
-                    if (task.calEventId !== newId) { task.calEventId = newId; saveTasks(); }
+                    if (task.calEventId !== newId) { task.calEventId = newId; saveTasks(); if (window.saFlushPush) window.saFlushPush(); }
                 }
             } catch (e) {}
         }
@@ -2960,7 +2960,7 @@
                 const json = await res.json();
                 if (json && json.ok && op === 'upsert') {
                     const newId = json.gtaskId || null;
-                    if (task.gtaskId !== newId) { task.gtaskId = newId; saveTasks(); }
+                    if (task.gtaskId !== newId) { task.gtaskId = newId; saveTasks(); if (window.saFlushPush) window.saFlushPush(); }
                 }
             } catch (e) {}
         }
@@ -5590,6 +5590,11 @@
         if (pushTimer) clearTimeout(pushTimer);
         pushTimer = setTimeout(push, 2000);
     }
+    window.saFlushPush = function () {
+        if (!getCfg()) return;
+        if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
+        push();
+    };
     Storage.prototype.setItem = function (k, v) {
         origSet.call(this, k, v);
         if (this === localStorage && typeof k === 'string' && k.indexOf('edu_') === 0) schedulePush();
