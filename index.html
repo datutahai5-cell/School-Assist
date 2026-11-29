@@ -2990,9 +2990,16 @@
         let handwritingMode = false;
         let hwDrawing = false;
         let hwCurrentStroke = null;
-        let hwLastMid = null;
-        let hwMidStarted = false;
         let hwRectCache = null;
+        let hwFilt = null;
+        let hwRawPrev = null;
+        let hwPress = 0.5;
+        let hwVel = 0;
+        let hwRafId = 0;
+        function hwRequestDraw() {
+            if (hwRafId) return;
+            hwRafId = requestAnimationFrame(() => { hwRafId = 0; redrawHandwriting(); });
+        }
         let hwEraserOn = false;
         let hwColorValue = '#1e293b';
         let hwWidthValue = 1.5;
@@ -3050,7 +3057,7 @@
             }
         }
         function undoHandwriting() {
-            if (hwDrawing) { hwDrawing = false; hwCurrentStroke = null; hwLastMid = null; hwMidStarted = false; hwRectCache = null; }
+            if (hwDrawing) { hwDrawing = false; hwCurrentStroke = null; hwFilt = null; hwRawPrev = null; hwRectCache = null; }
             if (!currentHandwriting.length) return;
             currentHandwriting.pop();
             redrawHandwriting();
@@ -3090,6 +3097,7 @@
             ctx.lineJoin = 'round';
             currentHandwriting.forEach(st => {
                 if (!st || !Array.isArray(st.pts) || !st.pts.length) return;
+                if (st.v === 2) { hwFillStroke(ctx, st, canvas); return; }
                 ctx.strokeStyle = st.c || '#1e293b';
                 ctx.fillStyle = st.c || '#1e293b';
                 ctx.lineWidth = Math.max(1, (st.w || 0.004) * canvas.width);
@@ -3122,6 +3130,7 @@
             return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
         }
         function hwRound(v) { return Math.round(v * 10000) / 10000; }
+        function hwRound2(v) { return Math.round(v * 100) / 100; }
         function hwSegEnd(a, b, W, H) {
             const dx = (b[0] - a[0]) * W;
             const dy = (b[1] - a[1]) * H;
@@ -3163,6 +3172,62 @@
             ctx.arc(p[0] * canvas.width, p[1] * canvas.height, Math.max(1, st.w * canvas.width) / 2, 0, Math.PI * 2);
             ctx.fill();
         }
+        function hwPointRadius(st, i, cum, total, W) {
+            const pt = st.pts[i];
+            const p = (pt.length > 2 && typeof pt[2] === 'number') ? pt[2] : 0.5;
+            let f = 0.3 + 0.8 * p;
+            const taperLen = Math.min(14, Math.max(4, st.w * W * 2));
+            const ts = Math.min(1, cum / taperLen);
+            const te = Math.min(1, (total - cum) / taperLen);
+            f *= 0.2 + 0.8 * Math.min(ts, te);
+            return Math.max(0.6, (st.w * W) / 2 * f);
+        }
+        function hwFillStroke(ctx, st, canvas) {
+            const W = canvas.width, H = canvas.height;
+            const pts = st.pts;
+            const P = pts.map(pt => [pt[0] * W, pt[1] * H]);
+            ctx.fillStyle = st.c || '#1e293b';
+            if (P.length === 1) {
+                const r = Math.max(1, (st.w * W) / 2 * 0.55);
+                ctx.beginPath();
+                ctx.arc(P[0][0], P[0][1], r, 0, Math.PI * 2);
+                ctx.fill();
+                return;
+            }
+            const cum = [0];
+            for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+            const total = cum[cum.length - 1];
+            let R = pts.map((pt, i) => hwPointRadius(st, i, cum[i], total, W));
+            R = R.map((r, i) => {
+                const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)];
+                return (a + r * 2 + b) / 4;
+            });
+            const left = [], right = [];
+            let prevDir = [1, 0], startDir = [1, 0], endDir = [1, 0];
+            for (let i = 0; i < P.length; i++) {
+                const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)];
+                let dx = b[0] - a[0], dy = b[1] - a[1];
+                const len = Math.hypot(dx, dy);
+                if (len < 1e-6) { dx = prevDir[0]; dy = prevDir[1]; } else { dx /= len; dy /= len; prevDir = [dx, dy]; }
+                if (i === 0) startDir = [dx, dy];
+                endDir = [dx, dy];
+                left.push([P[i][0] + (-dy) * R[i], P[i][1] + dx * R[i]]);
+                right.push([P[i][0] - (-dy) * R[i], P[i][1] - dx * R[i]]);
+            }
+            const n = P.length;
+            ctx.beginPath();
+            ctx.moveTo(left[0][0], left[0][1]);
+            for (let i = 1; i < n; i++) ctx.lineTo(left[i][0], left[i][1]);
+            ctx.quadraticCurveTo(P[n - 1][0] + endDir[0] * R[n - 1], P[n - 1][1] + endDir[1] * R[n - 1], right[n - 1][0], right[n - 1][1]);
+            for (let i = n - 2; i >= 0; i--) ctx.lineTo(right[i][0], right[i][1]);
+            ctx.quadraticCurveTo(P[0][0] - startDir[0] * R[0], P[0][1] - startDir[1] * R[0], left[0][0], left[0][1]);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = st.c || '#1e293b';
+            ctx.lineWidth = 1;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+        }
         function hwEraseAt(p) {
             const before = currentHandwriting.length;
             const r2 = 0.02 * 0.02;
@@ -3193,11 +3258,14 @@
                 const p = hwPos(e);
                 hwDrawing = true;
                 if (hwEraserOn) { hwEraseAt(p); return; }
-                hwCurrentStroke = { c: hwColorValue, w: hwWidthValue / (canvas.clientWidth || 1), pts: [[hwRound(p[0]), hwRound(p[1])]] };
+                const p0 = (e.pointerType === 'pen' && e.pressure > 0) ? e.pressure : 0.5;
+                hwFilt = p.slice();
+                hwRawPrev = p.slice();
+                hwPress = p0;
+                hwVel = 0;
+                hwCurrentStroke = { c: hwColorValue, w: hwWidthValue / (canvas.clientWidth || 1), v: 2, pts: [[hwRound(p[0]), hwRound(p[1]), hwRound2(p0)]] };
                 currentHandwriting.push(hwCurrentStroke);
-                hwLastMid = hwCurrentStroke.pts[0].slice();
-                hwMidStarted = false;
-                hwDrawDot(p, hwCurrentStroke);
+                hwRequestDraw();
             });
             let hwTouchId = null;
             let hwTouchLast = null;
@@ -3232,30 +3300,44 @@
                 for (const ev of list) {
                     const p = hwPos(ev);
                     if (hwEraserOn) { hwEraseAt(p); continue; }
-                    if (!hwCurrentStroke) return;
+                    if (!hwCurrentStroke || !hwFilt || !hwRawPrev) return;
+                    const Wc = hwRectCache ? hwRectCache.width : canvas.clientWidth;
+                    const Hc = hwRectCache ? hwRectCache.height : canvas.clientHeight;
+                    const dxPx = (p[0] - hwRawPrev[0]) * Wc;
+                    const dyPx = (p[1] - hwRawPrev[1]) * Hc;
+                    const distPx = Math.sqrt(dxPx * dxPx + dyPx * dyPx);
+                    hwVel = hwVel * 0.6 + distPx * 0.4;
+                    let pRaw;
+                    if (ev.pointerType === 'pen' && ev.pressure > 0) pRaw = ev.pressure;
+                    else { pRaw = 1.15 - hwVel / 16; if (pRaw < 0.15) pRaw = 0.15; if (pRaw > 1) pRaw = 1; }
+                    hwPress = hwPress + (pRaw - hwPress) * 0.45;
+                    const alpha = Math.min(1, 0.55 + distPx * 0.03);
+                    hwFilt = [hwFilt[0] + (p[0] - hwFilt[0]) * alpha, hwFilt[1] + (p[1] - hwFilt[1]) * alpha];
+                    hwRawPrev = p;
                     const pts = hwCurrentStroke.pts;
                     const last = pts[pts.length - 1];
-                    const dx = p[0] - last[0];
-                    const dy = p[1] - last[1];
-                    if (dx * dx + dy * dy < 0.0008 * 0.0008) continue;
-                    const np = [hwRound(p[0]), hwRound(p[1])];
-                    const end = hwSegEnd(last, np, canvas.width, canvas.height);
-                    if (!hwMidStarted) { hwDrawSegment(last, end, hwCurrentStroke); hwMidStarted = true; }
-                    else hwDrawQuad(hwLastMid, last, end, hwCurrentStroke);
-                    hwLastMid = end;
-                    pts.push(np);
+                    const ddx = hwFilt[0] - last[0];
+                    const ddy = hwFilt[1] - last[1];
+                    if (ddx * ddx + ddy * ddy < 0.0008 * 0.0008) continue;
+                    pts.push([hwRound(hwFilt[0]), hwRound(hwFilt[1]), hwRound2(hwPress)]);
                 }
+                if (!hwEraserOn) hwRequestDraw();
             });
             const endStroke = () => {
                 if (!hwDrawing) return;
                 hwDrawing = false;
-                if (hwCurrentStroke && hwMidStarted && hwLastMid && hwCurrentStroke.pts.length > 1) {
-                    hwDrawSegment(hwLastMid, hwCurrentStroke.pts[hwCurrentStroke.pts.length - 1], hwCurrentStroke);
+                if (hwCurrentStroke && hwCurrentStroke.v === 2 && hwFilt) {
+                    const pts = hwCurrentStroke.pts;
+                    const last = pts[pts.length - 1];
+                    const ddx = hwFilt[0] - last[0];
+                    const ddy = hwFilt[1] - last[1];
+                    if (ddx * ddx + ddy * ddy >= 0.0004 * 0.0004) pts.push([hwRound(hwFilt[0]), hwRound(hwFilt[1]), hwRound2(hwPress)]);
                 }
                 hwCurrentStroke = null;
-                hwLastMid = null;
-                hwMidStarted = false;
+                hwFilt = null;
+                hwRawPrev = null;
                 hwRectCache = null;
+                redrawHandwriting();
                 saveCurrentWeekData();
             };
             canvas.addEventListener('pointerup', endStroke);
