@@ -2653,15 +2653,18 @@
             const gridStart = new Date(y, m, 1 - startOffset);
             const daysInMonth = new Date(y, m + 1, 0).getDate();
             const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
-            const byDate = {};
+            const weekCount = totalCells / 7;
+            const chipByDate = {};
+            const spanTasks = [];
             visibleTasks().forEach(t => {
                 const s = t.start || t.due, e = t.due || t.start;
                 if (!s || !e) return;
                 const sd = taskParseDate(s), ed = taskParseDate(e);
                 if (!sd || !ed) return;
                 const span = Math.round((ed - sd) / 86400000);
-                if (span < 0 || span > 92) { const k0 = t.due || s; (byDate[k0] = byDate[k0] || []).push(t); return; }
-                for (let i = 0; i <= span; i++) { const d = new Date(sd); d.setDate(sd.getDate() + i); const k = taskDateStr(d); (byDate[k] = byDate[k] || []).push(t); }
+                if (span < 0 || span > 92) { const k0 = t.due || s; (chipByDate[k0] = chipByDate[k0] || []).push(t); return; }
+                if (span === 0) { (chipByDate[s] = chipByDate[s] || []).push(t); return; }
+                spanTasks.push({ t: t, sd: sd, ed: ed });
             });
             const subByDate = {};
             visibleTasks().forEach(t => {
@@ -2669,32 +2672,73 @@
                     if (st && st.due) (subByDate[st.due] = subByDate[st.due] || []).push({ t: t, st: st });
                 });
             });
-            let cells = '';
-            for (let i = 0; i < totalCells; i++) {
-                const d = new Date(gridStart); d.setDate(gridStart.getDate() + i);
-                const key = taskDateStr(d);
-                const inMonth = d.getMonth() === m;
-                const items = (byDate[key] || []).slice().sort((a, b) => ((a.done ? 1 : 0) - (b.done ? 1 : 0)) || (a.dueTime || '').localeCompare(b.dueTime || '') || (a.createdAt || 0) - (b.createdAt || 0));
-                const isToday = key === today, isSel = key === taskCalSelected, dow = d.getDay();
-                const entries = items.map(t => ({ task: t })).concat((subByDate[key] || []).map(si => ({ sub: si })));
-                entries.sort((a, b) => { const da = a.task ? (a.task.done ? 1 : 0) : ((a.sub.st.done || a.sub.t.done) ? 1 : 0); const db = b.task ? (b.task.done ? 1 : 0) : ((b.sub.st.done || b.sub.t.done) ? 1 : 0); if (da !== db) return da - db; return (a.task ? 0 : 1) - (b.task ? 0 : 1); });
-                let chips = entries.slice(0, 6).map(en => {
-                    if (en.sub) {
-                        const si = en.sub;
-                        const subDone = si.st.done || si.t.done;
-                        const subOverdue = !subDone && key < today;
-                        return '<div onclick="event.stopPropagation(); openTaskPopup(\'' + si.t.id + '\', event)" title="' + escapeHtml(si.t.title) + 'のサブタスク" class="flex items-center gap-1 text-xs leading-tight rounded-md px-1.5 py-1 cursor-pointer hover:opacity-80 border border-dashed ' + (subDone ? 'text-slate-400 line-through border-slate-200 bg-white/50' : (subOverdue ? 'text-red-500 border-red-300 bg-white/60 font-bold' : 'text-slate-500 border-slate-300 bg-white/60')) + '"><span class="shrink-0 text-slate-400">↳</span><span class="truncate">' + escapeHtml(si.st.title) + '</span></div>';
+            const chipHtml = (en, key) => {
+                if (en.sub) {
+                    const si = en.sub;
+                    const subDone = si.st.done || si.t.done;
+                    const subOverdue = !subDone && key < today;
+                    return '<div onclick="event.stopPropagation(); openTaskPopup(\'' + si.t.id + '\', event)" title="' + escapeHtml(si.t.title) + 'のサブタスク" class="pointer-events-auto flex items-center gap-1 text-xs leading-tight rounded-md px-1.5 py-1 cursor-pointer hover:opacity-80 border border-dashed ' + (subDone ? 'text-slate-400 line-through border-slate-200 bg-white/50' : (subOverdue ? 'text-red-500 border-red-300 bg-white/60 font-bold' : 'text-slate-500 border-slate-300 bg-white/60')) + '"><span class="shrink-0 text-slate-400">↳</span><span class="truncate">' + escapeHtml(si.st.title) + '</span></div>';
+                }
+                const t = en.task;
+                const pri = taskPriorityLevel(t);
+                const dot = pri === 'high' ? '#ef4444' : (pri === 'mid' ? '#f59e0b' : (pri === 'low' ? '#0ea5e9' : '#94a3b8'));
+                const overdue = !t.done && key < today;
+                return '<div onclick="event.stopPropagation(); openTaskPopup(\'' + t.id + '\', event)" title="' + escapeHtml(t.title) + '" class="pointer-events-auto flex items-center gap-1.5 text-xs leading-tight rounded-md px-1.5 py-1 cursor-pointer hover:opacity-80 ' + (key !== t.due ? 'opacity-70 ' : '') + (t.done ? 'text-slate-400 line-through bg-slate-50' : (overdue ? 'text-red-600 bg-red-50 font-bold' : (pri === 'high' ? 'text-red-800 bg-red-200' : (pri === 'mid' ? 'text-amber-800 bg-amber-200' : (pri === 'low' ? 'text-sky-800 bg-sky-200' : 'text-slate-700 bg-indigo-50'))))) + '"><span class="w-2 h-2 rounded-full shrink-0" style="background:' + dot + '"></span><span class="truncate">' + escapeHtml(t.title) + '</span></div>';
+            };
+            let weeksHtml = '';
+            for (let w = 0; w < weekCount; w++) {
+                const days = [];
+                for (let c = 0; c < 7; c++) { const d = new Date(gridStart); d.setDate(gridStart.getDate() + w * 7 + c); days.push(d); }
+                const wStart = days[0], wEnd = days[6];
+                const segs = [];
+                spanTasks.forEach(sp => {
+                    if (sp.ed < wStart || sp.sd > wEnd) return;
+                    const segS = sp.sd < wStart ? wStart : sp.sd;
+                    const segE = sp.ed > wEnd ? wEnd : sp.ed;
+                    segs.push({ t: sp.t, c0: Math.round((segS - wStart) / 86400000), c1: Math.round((segE - wStart) / 86400000), isStart: segS.getTime() === sp.sd.getTime(), isEnd: segE.getTime() === sp.ed.getTime(), lane: 0 });
+                });
+                segs.sort((a, b) => ((a.t.done ? 1 : 0) - (b.t.done ? 1 : 0)) || (a.c0 - b.c0) || ((b.c1 - b.c0) - (a.c1 - a.c0)) || ((a.t.createdAt || 0) - (b.t.createdAt || 0)));
+                const laneLast = [];
+                const barSegs = [];
+                segs.forEach(sg => {
+                    let lane = -1;
+                    for (let l = 0; l < laneLast.length; l++) { if (laneLast[l] < sg.c0) { lane = l; break; } }
+                    if (lane === -1 && laneLast.length < 4) { laneLast.push(-1); lane = laneLast.length - 1; }
+                    if (lane === -1) {
+                        for (let c = sg.c0; c <= sg.c1; c++) { const k = taskDateStr(days[c]); (chipByDate[k] = chipByDate[k] || []).push(sg.t); }
+                        return;
                     }
-                    const t = en.task;
+                    laneLast[lane] = sg.c1;
+                    sg.lane = lane;
+                    barSegs.push(sg);
+                });
+                const laneCount = laneLast.length;
+                const totalRows = laneCount + 2;
+                let items = '';
+                for (let c = 0; c < 7; c++) {
+                    const d = days[c];
+                    const key = taskDateStr(d);
+                    const inMonth = d.getMonth() === m;
+                    const isToday = key === today, isSel = key === taskCalSelected, dow = d.getDay();
+                    items += '<div onclick="selectTaskCalDay(\'' + key + '\')" style="grid-column:' + (c + 1) + ';grid-row:1 / span ' + totalRows + '" class="cursor-pointer border ' + (isSel ? 'border-indigo-400 bg-indigo-50/60' : 'border-slate-200 bg-white') + ' rounded-xl' + (inMonth ? '' : ' opacity-40') + '"></div>';
+                    items += '<div style="grid-column:' + (c + 1) + ';grid-row:1" class="px-2 pt-2 pointer-events-none' + (inMonth ? '' : ' opacity-40') + '"><span class="text-sm sm:text-base font-bold ' + (isToday ? 'bg-indigo-500 text-white rounded-full w-6 h-6 sm:w-7 sm:h-7 inline-flex items-center justify-center' : (dow === 0 ? 'text-red-500' : (dow === 6 ? 'text-blue-500' : 'text-slate-600'))) + '">' + d.getDate() + '</span></div>';
+                    const dayItems = (chipByDate[key] || []).slice().sort((a, b) => ((a.done ? 1 : 0) - (b.done ? 1 : 0)) || (a.dueTime || '').localeCompare(b.dueTime || '') || (a.createdAt || 0) - (b.createdAt || 0));
+                    const entries = dayItems.map(t => ({ task: t })).concat((subByDate[key] || []).map(si => ({ sub: si })));
+                    entries.sort((a, b) => { const da = a.task ? (a.task.done ? 1 : 0) : ((a.sub.st.done || a.sub.t.done) ? 1 : 0); const db = b.task ? (b.task.done ? 1 : 0) : ((b.sub.st.done || b.sub.t.done) ? 1 : 0); if (da !== db) return da - db; return (a.task ? 0 : 1) - (b.task ? 0 : 1); });
+                    let chips = entries.slice(0, 6).map(en => chipHtml(en, key)).join('');
+                    if (entries.length > 6) chips += '<div class="text-[11px] text-slate-400 font-bold px-1">＋' + (entries.length - 6) + '件</div>';
+                    items += '<div style="grid-column:' + (c + 1) + ';grid-row:' + (laneCount + 2) + '" class="px-2 pb-2 flex flex-col gap-1.5 min-h-[5.5rem] sm:min-h-[7.5rem] pointer-events-none' + (inMonth ? '' : ' opacity-40') + '">' + chips + '</div>';
+                }
+                barSegs.forEach(sg => {
+                    const t = sg.t;
                     const pri = taskPriorityLevel(t);
                     const dot = pri === 'high' ? '#ef4444' : (pri === 'mid' ? '#f59e0b' : (pri === 'low' ? '#0ea5e9' : '#94a3b8'));
-                    const overdue = !t.done && key < today;
-                    return '<div onclick="event.stopPropagation(); openTaskPopup(\'' + t.id + '\', event)" title="' + escapeHtml(t.title) + '" class="flex items-center gap-1.5 text-xs leading-tight rounded-md px-1.5 py-1 cursor-pointer hover:opacity-80 ' + (key !== t.due ? 'opacity-70 ' : '') + (t.done ? 'text-slate-400 line-through bg-slate-50' : (overdue ? 'text-red-600 bg-red-50 font-bold' : (pri === 'high' ? 'text-red-800 bg-red-200' : (pri === 'mid' ? 'text-amber-800 bg-amber-200' : (pri === 'low' ? 'text-sky-800 bg-sky-200' : 'text-slate-700 bg-indigo-50'))))) + '"><span class="w-2 h-2 rounded-full shrink-0" style="background:' + dot + '"></span><span class="truncate">' + escapeHtml(t.title) + '</span></div>';
-                }).join('');
-                if (entries.length > 6) chips += '<div class="text-[11px] text-slate-400 font-bold px-1">＋' + (entries.length - 6) + '件</div>';
-                cells += '<div onclick="selectTaskCalDay(\'' + key + '\')" class="cursor-pointer align-top border ' + (isSel ? 'border-indigo-400 bg-indigo-50/60' : 'border-slate-200 bg-white') + ' rounded-xl p-2 min-h-[7.5rem] sm:min-h-[9.5rem] flex flex-col gap-1.5 ' + (inMonth ? '' : 'opacity-40') + '">'
-                    + '<span class="text-sm sm:text-base font-bold ' + (isToday ? 'bg-indigo-500 text-white rounded-full w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center' : (dow === 0 ? 'text-red-500' : (dow === 6 ? 'text-blue-500' : 'text-slate-600'))) + '">' + d.getDate() + '</span>'
-                    + chips + '</div>';
+                    const overdue = !t.done && t.due && t.due < today;
+                    const roundL = sg.isStart ? 'rounded-l-md ' : 'rounded-l-none ';
+                    const roundR = sg.isEnd ? 'rounded-r-md' : 'rounded-r-none';
+                    items += '<div onclick="event.stopPropagation(); openTaskPopup(\'' + t.id + '\', event)" title="' + escapeHtml(t.title) + '" style="grid-column:' + (sg.c0 + 1) + ' / span ' + (sg.c1 - sg.c0 + 1) + ';grid-row:' + (sg.lane + 2) + '" class="pointer-events-auto z-10 mx-1 h-6 flex items-center gap-1.5 text-xs leading-tight px-1.5 cursor-pointer hover:opacity-80 ' + roundL + roundR + ' ' + (t.done ? 'text-slate-400 line-through bg-slate-100' : (overdue ? 'text-red-600 bg-red-100 font-bold' : (pri === 'high' ? 'text-red-800 bg-red-200' : (pri === 'mid' ? 'text-amber-800 bg-amber-200' : (pri === 'low' ? 'text-sky-800 bg-sky-200' : 'text-slate-700 bg-indigo-100'))))) + '"><span class="w-2 h-2 rounded-full shrink-0" style="background:' + dot + '"></span><span class="truncate">' + escapeHtml(t.title) + '</span></div>';
+                });
+                weeksHtml += '<div class="grid grid-cols-7 gap-1.5' + (w < weekCount - 1 ? ' mb-1.5' : '') + '">' + items + '</div>';
             }
             const wdHead = TASK_WD.map((w, i) => '<div class="text-center text-sm font-bold py-1.5 ' + (i === 0 ? 'text-red-500' : (i === 6 ? 'text-blue-500' : 'text-slate-500')) + '">' + w + '</div>').join('');
             wrap.innerHTML = '<div class="flex items-center justify-between gap-2">'
@@ -2702,8 +2746,9 @@
                 + '<div class="font-bold text-slate-700 text-lg">' + y + '年' + (m + 1) + '月</div>'
                 + taskNavBtn('', 'goTaskCalToday()', '今月')
                 + '</div>'
-                + '<div class="grid grid-cols-7 gap-1.5">' + wdHead + cells + '</div>'
-                + '<p class="text-xs text-slate-400">タスクをタップすると詳細が吹き出しで出ます。サブタスクの期限も「↳」付きで表示されます。期限のないタスクはカレンダーに出ません（リスト表示で見られます）。</p>';
+                + '<div class="grid grid-cols-7 gap-1.5 mb-1.5">' + wdHead + '</div>'
+                + weeksHtml
+                + '<p class="text-xs text-slate-400 mt-2">タスクをタップすると詳細が吹き出しで出ます。期間のあるタスクはバーでつなげて表示されます。サブタスクの期限も「↳」付きで表示されます。期限のないタスクはカレンダーに出ません（リスト表示で見られます）。</p>';
         }
         function selectTaskCalDay(key) { taskCalSelected = key; renderTasks(); }
         function shiftTaskCalMonth(n) { if (!taskCalCursor) { const t = new Date(); taskCalCursor = new Date(t.getFullYear(), t.getMonth(), 1); } taskCalCursor = new Date(taskCalCursor.getFullYear(), taskCalCursor.getMonth() + n, 1); renderTasks(); }
