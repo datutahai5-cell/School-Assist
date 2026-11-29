@@ -633,7 +633,6 @@
             </div>
             <section class="border-2 border-slate-800 rounded-3xl p-4 sm:p-6 bg-white/90 shadow-[4px_4px_0px_#1e293b] space-y-3">
                 <input id="taskTitleInput" type="text" placeholder="何をしたいですか？" class="w-full text-lg font-bold text-slate-800 placeholder-slate-300 border-0 border-b-2 border-transparent focus:border-indigo-300 focus:outline-none px-1 py-2 bg-transparent">
-                <textarea id="taskMemoInput" rows="2" placeholder="説明" class="w-full text-sm text-slate-700 placeholder-slate-300 border-0 focus:outline-none px-1 py-1 bg-transparent resize-none"></textarea>
                 <div id="taskChips" class="hidden flex-wrap gap-1.5"></div>
                 <div class="flex items-center gap-1 pt-2 border-t border-slate-100">
                     <button type="button" id="taskDateBtn" onclick="toggleTaskPanel('date')" title="日付と時間" class="w-10 h-10 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-indigo-500 text-lg transition"><i class="fa-regular fa-calendar-days"></i></button>
@@ -2264,8 +2263,6 @@
             if (timeEl) timeEl.value = '';
             const startEl = document.getElementById('taskStartInput');
             if (startEl) startEl.value = '';
-            const memoEl = document.getElementById('taskMemoInput');
-            if (memoEl) memoEl.value = '';
             const driveUrlEl = document.getElementById('taskDriveUrlInput');
             if (driveUrlEl) driveUrlEl.value = '';
             const driveNameEl = document.getElementById('taskDriveNameInput');
@@ -2292,7 +2289,7 @@
             const start = document.getElementById('taskStartInput').value || '';
             if (start && due && start > due) { showToast('開始日は期限より前にしてください'); return; }
             const dueTime = document.getElementById('taskTimeInput').value || '';
-            const memo = document.getElementById('taskMemoInput').value.trim();
+            const memo = taskEditId ? ((schoolTasks.find(x => x.id === taskEditId) || {}).memo || '') : '';
             const priority = taskFormPriority;
             const tags = taskFormTags.slice();
             const driveUrl = document.getElementById('taskDriveUrlInput').value.trim();
@@ -2330,7 +2327,6 @@
             document.getElementById('taskDueInput').value = t.due || '';
             document.getElementById('taskTimeInput').value = t.dueTime || '';
             document.getElementById('taskStartInput').value = t.start || '';
-            document.getElementById('taskMemoInput').value = t.memo || '';
             taskFormPriority = taskPriorityLevel(t);
             taskFormTags = Array.isArray(t.tags) ? t.tags.slice() : [];
             document.getElementById('taskDriveUrlInput').value = t.driveLink ? (t.driveLink.url || '') : '';
@@ -2487,7 +2483,7 @@
                 + '<h3 class="flex-1 min-w-0 font-bold text-lg break-words ' + (t.done ? 'line-through text-slate-400' : 'text-slate-800') + '">' + escapeHtml(t.title) + '</h3></div>'
                 + '<div class="flex flex-wrap items-center gap-2">' + taskDueBadgeHtml(t) + '<span class="inline-flex items-center gap-1 text-[13px] font-bold" style="color:' + meta.color + '"><i class="fa-solid fa-flag"></i>' + (lvl === 'none' ? '優先度なし' : '優先度：' + meta.label) + '</span></div>'
                 + startHtml + repeatHtml + tagsHtml
-                + '<div><div class="text-xs font-bold text-slate-400 mb-1">説明</div><p class="text-sm text-slate-600 whitespace-pre-wrap break-words">' + (t.memo ? escapeHtml(t.memo) : '<span class="text-slate-400">説明はありません</span>') + '</p></div>'
+                + (t.memo ? '<div><div class="text-xs font-bold text-slate-400 mb-1">説明</div><p class="text-sm text-slate-600 whitespace-pre-wrap break-words">' + escapeHtml(t.memo) + '</p></div>' : '')
                 + '<div><div class="text-xs font-bold text-slate-400 mb-1.5">サブタスク（' + subDone + '/' + subArr.length + '）</div>' + subsHtml + '</div>'
                 + '<div><div class="text-xs font-bold text-slate-400 mb-1.5">添付資料（Googleドライブ）</div>' + driveHtml + '</div>'
                 + '<div class="flex gap-2 pt-1">'
