@@ -2680,9 +2680,8 @@
                 + '<button type="button" onclick="setTaskCalMode(\'events\')" class="px-3.5 py-1.5 rounded-full text-sm font-bold transition ' + (taskCalMode === 'events' ? 'bg-teal-500 text-white shadow' : 'text-slate-500 hover:text-slate-700') + '">予定</button>'
                 + '</span>';
             return '<div class="flex items-center justify-between gap-2 flex-wrap">'
-                + '<div class="flex gap-2">' + taskNavBtn('fa-chevron-left', 'shiftTaskCalMonth(-1)', '') + taskNavBtn('fa-chevron-right', 'shiftTaskCalMonth(1)', '') + '</div>'
                 + '<div class="flex items-center gap-2 sm:gap-3 flex-wrap"><span class="font-bold text-slate-700 text-lg">' + y + '年' + (m + 1) + '月</span>' + seg + '</div>'
-                + '<div class="flex gap-2">' + (extraRight || '') + taskNavBtn('', 'goTaskCalToday()', '今月') + '</div>'
+                + '<div class="flex gap-2">' + (extraRight || '') + taskNavBtn('fa-chevron-left', 'shiftTaskCalMonth(-1)', '') + taskNavBtn('fa-chevron-right', 'shiftTaskCalMonth(1)', '') + taskNavBtn('', 'goTaskCalToday()', '今月') + '</div>'
                 + '</div>';
         }
         function calEvDayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
@@ -3009,9 +3008,8 @@
                 ? '<div><div class="font-bold text-slate-500 text-sm mb-1.5">期限なし</div><div class="flex flex-wrap gap-1.5">' + nodue.map(t => '<div class="w-56 max-w-full">' + taskWeekCardHtml(t, false) + '</div>').join('') + '</div></div>'
                 : '';
             wrap.innerHTML = '<div class="flex items-center justify-between gap-2">'
-                + '<div class="flex gap-2">' + taskNavBtn('fa-chevron-left', 'shiftTaskWeek(-1)', '') + taskNavBtn('fa-chevron-right', 'shiftTaskWeek(1)', '') + '</div>'
                 + '<div class="font-bold text-slate-700 text-lg">' + rangeLabel + '</div>'
-                + taskNavBtn('', 'goTaskWeekToday()', '今週')
+                + '<div class="flex gap-2">' + taskNavBtn('fa-chevron-left', 'shiftTaskWeek(-1)', '') + taskNavBtn('fa-chevron-right', 'shiftTaskWeek(1)', '') + taskNavBtn('', 'goTaskWeekToday()', '今週') + '</div>'
                 + '</div>'
                 + '<div class="flex gap-2 overflow-x-auto pb-1">' + cols + '</div>'
                 + nodueHtml;
@@ -3083,9 +3081,8 @@
             }
             const rangeLabel = (days[0].getMonth() + 1) + '/' + days[0].getDate() + ' 〜 ' + (days[GANTT_DAYS - 1].getMonth() + 1) + '/' + days[GANTT_DAYS - 1].getDate();
             wrap.innerHTML = '<div class="flex items-center justify-between gap-2">'
-                + '<div class="flex gap-2">' + taskNavBtn('fa-chevron-left', 'shiftTaskGantt(-14)', '') + taskNavBtn('fa-chevron-right', 'shiftTaskGantt(14)', '') + '</div>'
                 + '<div class="font-bold text-slate-700 text-lg">' + rangeLabel + '</div>'
-                + taskNavBtn('', 'goTaskGanttToday()', '今日')
+                + '<div class="flex gap-2">' + taskNavBtn('fa-chevron-left', 'shiftTaskGantt(-14)', '') + taskNavBtn('fa-chevron-right', 'shiftTaskGantt(14)', '') + taskNavBtn('', 'goTaskGanttToday()', '今日') + '</div>'
                 + '</div>'
                 + '<div class="overflow-x-auto"><div class="min-w-[46rem] bg-white border border-slate-200 rounded-2xl px-3 py-2">'
                 + '<div class="grid" style="grid-template-columns:10rem 1fr;"><div></div><div class="relative"><div class="flex">' + headCells + '</div></div></div>'
