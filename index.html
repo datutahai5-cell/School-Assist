@@ -716,12 +716,13 @@
                 <h2 class="text-xl sm:text-2xl font-bold flex items-center gap-2">
                     <i class="fa-solid fa-pen-to-square"></i> メモ
                 </h2>
-                <span id="memoSummary" class="text-xs sm:text-sm font-bold bg-white/15 rounded-xl px-3 py-2">0件</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openMemoForm()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 rounded-xl px-3 py-2 font-bold text-xs sm:text-sm transition touch-target">
+                        <i class="fa-solid fa-plus"></i> 追加
+                    </button>
+                    <span id="memoSummary" class="text-xs sm:text-sm font-bold bg-white/15 rounded-xl px-3 py-2">0件</span>
+                </div>
             </header>
-
-            <button type="button" onclick="openMemoForm()" class="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold rounded-2xl px-5 py-3.5 text-base shadow transition touch-target">
-                <i class="fa-solid fa-plus"></i> メモを追加
-            </button>
 
             <div id="memoList" class="columns-2 md:columns-3 xl:columns-4 gap-4 pt-3"></div>
         </div>
