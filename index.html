@@ -869,7 +869,7 @@
                             <!-- JS dynamically generates rows including 1-6 periods, 下校時間, and その他 -->
                         </tbody>
                     </table>
-                    <canvas id="handwritingCanvas" class="no-print" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; touch-action:pan-x pan-y pinch-zoom; z-index:5;"></canvas>
+                    <canvas id="handwritingCanvas" class="no-print" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; touch-action:pinch-zoom; z-index:5;"></canvas>
                     </div>
 
                     <!-- Footer: 持ち物＆連絡 / 今週の一言 -->
@@ -3123,7 +3123,10 @@
             if (!canvas) return;
             canvas.addEventListener('pointerdown', e => {
                 if (!handwritingMode) return;
-                if (e.pointerType === 'touch') return;
+                if (e.pointerType === 'touch') {
+                    if (hwTouchId === null) { hwTouchId = e.pointerId; hwTouchLast = [e.clientX, e.clientY]; }
+                    return;
+                }
                 e.preventDefault();
                 try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
                 const p = hwPos(e);
@@ -3133,6 +3136,32 @@
                 currentHandwriting.push(hwCurrentStroke);
                 hwDrawDot(p, hwCurrentStroke);
             });
+            let hwTouchId = null;
+            let hwTouchLast = null;
+            const hwScrollTarget = () => {
+                let el = canvas.parentElement;
+                while (el && el !== document.body) {
+                    const cs = getComputedStyle(el);
+                    if (/(auto|scroll)/.test(cs.overflowX + ' ' + cs.overflowY) && (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight)) return el;
+                    el = el.parentElement;
+                }
+                return null;
+            };
+            canvas.addEventListener('pointermove', e => {
+                if (hwTouchId === null || e.pointerId !== hwTouchId || !hwTouchLast) return;
+                let rx = -(e.clientX - hwTouchLast[0]);
+                let ry = -(e.clientY - hwTouchLast[1]);
+                hwTouchLast = [e.clientX, e.clientY];
+                const t = hwScrollTarget();
+                if (t) {
+                    const ox = t.scrollLeft; t.scrollLeft += rx; rx -= (t.scrollLeft - ox);
+                    const oy = t.scrollTop; t.scrollTop += ry; ry -= (t.scrollTop - oy);
+                }
+                if (rx || ry) window.scrollBy(rx, ry);
+            });
+            const hwTouchEnd = e => { if (e.pointerId === hwTouchId) { hwTouchId = null; hwTouchLast = null; } };
+            canvas.addEventListener('pointerup', hwTouchEnd);
+            canvas.addEventListener('pointercancel', hwTouchEnd);
             canvas.addEventListener('pointermove', e => {
                 if (!hwDrawing || !handwritingMode) return;
                 const p = hwPos(e);
