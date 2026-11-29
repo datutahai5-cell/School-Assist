@@ -953,6 +953,7 @@
             <button type="button" onclick="setHwColor('#2563eb', this)" class="hw-color-btn w-6 h-6 rounded-full border-2 border-slate-200 p-0" style="background:#2563eb;" title="青"></button>
             <button type="button" onclick="setHwColor('#dc2626', this)" class="hw-color-btn w-6 h-6 rounded-full border-2 border-slate-200 p-0" style="background:#dc2626;" title="赤"></button>
             <span class="w-px h-5 bg-slate-200"></span>
+            <button type="button" data-w="0.8" onclick="setHwWidth(0.8, this)" class="hw-width-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border-2 border-slate-200 bg-white text-xs font-bold text-slate-600 transition" title="極細"><span class="inline-block w-3.5 rounded-full bg-slate-700" style="height:1px;"></span>極細</button>
             <button type="button" data-w="1.5" onclick="setHwWidth(1.5, this)" class="hw-width-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border-2 border-amber-400 bg-white text-xs font-bold text-slate-600 transition" title="細い"><span class="inline-block w-3.5 rounded-full bg-slate-700" style="height:2px;"></span>細</button>
             <button type="button" data-w="3" onclick="setHwWidth(3, this)" class="hw-width-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border-2 border-slate-200 bg-white text-xs font-bold text-slate-600 transition" title="普通"><span class="inline-block w-3.5 rounded-full bg-slate-700" style="height:3.5px;"></span>中</button>
             <button type="button" data-w="5" onclick="setHwWidth(5, this)" class="hw-width-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border-2 border-slate-200 bg-white text-xs font-bold text-slate-600 transition" title="太い"><span class="inline-block w-3.5 rounded-full bg-slate-700" style="height:5.5px;"></span>太</button>
@@ -3191,17 +3192,21 @@
             canvas.addEventListener('pointercancel', hwTouchEnd);
             canvas.addEventListener('pointermove', e => {
                 if (!hwDrawing || !handwritingMode) return;
-                const p = hwPos(e);
-                if (hwEraserOn) { hwEraseAt(p); return; }
-                if (!hwCurrentStroke) return;
-                const pts = hwCurrentStroke.pts;
-                const last = pts[pts.length - 1];
-                const dx = p[0] - last[0];
-                const dy = p[1] - last[1];
-                if (dx * dx + dy * dy < 0.0015 * 0.0015) return;
-                const np = [hwRound(p[0]), hwRound(p[1])];
-                pts.push(np);
-                hwDrawSegment(last, np, hwCurrentStroke);
+                const evs = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : null;
+                const list = (evs && evs.length) ? evs : [e];
+                for (const ev of list) {
+                    const p = hwPos(ev);
+                    if (hwEraserOn) { hwEraseAt(p); continue; }
+                    if (!hwCurrentStroke) return;
+                    const pts = hwCurrentStroke.pts;
+                    const last = pts[pts.length - 1];
+                    const dx = p[0] - last[0];
+                    const dy = p[1] - last[1];
+                    if (dx * dx + dy * dy < 0.0008 * 0.0008) continue;
+                    const np = [hwRound(p[0]), hwRound(p[1])];
+                    pts.push(np);
+                    hwDrawSegment(last, np, hwCurrentStroke);
+                }
             });
             const endStroke = () => {
                 if (!hwDrawing) return;
