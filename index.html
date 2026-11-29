@@ -2075,6 +2075,7 @@
         let taskFormPriority = 'none';
         let taskFormTags = [];
         let taskFormSubtasks = [];
+        let taskFormSubtaskEditingId = null;
         let taskOpenPanel = null;
 
         function taskPriorityLevel(t) {
@@ -2228,14 +2229,20 @@
             const wrap = document.getElementById('taskSubtaskList');
             if (!wrap) return;
             if (!taskFormSubtasks.length) { wrap.innerHTML = ''; return; }
-            wrap.innerHTML = taskFormSubtasks.map(st =>
-                '<div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">'
+            wrap.innerHTML = taskFormSubtasks.map(st => {
+                const editing = taskFormSubtaskEditingId === st.id;
+                const titlePart = editing
+                    ? '<input type="text" id="taskSubtaskEdit-' + st.id + '" value="' + escapeHtml(st.title) + '" onkeydown="taskFormSubtaskEditKey(event, \'' + st.id + '\')" onblur="commitTaskFormSubtaskEdit(\'' + st.id + '\')" class="flex-1 min-w-0 text-sm border border-indigo-300 rounded-lg px-2 py-1 bg-white text-slate-700">'
+                      + '<button type="button" onmousedown="event.preventDefault()" onclick="commitTaskFormSubtaskEdit(\'' + st.id + '\')" title="保存" class="shrink-0 w-6 h-6 flex items-center justify-center rounded-lg bg-indigo-500 text-white text-[10px]"><i class="fa-solid fa-check"></i></button>'
+                    : '<span class="flex-1 min-w-0 text-sm break-words ' + (st.done ? 'line-through text-slate-400' : 'text-slate-700') + '">' + escapeHtml(st.title) + '</span>'
+                      + '<button type="button" onclick="editTaskFormSubtask(\'' + st.id + '\')" title="サブタスクを編集" class="shrink-0 text-slate-300 hover:text-indigo-500 text-xs px-1"><i class="fa-solid fa-pen"></i></button>';
+                return '<div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">'
                 + '<button type="button" onclick="toggleTaskFormSubtask(\'' + st.id + '\')" class="w-5 h-5 shrink-0 flex items-center justify-center rounded-md border-2 ' + (st.done ? 'bg-indigo-500 border-indigo-500 text-white' : 'bg-white border-slate-300 text-transparent') + ' text-[10px] transition"><i class="fa-solid fa-check"></i></button>'
-                + '<span class="flex-1 min-w-0 text-sm break-words ' + (st.done ? 'line-through text-slate-400' : 'text-slate-700') + '">' + escapeHtml(st.title) + '</span>'
+                + titlePart
                 + '<input type="date" value="' + (st.due || '') + '" onchange="setTaskFormSubtaskDue(\'' + st.id + '\', this.value)" title="サブタスクの期限" class="shrink-0 w-[8.8rem] text-xs border border-slate-200 rounded-lg px-1.5 py-1 bg-white text-slate-600">'
                 + '<button type="button" onclick="deleteTaskFormSubtask(\'' + st.id + '\')" class="text-slate-300 hover:text-red-400 text-xs px-1"><i class="fa-solid fa-xmark"></i></button>'
-                + '</div>'
-            ).join('');
+                + '</div>';
+            }).join('');
         }
         function addTaskSubtaskFromInput() {
             const input = document.getElementById('taskSubtaskInput');
@@ -2261,6 +2268,29 @@
             const st = taskFormSubtasks.find(x => x.id === id);
             if (!st) return;
             st.due = val || '';
+        }
+        function editTaskFormSubtask(id) {
+            taskFormSubtaskEditingId = id;
+            renderTaskFormSubtasks();
+            const inp = document.getElementById('taskSubtaskEdit-' + id);
+            if (inp) { inp.focus(); if (inp.select) inp.select(); }
+        }
+        function commitTaskFormSubtaskEdit(id) {
+            if (taskFormSubtaskEditingId !== id) return;
+            const inp = document.getElementById('taskSubtaskEdit-' + id);
+            const st = taskFormSubtasks.find(x => x.id === id);
+            if (st && inp) { const v = (inp.value || '').trim(); if (v) st.title = v; }
+            taskFormSubtaskEditingId = null;
+            renderTaskFormSubtasks();
+        }
+        function taskFormSubtaskEditKey(ev, id) {
+            if (ev.key === 'Enter') { ev.preventDefault(); commitTaskFormSubtaskEdit(id); }
+            else if (ev.key === 'Escape') {
+                const inp = document.getElementById('taskSubtaskEdit-' + id);
+                const st = taskFormSubtasks.find(x => x.id === id);
+                if (inp && st) inp.value = st.title;
+                commitTaskFormSubtaskEdit(id);
+            }
         }
         function toggleSubtaskDone(taskId, subId) {
             const t = schoolTasks.find(x => x.id === taskId);
@@ -2291,6 +2321,7 @@
             taskFormPriority = 'none';
             taskFormTags = [];
             taskFormSubtasks = [];
+            taskFormSubtaskEditingId = null;
             renderTaskFormSubtasks();
             closeTaskPanels();
             refreshTaskFormUi();
@@ -2352,6 +2383,7 @@
             taskFormTags = Array.isArray(t.tags) ? t.tags.slice() : [];
             document.getElementById('taskDriveUrlInput').value = t.driveLink ? (t.driveLink.url || '') : '';
             document.getElementById('taskDriveNameInput').value = t.driveLink ? (t.driveLink.name || '') : '';
+            taskFormSubtaskEditingId = null;
             taskFormSubtasks = Array.isArray(t.subtasks) ? t.subtasks.map(x => ({ id: x.id, title: x.title, done: !!x.done, due: x.due || '' })) : [];
             renderTaskFormSubtasks();
             closeTaskPanels();
