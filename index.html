@@ -3105,9 +3105,11 @@
                 if (P.length === 2) {
                     ctx.lineTo(P[1][0] * canvas.width, P[1][1] * canvas.height);
                 } else {
-                    ctx.lineTo((P[0][0] + P[1][0]) / 2 * canvas.width, (P[0][1] + P[1][1]) / 2 * canvas.height);
+                    const e0 = hwSegEnd(P[0], P[1], canvas.width, canvas.height);
+                    ctx.lineTo(e0[0] * canvas.width, e0[1] * canvas.height);
                     for (let i = 1; i < P.length - 1; i++) {
-                        ctx.quadraticCurveTo(P[i][0] * canvas.width, P[i][1] * canvas.height, (P[i][0] + P[i + 1][0]) / 2 * canvas.width, (P[i][1] + P[i + 1][1]) / 2 * canvas.height);
+                        const ei = hwSegEnd(P[i], P[i + 1], canvas.width, canvas.height);
+                        ctx.quadraticCurveTo(P[i][0] * canvas.width, P[i][1] * canvas.height, ei[0] * canvas.width, ei[1] * canvas.height);
                     }
                     ctx.lineTo(P[P.length - 1][0] * canvas.width, P[P.length - 1][1] * canvas.height);
                 }
@@ -3120,6 +3122,15 @@
             return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
         }
         function hwRound(v) { return Math.round(v * 10000) / 10000; }
+        function hwSegEnd(a, b, W, H) {
+            const dx = (b[0] - a[0]) * W;
+            const dy = (b[1] - a[1]) * H;
+            const d = Math.sqrt(dx * dx + dy * dy);
+            let t = d / 24;
+            if (t < 0.15) t = 0.15;
+            if (t > 1) t = 1;
+            return [a[0] + (b[0] - a[0]) * 0.5 * t, a[1] + (b[1] - a[1]) * 0.5 * t];
+        }
         function hwDrawSegment(a, b, st) {
             const canvas = document.getElementById('handwritingCanvas');
             const ctx = canvas.getContext('2d');
@@ -3228,10 +3239,10 @@
                     const dy = p[1] - last[1];
                     if (dx * dx + dy * dy < 0.0008 * 0.0008) continue;
                     const np = [hwRound(p[0]), hwRound(p[1])];
-                    const mid = [(last[0] + np[0]) / 2, (last[1] + np[1]) / 2];
-                    if (!hwMidStarted) { hwDrawSegment(last, mid, hwCurrentStroke); hwMidStarted = true; }
-                    else hwDrawQuad(hwLastMid, last, mid, hwCurrentStroke);
-                    hwLastMid = mid;
+                    const end = hwSegEnd(last, np, canvas.width, canvas.height);
+                    if (!hwMidStarted) { hwDrawSegment(last, end, hwCurrentStroke); hwMidStarted = true; }
+                    else hwDrawQuad(hwLastMid, last, end, hwCurrentStroke);
+                    hwLastMid = end;
                     pts.push(np);
                 }
             });
