@@ -948,12 +948,17 @@
                 </div>
             </main>
         <!-- 手書きツールバー（画面下部に固定） -->
-        <div id="hwTools" class="hidden no-print fixed bottom-20 left-1/2 z-40 bg-white rounded-full shadow-xl border border-slate-300 px-3 py-2 flex items-center gap-2" style="transform: translateX(-50%);">
+        <div id="hwTools" class="hidden no-print fixed bottom-20 left-1/2 z-40 bg-white rounded-3xl shadow-xl border border-slate-300 px-3 py-2 flex flex-wrap justify-center items-center gap-2 max-w-[95vw]" style="transform: translateX(-50%);">
             <button type="button" onclick="setHwColor('#1e293b', this)" class="hw-color-btn w-6 h-6 rounded-full border-2 border-amber-400 p-0" style="background:#1e293b;" title="黒"></button>
             <button type="button" onclick="setHwColor('#2563eb', this)" class="hw-color-btn w-6 h-6 rounded-full border-2 border-slate-200 p-0" style="background:#2563eb;" title="青"></button>
             <button type="button" onclick="setHwColor('#dc2626', this)" class="hw-color-btn w-6 h-6 rounded-full border-2 border-slate-200 p-0" style="background:#dc2626;" title="赤"></button>
             <span class="w-px h-5 bg-slate-200"></span>
+            <button type="button" data-w="1.5" onclick="setHwWidth(1.5, this)" class="hw-width-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border-2 border-amber-400 bg-white text-xs font-bold text-slate-600 transition" title="細い"><span class="inline-block w-3.5 rounded-full bg-slate-700" style="height:2px;"></span>細</button>
+            <button type="button" data-w="3" onclick="setHwWidth(3, this)" class="hw-width-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border-2 border-slate-200 bg-white text-xs font-bold text-slate-600 transition" title="普通"><span class="inline-block w-3.5 rounded-full bg-slate-700" style="height:3.5px;"></span>中</button>
+            <button type="button" data-w="5" onclick="setHwWidth(5, this)" class="hw-width-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border-2 border-slate-200 bg-white text-xs font-bold text-slate-600 transition" title="太い"><span class="inline-block w-3.5 rounded-full bg-slate-700" style="height:5.5px;"></span>太</button>
+            <span class="w-px h-5 bg-slate-200"></span>
             <button type="button" id="hwEraserBtn" onclick="toggleHwEraser()" class="text-xs font-bold px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition"><i class="fa-solid fa-eraser mr-1"></i>消しゴム</button>
+            <button type="button" onclick="undoHandwriting()" class="text-xs font-bold px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition"><i class="fa-solid fa-rotate-left mr-1"></i>戻る</button>
             <button type="button" onclick="clearHandwriting()" class="text-xs font-bold px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-500 transition">全消し</button>
             <button type="button" onclick="setHandwritingMode(false)" class="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white transition">終わる</button>
         </div>
@@ -2986,7 +2991,17 @@
         let hwCurrentStroke = null;
         let hwEraserOn = false;
         let hwColorValue = '#1e293b';
-        const HW_PEN_CSS_WIDTH = 3;
+        let hwWidthValue = 1.5;
+        try { const sw = parseFloat(localStorage.getItem('sa_hw_width') || ''); if (sw) hwWidthValue = sw; } catch (e) {}
+        function setHwWidth(w, btn) {
+            hwWidthValue = w;
+            try { localStorage.setItem('sa_hw_width', String(w)); } catch (e) {}
+            document.querySelectorAll('.hw-width-btn').forEach(b => {
+                const on = parseFloat(b.dataset.w) === w;
+                b.classList.toggle('border-amber-400', on);
+                b.classList.toggle('border-slate-200', !on);
+            });
+        }
 
         function setHandwritingMode(on) {
             handwritingMode = !!on;
@@ -3029,6 +3044,13 @@
                 eraserBtn.classList.toggle('bg-slate-100', !hwEraserOn);
                 eraserBtn.classList.toggle('text-slate-600', !hwEraserOn);
             }
+        }
+        function undoHandwriting() {
+            if (hwDrawing) { hwDrawing = false; hwCurrentStroke = null; }
+            if (!currentHandwriting.length) return;
+            currentHandwriting.pop();
+            redrawHandwriting();
+            saveCurrentWeekData();
         }
         function clearHandwriting() {
             if (!currentHandwriting.length) return;
@@ -3121,6 +3143,11 @@
         (function initHandwriting() {
             const canvas = document.getElementById('handwritingCanvas');
             if (!canvas) return;
+            document.querySelectorAll('.hw-width-btn').forEach(b => {
+                const on = parseFloat(b.dataset.w) === hwWidthValue;
+                b.classList.toggle('border-amber-400', on);
+                b.classList.toggle('border-slate-200', !on);
+            });
             canvas.addEventListener('pointerdown', e => {
                 if (!handwritingMode) return;
                 if (e.pointerType === 'touch') {
@@ -3132,7 +3159,7 @@
                 const p = hwPos(e);
                 hwDrawing = true;
                 if (hwEraserOn) { hwEraseAt(p); return; }
-                hwCurrentStroke = { c: hwColorValue, w: HW_PEN_CSS_WIDTH / (canvas.clientWidth || 1), pts: [[hwRound(p[0]), hwRound(p[1])]] };
+                hwCurrentStroke = { c: hwColorValue, w: hwWidthValue / (canvas.clientWidth || 1), pts: [[hwRound(p[0]), hwRound(p[1])]] };
                 currentHandwriting.push(hwCurrentStroke);
                 hwDrawDot(p, hwCurrentStroke);
             });
