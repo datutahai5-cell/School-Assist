@@ -1319,7 +1319,7 @@
 
     <!-- Modal 8: Normal Class Subject Modal -->
     <div id="normal-subject-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
-        <div class="bg-white rounded-2xl border-2 border-slate-800 max-w-lg w-full p-5 shadow-2xl space-y-4">
+        <div class="bg-white rounded-2xl border-2 border-slate-800 max-w-lg w-full p-4 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b pb-2">
                 <h3 class="font-bold text-slate-800 flex items-center gap-2 text-base sm:text-lg">
                     <i class="fa-solid fa-book-bookmark text-emerald-600"></i>
@@ -1333,15 +1333,15 @@
             <div class="space-y-3 text-xs sm:text-sm">
                 <div>
                     <label class="block text-slate-700 font-bold mb-1.5">教科を選択</label>
-                    <div id="normalSubjectButtonsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-52 overflow-y-auto p-1 border rounded-xl bg-slate-50/50"></div>
+                    <div id="normalSubjectButtonsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-40 overflow-y-auto p-1 border rounded-xl bg-slate-50/50"></div>
                 </div>
 
-                <div class="p-3 rounded-xl border-2 border-violet-300 bg-violet-50/70 space-y-1.5">
+                <div class="p-2.5 rounded-xl border-2 border-violet-300 bg-violet-50/70 space-y-1">
                     <label class="flex items-center gap-2 text-violet-950 font-bold cursor-pointer">
                         <input type="checkbox" id="normalSpecialCheck" onchange="toggleNormalSpecial()" class="w-4 h-4 accent-violet-600">
                         <i class="fa-solid fa-star text-violet-500"></i> 特別の予定
                     </label>
-                    <input type="text" id="normalSpecialInput" disabled placeholder="例: 校外学習、学習発表会" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 focus:outline-none text-xs sm:text-sm bg-white disabled:bg-slate-100 disabled:text-slate-400">
+                    <input type="text" id="normalSpecialInput" disabled placeholder="例: 校外学習、学習発表会" class="w-full p-2 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 focus:outline-none text-xs sm:text-sm bg-white disabled:bg-slate-100 disabled:text-slate-400">
                     <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="font-bold text-violet-950">範囲:</span>
                         <select id="normalSpecialFrom" disabled class="p-1.5 border-2 border-slate-300 rounded-lg bg-white text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400"><option value="p1">1時間目</option><option value="p2">2時間目</option><option value="p3">3時間目</option><option value="p4">4時間目</option><option value="p5">5時間目</option><option value="p6">6時間目</option><option value="other1">その他1</option><option value="other2">その他2</option><option value="other3">その他3</option><option value="other4">その他4</option><option value="other5">その他5</option></select>
@@ -1349,7 +1349,7 @@
                         <select id="normalSpecialTo" disabled class="p-1.5 border-2 border-slate-300 rounded-lg bg-white text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400"><option value="p1">1時間目</option><option value="p2">2時間目</option><option value="p3">3時間目</option><option value="p4">4時間目</option><option value="p5">5時間目</option><option value="p6">6時間目</option><option value="other1">その他1</option><option value="other2">その他2</option><option value="other3">その他3</option><option value="other4">その他4</option><option value="other5">その他5</option></select>
                         <span class="text-violet-900">まで</span>
                     </div>
-                    <p class="text-[11px] text-violet-800">校外学習や学習発表会など、教科でない予定はこちらに入力してください。範囲を指定すると、その間が1つの予定としてつながります。特別の予定の時数は、時数集計にカウントされません。</p>
+                    <p class="text-[11px] leading-tight text-violet-800">教科でない予定（校外学習など）はこちらへ。範囲を指定すると1つの予定としてつながり、時数集計には入りません。</p>
                 </div>
 
                 <div>
@@ -1376,7 +1376,7 @@
 
     <!-- Modal 9: Special Support Subject Modal -->
     <div id="sp-subject-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
-        <div class="bg-white rounded-2xl border-2 border-slate-800 max-w-lg w-full p-5 shadow-2xl space-y-4">
+        <div class="bg-white rounded-2xl border-2 border-slate-800 max-w-lg w-full p-4 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b pb-2">
                 <h3 class="font-bold text-slate-800 flex items-center gap-2 text-base sm:text-lg">
                     <i class="fa-solid fa-users-gear text-emerald-600"></i>
@@ -1390,15 +1390,15 @@
             <div class="space-y-3 text-xs sm:text-sm">
                 <div>
                     <label class="block text-slate-700 font-bold mb-1">教科を選択</label>
-                    <div id="spSubjectButtonsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-52 overflow-y-auto p-1 border rounded-xl bg-slate-50/50"></div>
+                    <div id="spSubjectButtonsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-40 overflow-y-auto p-1 border rounded-xl bg-slate-50/50"></div>
                 </div>
 
-                <div class="p-3 rounded-xl border-2 border-violet-300 bg-violet-50/70 space-y-1.5">
+                <div class="p-2.5 rounded-xl border-2 border-violet-300 bg-violet-50/70 space-y-1">
                     <label class="flex items-center gap-2 text-violet-950 font-bold cursor-pointer">
                         <input type="checkbox" id="spSpecialCheck" onchange="toggleSpSpecial()" class="w-4 h-4 accent-violet-600">
                         <i class="fa-solid fa-star text-violet-500"></i> 特別の予定
                     </label>
-                    <input type="text" id="spSpecialInput" disabled placeholder="例: 校外学習、学習発表会" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 focus:outline-none text-xs sm:text-sm bg-white disabled:bg-slate-100 disabled:text-slate-400">
+                    <input type="text" id="spSpecialInput" disabled placeholder="例: 校外学習、学習発表会" class="w-full p-2 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 focus:outline-none text-xs sm:text-sm bg-white disabled:bg-slate-100 disabled:text-slate-400">
                     <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="font-bold text-violet-950">範囲:</span>
                         <select id="spSpecialFrom" disabled class="p-1.5 border-2 border-slate-300 rounded-lg bg-white text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400"><option value="p1">1時間目</option><option value="p2">2時間目</option><option value="p3">3時間目</option><option value="p4">4時間目</option><option value="p5">5時間目</option><option value="p6">6時間目</option><option value="other1">その他1</option><option value="other2">その他2</option><option value="other3">その他3</option><option value="other4">その他4</option><option value="other5">その他5</option></select>
@@ -1406,7 +1406,7 @@
                         <select id="spSpecialTo" disabled class="p-1.5 border-2 border-slate-300 rounded-lg bg-white text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400"><option value="p1">1時間目</option><option value="p2">2時間目</option><option value="p3">3時間目</option><option value="p4">4時間目</option><option value="p5">5時間目</option><option value="p6">6時間目</option><option value="other1">その他1</option><option value="other2">その他2</option><option value="other3">その他3</option><option value="other4">その他4</option><option value="other5">その他5</option></select>
                         <span class="text-violet-900">まで</span>
                     </div>
-                    <p class="text-[11px] text-violet-800">校外学習や学習発表会など、教科でない予定はこちらに入力してください。範囲を指定すると、その間が1つの予定としてつながります。特別の予定の時数は、時数集計にカウントされません。</p>
+                    <p class="text-[11px] leading-tight text-violet-800">教科でない予定（校外学習など）はこちらへ。範囲を指定すると1つの予定としてつながり、時数集計には入りません。</p>
                 </div>
 
                 <div>
