@@ -3673,12 +3673,19 @@
                 if (handwritingMode) setHandwritingMode(false);
                 return;
             }
+            const hasStrokes = Array.isArray(currentHandwriting) && currentHandwriting.length > 0;
+            if (!handwritingMode && !hasStrokes) {
+                // 手書きを使っていない週ではレイヤー自体を表示しない（一部の環境で透明なキャンバスが黒く描画され、週案の表が真っ黒になる不具合への対策）
+                canvas.style.display = 'none';
+                if (ac) ac.style.display = 'none';
+                return;
+            }
             canvas.style.display = '';
             if (ac) ac.style.display = '';
             const w = canvas.clientWidth;
             const h = canvas.clientHeight;
             if (!w || !h) return;
-            const dpr = window.devicePixelRatio || 1;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
             canvas.width = Math.round(w * dpr);
             canvas.height = Math.round(h * dpr);
             if (ac) { ac.width = Math.round(w * dpr); ac.height = Math.round(h * dpr); }
