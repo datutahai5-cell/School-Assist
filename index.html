@@ -1387,9 +1387,12 @@
                     <i class="fa-solid fa-book-bookmark text-emerald-600"></i>
                     <span>授業内容・教科・時数の設定</span>
                 </h3>
-                <button onclick="closeModal('normal-subject-modal')" class="text-slate-400 hover:text-slate-600 p-1">
-                    <i class="fa-solid fa-xmark text-xl"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openUnitPicker('normal')" class="bg-violet-500 hover:bg-violet-600 text-white px-3 py-1.5 rounded-lg font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
+                    <button onclick="closeModal('normal-subject-modal')" class="text-slate-400 hover:text-slate-600 p-1">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
             </div>
 
             <div class="space-y-3 text-xs sm:text-sm">
@@ -1428,7 +1431,6 @@
                         <label class="block text-slate-700 font-bold mb-1">単元について</label>
                         <textarea id="normalContentInput" rows="3" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: ひらがなの学習「あ・い・う・え・お」"></textarea>
                         <div class="flex gap-2 mt-2">
-                            <button type="button" onclick="openUnitPicker('normal')" class="flex-1 bg-violet-500 hover:bg-violet-600 text-white py-2 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
                             <button type="button" id="normalUnitShiftBtn" onclick="shiftUnitFromModal('normal')" class="hidden flex-1 bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-angles-right"></i> 後ろへずらす<span id="normalUnitShiftLabel" class="block text-[10px] font-bold text-amber-100 leading-tight"></span></button>
                         </div>
                     </div>
@@ -1454,9 +1456,12 @@
                     <i class="fa-solid fa-users-gear text-emerald-600"></i>
                     <span id="spModalGradeTitle">【学年】教科と時数の設定</span>
                 </h3>
-                <button onclick="closeModal('sp-subject-modal')" class="text-slate-400 hover:text-slate-600 p-1">
-                    <i class="fa-solid fa-xmark text-xl"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openUnitPicker('sp')" class="bg-violet-500 hover:bg-violet-600 text-white px-3 py-1.5 rounded-lg font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
+                    <button onclick="closeModal('sp-subject-modal')" class="text-slate-400 hover:text-slate-600 p-1">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
             </div>
 
             <div class="space-y-3 text-xs sm:text-sm">
@@ -1499,7 +1504,6 @@
                         <label class="block text-slate-700 font-bold mb-1">単元について</label>
                         <textarea id="spContentInput" rows="2" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: ごんぎつね①"></textarea>
                         <div class="flex gap-2 mt-2">
-                            <button type="button" onclick="openUnitPicker('sp')" class="flex-1 bg-violet-500 hover:bg-violet-600 text-white py-2 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
                             <button type="button" id="spUnitShiftBtn" onclick="shiftUnitFromModal('sp')" class="hidden flex-1 bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-angles-right"></i> 後ろへずらす<span id="spUnitShiftLabel" class="block text-[10px] font-bold text-amber-100 leading-tight"></span></button>
                         </div>
                     </div>
