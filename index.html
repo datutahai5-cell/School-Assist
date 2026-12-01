@@ -1424,18 +1424,14 @@
                 </div>
 
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-slate-700 font-bold mb-1">単元について</label>
-                        <div class="flex gap-2 mb-2">
-                            <button type="button" onclick="openUnitPicker('normal')" class="bg-violet-500 hover:bg-violet-600 text-white px-3 py-1.5 rounded-lg font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
-                            <button type="button" id="normalUnitShiftBtn" onclick="shiftUnitFromModal('normal')" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg font-bold text-xs transition touch-target"><i class="fa-solid fa-angles-right"></i> 後ろへずらす <span id="normalUnitShiftLabel"></span></button>
-                        </div>
+                <div class="flex gap-3 items-stretch">
+                    <div class="flex-1">
+                        <label class="block text-slate-700 font-bold mb-1">単元・特記事項メモ（任意）</label>
                         <textarea id="normalContentInput" rows="3" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: ひらがなの学習「あ・い・う・え・お」"></textarea>
                     </div>
-                    <div>
-                        <label class="block text-slate-700 font-bold mb-1">特記事項</label>
-                        <textarea id="normalNoteInput" rows="3" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: 配慮事項など"></textarea>
+                    <div class="w-24 shrink-0 flex flex-col gap-2 pt-6">
+                        <button type="button" onclick="openUnitPicker('normal')" class="flex-1 bg-violet-500 hover:bg-violet-600 text-white px-1 py-1.5 rounded-lg font-bold text-xs transition touch-target flex flex-col items-center justify-center gap-1"><i class="fa-solid fa-book-open"></i><span>単元開始</span></button>
+                        <button type="button" id="normalUnitShiftBtn" onclick="shiftUnitFromModal('normal')" class="hidden flex-1 bg-amber-500 hover:bg-amber-600 text-white px-1 py-1.5 rounded-lg font-bold text-xs transition touch-target flex flex-col items-center justify-center gap-1"><i class="fa-solid fa-angles-right"></i><span>後ろへずらす</span><span id="normalUnitShiftLabel" class="text-[10px] font-bold text-amber-100 leading-tight text-center break-all"></span></button>
                     </div>
                 </div>
 
@@ -1493,18 +1489,14 @@
                 </div>
 
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-slate-700 font-bold mb-1">単元について</label>
-                        <div class="flex gap-2 mb-2">
-                            <button type="button" onclick="openUnitPicker('sp')" class="bg-violet-500 hover:bg-violet-600 text-white px-3 py-1.5 rounded-lg font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
-                            <button type="button" id="spUnitShiftBtn" onclick="shiftUnitFromModal('sp')" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg font-bold text-xs transition touch-target"><i class="fa-solid fa-angles-right"></i> 後ろへずらす <span id="spUnitShiftLabel"></span></button>
-                        </div>
-                        <textarea id="spContentInput" rows="2" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: ごんぎつね①"></textarea>
+                <div class="flex gap-3 items-stretch">
+                    <div class="flex-1">
+                        <label class="block text-slate-700 font-bold mb-1">単元・特記事項メモ（任意）</label>
+                        <textarea id="spContentInput" rows="3" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: ごんぎつね①"></textarea>
                     </div>
-                    <div>
-                        <label class="block text-slate-700 font-bold mb-1">特記事項</label>
-                        <textarea id="spNoteInput" rows="2" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: 個別指導・プリント学習"></textarea>
+                    <div class="w-24 shrink-0 flex flex-col gap-2 pt-6">
+                        <button type="button" onclick="openUnitPicker('sp')" class="flex-1 bg-violet-500 hover:bg-violet-600 text-white px-1 py-1.5 rounded-lg font-bold text-xs transition touch-target flex flex-col items-center justify-center gap-1"><i class="fa-solid fa-book-open"></i><span>単元開始</span></button>
+                        <button type="button" id="spUnitShiftBtn" onclick="shiftUnitFromModal('sp')" class="hidden flex-1 bg-amber-500 hover:bg-amber-600 text-white px-1 py-1.5 rounded-lg font-bold text-xs transition touch-target flex flex-col items-center justify-center gap-1"><i class="fa-solid fa-angles-right"></i><span>後ろへずらす</span><span id="spUnitShiftLabel" class="text-[10px] font-bold text-amber-100 leading-tight text-center break-all"></span></button>
                     </div>
                 </div>
 
@@ -5928,9 +5920,7 @@
             selectedNormalHours = cellObj.hours || 1;
 
             const contentInput = document.getElementById('normalContentInput');
-            if (contentInput) contentInput.value = cellObj.content || '';
-            const noteInput = document.getElementById('normalNoteInput');
-            if (noteInput) noteInput.value = cellObj.note || '';
+            if (contentInput) contentInput.value = [cellObj.content || '', cellObj.note || ''].filter(s => s.trim()).join('\n');
 
             setSpecialControls('normal', cellObj, pId);
 
@@ -6043,7 +6033,6 @@
 
             if (!data[dayKey]) data[dayKey] = {};
             const contentVal = document.getElementById('normalContentInput')?.value || '';
-            const noteVal = document.getElementById('normalNoteInput')?.value || '';
 
             const isSpecial = !!document.getElementById('normalSpecialCheck')?.checked;
             const specialText = (document.getElementById('normalSpecialInput')?.value || '').trim();
@@ -6067,7 +6056,6 @@
                         subject: '',
                         hours: selectedNormalHours,
                         content: slotId === range.startId ? contentVal : '',
-                        ...(slotId === range.startId && noteVal.trim() ? { note: noteVal } : {}),
                         special: true,
                         specialText: specialText,
                         rangeStart: range.startId,
@@ -6081,7 +6069,6 @@
                     subject: selectedNormalSubject,
                     hours: selectedNormalHours,
                     content: contentVal,
-                    ...(noteVal.trim() ? { note: noteVal } : {}),
                     special: false,
                     specialText: ''
                 };
@@ -6145,9 +6132,7 @@
             selectedSpHours = gradeData.hours || 1;
 
             const contentInput = document.getElementById('spContentInput');
-            if (contentInput) contentInput.value = gradeData.content || '';
-            const noteInput = document.getElementById('spNoteInput');
-            if (noteInput) noteInput.value = gradeData.note || '';
+            if (contentInput) contentInput.value = [gradeData.content || '', gradeData.note || ''].filter(s => s.trim()).join('\n');
             setSpecialControls('sp', gradeData, pId);
             const customHourInput = document.getElementById('spCustomHourInput');
             if (customHourInput) customHourInput.value = '';
@@ -6218,7 +6203,6 @@
             if (!data[dayKey][pId]) data[dayKey][pId] = {};
 
             const contentVal = document.getElementById('spContentInput')?.value || '';
-            const noteVal = document.getElementById('spNoteInput')?.value || '';
 
             const isSpecial = !!document.getElementById('spSpecialCheck')?.checked;
             const specialText = (document.getElementById('spSpecialInput')?.value || '').trim();
@@ -6248,7 +6232,6 @@
                         subject: '',
                         hours: selectedSpHours,
                         content: slotId === range.startId ? contentVal : '',
-                        ...(slotId === range.startId && noteVal.trim() ? { note: noteVal } : {}),
                         special: true,
                         specialText: specialText,
                         rangeStart: range.startId,
@@ -6262,7 +6245,6 @@
                     subject: selectedSpSubject,
                     hours: selectedSpHours,
                     content: contentVal,
-                    ...(noteVal.trim() ? { note: noteVal } : {}),
                     special: false,
                     specialText: ''
                 };
