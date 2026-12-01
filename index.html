@@ -3823,8 +3823,12 @@
             const wrap = document.getElementById('unitLessonList');
             if (!wrap) return;
             wrap.innerHTML = unitFormLessons.map((l, i) => {
+                const isLast = i === unitFormLessons.length - 1 && unitFormLessons.length > 0;
+                const badge = isLast
+                    ? '<span class="w-7 h-7 shrink-0 flex items-center justify-center rounded-full bg-violet-500 text-white font-bold text-sm">終</span>'
+                    : '<span class="w-7 h-7 shrink-0 flex items-center justify-center rounded-full bg-violet-100 text-violet-700 font-bold text-sm">' + unitCircled(i + 1) + '</span>';
                 return '<div class="flex items-center gap-2">'
-                + '<span class="w-7 h-7 shrink-0 flex items-center justify-center rounded-full bg-violet-100 text-violet-700 font-bold text-sm">' + unitCircled(i + 1) + '</span>'
+                + badge
                 + '<input type="text" value="' + escapeHtml(l.title) + '" oninput="setUnitLessonTitle(' + i + ', this.value)" placeholder="見出し" class="flex-1 min-w-0 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-700">'
                 + '<input type="text" value="' + escapeHtml(l.memo) + '" oninput="setUnitLessonMemo(' + i + ', this.value)" placeholder="内容（任意）" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-600">'
                 + '<label class="flex items-center gap-1 text-xs font-bold text-slate-500 shrink-0"><input type="checkbox"' + (l.done ? ' checked' : '') + ' onchange="setUnitLessonDone(' + i + ', this.checked)" class="w-4 h-4 accent-violet-500">済み</label>'
