@@ -876,9 +876,9 @@
         </div>
 
         <div id="view-detail" class="hidden space-y-4">
-            <header class="bg-emerald-700 text-white rounded-2xl p-3 sm:p-4 shadow-md no-print flex flex-wrap justify-between items-center gap-3">
-                <div class="flex items-center space-x-3">
-                    <button onclick="showHomeView()" class="bg-white/20 hover:bg-white/30 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 touch-target">
+            <header class="bg-emerald-700 text-white rounded-2xl p-3 shadow-md no-print flex flex-wrap lg:flex-nowrap justify-between items-center gap-2">
+                <div class="flex items-center space-x-2 shrink-0">
+                    <button onclick="showHomeView()" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-2.5 py-2 rounded-xl transition flex items-center gap-1.5 touch-target">
                         <i class="fa-solid fa-house"></i>
                         <span>ホームへ戻る</span>
                     </button>
@@ -889,34 +889,34 @@
                     </div>
                 </div>
                 
-                <div class="flex items-center space-x-2.5 text-base">
-                    <button id="prevWeekBtn" onclick="changeWeek(-7)" class="bg-emerald-800 hover:bg-emerald-900 px-5 py-3 rounded-xl transition flex items-center gap-1.5 font-bold touch-target">
+                <div class="flex items-center space-x-1.5 text-sm shrink-0">
+                    <button id="prevWeekBtn" onclick="changeWeek(-7)" class="bg-emerald-800 hover:bg-emerald-900 px-3 py-2 rounded-xl transition flex items-center gap-1 font-bold touch-target">
                         <i class="fa-solid fa-chevron-left"></i> 前週
                     </button>
-                    <input type="date" id="datePicker" onchange="onDatePickerChange(this.value)" class="bg-white text-slate-800 px-4 py-3 rounded-xl border border-emerald-600 font-bold text-base focus:outline-none focus:ring-2 focus:ring-emerald-300">
-                    <button id="nextWeekBtn" onclick="changeWeek(7)" class="bg-emerald-800 hover:bg-emerald-900 px-5 py-3 rounded-xl transition flex items-center gap-1.5 font-bold touch-target">
+                    <input type="date" id="datePicker" onchange="onDatePickerChange(this.value)" class="bg-white text-slate-800 px-2 py-2 rounded-xl border border-emerald-600 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 w-[9.4rem]">
+                    <button id="nextWeekBtn" onclick="changeWeek(7)" class="bg-emerald-800 hover:bg-emerald-900 px-3 py-2 rounded-xl transition flex items-center gap-1 font-bold touch-target">
                         次週 <i class="fa-solid fa-chevron-right"></i>
                     </button>
-                    <button id="todayBtn" onclick="navigateToTodayWeek()" class="bg-emerald-600 hover:bg-emerald-500 px-5 py-3 rounded-xl text-sm transition font-bold touch-target">
+                    <button id="todayBtn" onclick="navigateToTodayWeek()" class="bg-emerald-600 hover:bg-emerald-500 px-3 py-2 rounded-xl text-xs transition font-bold touch-target">
                         今週
                     </button>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="showTasksView()" class="bg-indigo-500 hover:bg-indigo-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 touch-target shadow-sm">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="showTasksView()" class="bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold px-2.5 py-2 rounded-xl transition flex items-center gap-1 touch-target shadow-sm">
                         <i class="fa-solid fa-list-check"></i>
                         <span>タスク</span>
                     </button>
-                    <button type="button" onclick="showMemosView()" class="bg-teal-500 hover:bg-teal-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 touch-target shadow-sm">
+                    <button type="button" onclick="showMemosView()" class="bg-teal-500 hover:bg-teal-600 text-white text-xs font-bold px-2.5 py-2 rounded-xl transition flex items-center gap-1 touch-target shadow-sm">
                         <i class="fa-solid fa-pen-to-square"></i>
                         <span>メモ</span>
                     </button>
-                    <button type="button" onclick="showUnitsView()" class="bg-violet-500 hover:bg-violet-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 touch-target shadow-sm">
+                    <button type="button" onclick="showUnitsView()" class="bg-violet-500 hover:bg-violet-600 text-white text-xs font-bold px-2.5 py-2 rounded-xl transition flex items-center gap-1 touch-target shadow-sm">
                         <i class="fa-solid fa-book-open"></i>
                         <span>単元計画</span>
                     </button>
                     <div class="relative">
-                    <button id="weekMenuBtn" type="button" onclick="toggleWeekMenu(event)" class="bg-white/20 hover:bg-white/30 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 touch-target">
+                    <button id="weekMenuBtn" type="button" onclick="toggleWeekMenu(event)" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-2.5 py-2 rounded-xl transition flex items-center gap-1 touch-target">
                         <i class="fa-solid fa-bars"></i>
                         <span>メニュー</span>
                     </button>
