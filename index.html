@@ -1395,7 +1395,10 @@
             <div class="space-y-3 text-xs sm:text-sm">
                 <div>
                     <label class="block text-slate-700 font-bold mb-1.5">教科を選択</label>
-                    <div id="normalSubjectButtonsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-40 overflow-y-auto p-1 border rounded-xl bg-slate-50/50"></div>
+                    <div class="flex gap-2 items-stretch">
+                        <div id="normalSubjectButtonsGrid" class="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1 border rounded-xl bg-slate-50/50 flex-1"></div>
+                        <button type="button" onclick="openUnitPicker('normal')" class="w-20 shrink-0 bg-violet-500 hover:bg-violet-600 text-white rounded-xl font-bold text-xs transition touch-target flex flex-col items-center justify-center gap-1.5 px-1"><i class="fa-solid fa-book-open text-base"></i><span>単元開始</span><span class="text-[10px] font-bold text-violet-200 leading-tight text-center">ここから始める</span></button>
+                    </div>
                 </div>
 
                 <div class="p-2.5 rounded-xl border-2 border-violet-300 bg-violet-50/70 space-y-1">
@@ -1429,8 +1432,6 @@
                 </div>
             </div>
 
-            <button type="button" onclick="openUnitPicker('normal')" class="w-full bg-violet-500 hover:bg-violet-600 text-white py-2.5 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始（ここから単元を始める）</button>
-
             <div class="flex gap-2 pt-2 border-t border-slate-100">
                 <button onclick="closeModal('normal-subject-modal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-bold text-xs">キャンセル</button>
                 <button onclick="saveNormalCellDataFromModal()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-xs shadow-[2px_2px_0px_#1e293b]">決定する</button>
@@ -1454,7 +1455,10 @@
             <div class="space-y-3 text-xs sm:text-sm">
                 <div>
                     <label class="block text-slate-700 font-bold mb-1">教科を選択</label>
-                    <div id="spSubjectButtonsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-40 overflow-y-auto p-1 border rounded-xl bg-slate-50/50"></div>
+                    <div class="flex gap-2 items-stretch">
+                        <div id="spSubjectButtonsGrid" class="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1 border rounded-xl bg-slate-50/50 flex-1"></div>
+                        <button type="button" onclick="openUnitPicker('sp')" class="w-20 shrink-0 bg-violet-500 hover:bg-violet-600 text-white rounded-xl font-bold text-xs transition touch-target flex flex-col items-center justify-center gap-1.5 px-1"><i class="fa-solid fa-book-open text-base"></i><span>単元開始</span><span class="text-[10px] font-bold text-violet-200 leading-tight text-center">ここから始める</span></button>
+                    </div>
                 </div>
 
                 <div class="p-2.5 rounded-xl border-2 border-violet-300 bg-violet-50/70 space-y-1">
@@ -1491,8 +1495,6 @@
                     <textarea id="spContentInput" rows="2" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: 個別指導・プリント学習"></textarea>
                 </div>
             </div>
-
-            <button type="button" onclick="openUnitPicker('sp')" class="w-full bg-violet-500 hover:bg-violet-600 text-white py-2.5 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始（ここから単元を始める）</button>
 
             <div class="flex gap-2 pt-2 border-t border-slate-100">
                 <button onclick="closeModal('sp-subject-modal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-bold text-xs">キャンセル</button>
