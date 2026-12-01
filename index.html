@@ -1381,7 +1381,7 @@
 
     <!-- Modal 8: Normal Class Subject Modal -->
     <div id="normal-subject-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
-        <div class="bg-white rounded-2xl border-2 border-slate-800 max-w-xl w-full p-4 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
+        <div class="bg-white rounded-2xl border-2 border-slate-800 max-w-2xl w-full p-4 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b pb-2">
                 <h3 class="font-bold text-slate-800 flex items-center gap-2 text-base sm:text-lg">
                     <i class="fa-solid fa-book-bookmark text-emerald-600"></i>
@@ -1395,13 +1395,7 @@
             <div class="space-y-3 text-xs sm:text-sm">
                 <div>
                     <label class="block text-slate-700 font-bold mb-1.5">教科を選択</label>
-                    <div class="flex gap-2 items-stretch">
-                        <div id="normalSubjectButtonsGrid" class="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1 border rounded-xl bg-slate-50/50 flex-1"></div>
-                        <div class="w-20 shrink-0 flex flex-col gap-2">
-                            <button type="button" onclick="openUnitPicker('normal')" class="flex-1 w-full bg-violet-500 hover:bg-violet-600 text-white rounded-xl font-bold text-xs transition touch-target flex flex-col items-center justify-center gap-1.5 px-1 py-2"><i class="fa-solid fa-book-open text-base"></i><span>単元開始</span><span class="text-[10px] font-bold text-violet-200 leading-tight text-center">ここから始める</span></button>
-                            <button type="button" id="normalUnitShiftBtn" onclick="shiftUnitFromModal('normal')" class="hidden w-full bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold transition touch-target flex flex-col items-center justify-center gap-1 px-1 py-2"><i class="fa-solid fa-angles-right text-base"></i><span class="text-xs font-bold leading-tight">後ろへずらす</span><span id="normalUnitShiftLabel" class="text-[10px] font-bold text-amber-100 leading-tight text-center break-all"></span><span class="text-[10px] text-amber-100">1時間分</span></button>
-                        </div>
-                    </div>
+                    <div id="normalSubjectButtonsGrid" class="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1 border rounded-xl bg-slate-50/50"></div>
                 </div>
 
                 <div class="p-2.5 rounded-xl border-2 border-violet-300 bg-violet-50/70 space-y-1">
@@ -1429,9 +1423,19 @@
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-slate-700 font-bold mb-1">授業内容・単元を入力</label>
-                    <textarea id="normalContentInput" rows="3" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: ひらがなの学習「あ・い・う・え・お」"></textarea>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-700 font-bold mb-1">単元について</label>
+                        <textarea id="normalContentInput" rows="3" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: ひらがなの学習「あ・い・う・え・お」"></textarea>
+                        <div class="flex gap-2 mt-2">
+                            <button type="button" onclick="openUnitPicker('normal')" class="flex-1 bg-violet-500 hover:bg-violet-600 text-white py-2 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
+                            <button type="button" id="normalUnitShiftBtn" onclick="shiftUnitFromModal('normal')" class="hidden flex-1 bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-angles-right"></i> 後ろへずらす<span id="normalUnitShiftLabel" class="block text-[10px] font-bold text-amber-100 leading-tight"></span></button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-bold mb-1">特記事項</label>
+                        <textarea id="normalNoteInput" rows="3" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: 配慮事項など"></textarea>
+                    </div>
                 </div>
             </div>
 
@@ -1444,7 +1448,7 @@
 
     <!-- Modal 9: Special Support Subject Modal -->
     <div id="sp-subject-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
-        <div class="bg-white rounded-2xl border-2 border-slate-800 max-w-xl w-full p-4 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
+        <div class="bg-white rounded-2xl border-2 border-slate-800 max-w-2xl w-full p-4 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b pb-2">
                 <h3 class="font-bold text-slate-800 flex items-center gap-2 text-base sm:text-lg">
                     <i class="fa-solid fa-users-gear text-emerald-600"></i>
@@ -1458,13 +1462,7 @@
             <div class="space-y-3 text-xs sm:text-sm">
                 <div>
                     <label class="block text-slate-700 font-bold mb-1">教科を選択</label>
-                    <div class="flex gap-2 items-stretch">
-                        <div id="spSubjectButtonsGrid" class="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1 border rounded-xl bg-slate-50/50 flex-1"></div>
-                        <div class="w-20 shrink-0 flex flex-col gap-2">
-                            <button type="button" onclick="openUnitPicker('sp')" class="flex-1 w-full bg-violet-500 hover:bg-violet-600 text-white rounded-xl font-bold text-xs transition touch-target flex flex-col items-center justify-center gap-1.5 px-1 py-2"><i class="fa-solid fa-book-open text-base"></i><span>単元開始</span><span class="text-[10px] font-bold text-violet-200 leading-tight text-center">ここから始める</span></button>
-                            <button type="button" id="spUnitShiftBtn" onclick="shiftUnitFromModal('sp')" class="hidden w-full bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold transition touch-target flex flex-col items-center justify-center gap-1 px-1 py-2"><i class="fa-solid fa-angles-right text-base"></i><span class="text-xs font-bold leading-tight">後ろへずらす</span><span id="spUnitShiftLabel" class="text-[10px] font-bold text-amber-100 leading-tight text-center break-all"></span><span class="text-[10px] text-amber-100">1時間分</span></button>
-                        </div>
-                    </div>
+                    <div id="spSubjectButtonsGrid" class="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1 border rounded-xl bg-slate-50/50"></div>
                 </div>
 
                 <div class="p-2.5 rounded-xl border-2 border-violet-300 bg-violet-50/70 space-y-1">
@@ -1496,9 +1494,19 @@
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-slate-700 font-bold mb-1">単元・配慮事項メモ（任意）</label>
-                    <textarea id="spContentInput" rows="2" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: 個別指導・プリント学習"></textarea>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-700 font-bold mb-1">単元について</label>
+                        <textarea id="spContentInput" rows="2" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: ごんぎつね①"></textarea>
+                        <div class="flex gap-2 mt-2">
+                            <button type="button" onclick="openUnitPicker('sp')" class="flex-1 bg-violet-500 hover:bg-violet-600 text-white py-2 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
+                            <button type="button" id="spUnitShiftBtn" onclick="shiftUnitFromModal('sp')" class="hidden flex-1 bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-angles-right"></i> 後ろへずらす<span id="spUnitShiftLabel" class="block text-[10px] font-bold text-amber-100 leading-tight"></span></button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-bold mb-1">特記事項</label>
+                        <textarea id="spNoteInput" rows="2" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: 個別指導・プリント学習"></textarea>
+                    </div>
                 </div>
             </div>
 
@@ -5517,12 +5525,14 @@
                                             <span class="text-xs bg-white/80 px-1.5 py-0.5 rounded-md border border-black/10 font-extrabold">${cellObj.hours}時</span>
                                         </div>
                                         <p class="text-xs text-slate-700 mt-1 line-clamp-2 leading-tight">${escapeHtml(cellObj.content || '')}</p>
+                                        ${cellObj.note ? `<p class="text-[11px] text-rose-600 mt-0.5 line-clamp-2 leading-tight">※${escapeHtml(cellObj.note)}</p>` : ''}
                                     </div>
                                 `;
                             } else if (cellObj.content) {
                                 td.innerHTML = `
                                     <div onclick="openNormalSubjectModal('${cellId}')" class="cursor-pointer p-2 rounded-xl border bg-amber-50/80 border-amber-200 min-h-[64px] shadow-sm hover:scale-[1.01] transition-transform">
                                         <p class="text-xs text-slate-700 line-clamp-3 leading-tight">${escapeHtml(cellObj.content)}</p>
+                                        ${cellObj.note ? `<p class="text-[11px] text-rose-600 mt-0.5 line-clamp-2 leading-tight">※${escapeHtml(cellObj.note)}</p>` : ''}
                                     </div>
                                 `;
                             } else {
@@ -5919,6 +5929,8 @@
 
             const contentInput = document.getElementById('normalContentInput');
             if (contentInput) contentInput.value = cellObj.content || '';
+            const noteInput = document.getElementById('normalNoteInput');
+            if (noteInput) noteInput.value = cellObj.note || '';
 
             setSpecialControls('normal', cellObj, pId);
 
@@ -6033,6 +6045,7 @@
 
             if (!data[dayKey]) data[dayKey] = {};
             const contentVal = document.getElementById('normalContentInput')?.value || '';
+            const noteVal = document.getElementById('normalNoteInput')?.value || '';
 
             const isSpecial = !!document.getElementById('normalSpecialCheck')?.checked;
             const specialText = (document.getElementById('normalSpecialInput')?.value || '').trim();
@@ -6056,6 +6069,7 @@
                         subject: '',
                         hours: selectedNormalHours,
                         content: slotId === range.startId ? contentVal : '',
+                        ...(slotId === range.startId && noteVal.trim() ? { note: noteVal } : {}),
                         special: true,
                         specialText: specialText,
                         rangeStart: range.startId,
@@ -6069,6 +6083,7 @@
                     subject: selectedNormalSubject,
                     hours: selectedNormalHours,
                     content: contentVal,
+                    ...(noteVal.trim() ? { note: noteVal } : {}),
                     special: false,
                     specialText: ''
                 };
@@ -6133,6 +6148,8 @@
 
             const contentInput = document.getElementById('spContentInput');
             if (contentInput) contentInput.value = gradeData.content || '';
+            const noteInput = document.getElementById('spNoteInput');
+            if (noteInput) noteInput.value = gradeData.note || '';
             setSpecialControls('sp', gradeData, pId);
             const customHourInput = document.getElementById('spCustomHourInput');
             if (customHourInput) customHourInput.value = '';
@@ -6215,6 +6232,7 @@
             if (!data[dayKey][pId]) data[dayKey][pId] = {};
 
             const contentVal = document.getElementById('spContentInput')?.value || '';
+            const noteVal = document.getElementById('spNoteInput')?.value || '';
 
             const isSpecial = !!document.getElementById('spSpecialCheck')?.checked;
             const specialText = (document.getElementById('spSpecialInput')?.value || '').trim();
@@ -6244,6 +6262,7 @@
                         subject: '',
                         hours: selectedSpHours,
                         content: slotId === range.startId ? contentVal : '',
+                        ...(slotId === range.startId && noteVal.trim() ? { note: noteVal } : {}),
                         special: true,
                         specialText: specialText,
                         rangeStart: range.startId,
@@ -6257,6 +6276,7 @@
                     subject: selectedSpSubject,
                     hours: selectedSpHours,
                     content: contentVal,
+                    ...(noteVal.trim() ? { note: noteVal } : {}),
                     special: false,
                     specialText: ''
                 };
