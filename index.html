@@ -794,7 +794,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-500 mb-1">単元名</label>
-                    <input type="text" id="unitNameInput" placeholder="例：ごんぎつね" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-700">
+                    <input type="text" id="unitNameInput" oninput="onUnitNameInput()" placeholder="例：ごんぎつね" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-700">
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-2">
@@ -802,7 +802,7 @@
                         <button type="button" onclick="addUnitLessonRow()" class="text-xs font-bold bg-violet-100 hover:bg-violet-200 text-violet-700 rounded-xl px-3 py-1.5 transition touch-target"><i class="fa-solid fa-plus"></i> 回を追加</button>
                     </div>
                     <div id="unitLessonList" class="space-y-2"></div>
-                    <p class="text-[11px] font-bold text-slate-400 mt-2">見出しは「単元名①」の形で自動で付きます（直せます）。「済み」の回は反映のときに飛ばします。</p>
+                    <p class="text-[11px] font-bold text-slate-400 mt-2">見出しは「単元名①」の形で自動で付き、最後の回は「単元名＋終」になります（直せます）。「済み」の回は反映のときに飛ばします。</p>
                 </div>
                 <button type="button" id="unitSubmitBtn" onclick="submitUnitForm()" class="w-full bg-violet-500 hover:bg-violet-600 text-white font-bold rounded-xl py-3 transition touch-target">追加する</button>
             </div>
@@ -3696,6 +3696,17 @@
         function unitCircled(n) { return UNIT_CIRCLED[n - 1] || ('(' + n + ')'); }
         function loadUnitPlans() {
             try { const v = JSON.parse(localStorage.getItem(UNIT_PLANS_KEY) || '[]'); unitPlans = Array.isArray(v) ? v : []; } catch (e) { unitPlans = []; }
+            unitPlans.forEach(normalizeUnitTitles);
+        }
+        function normalizeUnitTitles(u) {
+            if (!u || !Array.isArray(u.lessons)) return;
+            u.lessons.forEach((l, i) => {
+                const isAuto = l.auto === true || l.title === u.name + unitCircled(i + 1) || l.title === u.name + '終';
+                if (isAuto) {
+                    l.auto = true;
+                    l.title = u.name + (i === u.lessons.length - 1 ? '終' : unitCircled(i + 1));
+                }
+            });
         }
         function saveUnitPlans() { try { localStorage.setItem(UNIT_PLANS_KEY, JSON.stringify(unitPlans)); } catch (e) {} }
         function showUnitsView() {
@@ -3804,7 +3815,7 @@
             const subjSel = document.getElementById('unitSubjectSelect');
             if (subjSel) subjSel.innerHTML = unitSubjectOptions(u.subject);
             const nameEl = document.getElementById('unitNameInput'); if (nameEl) nameEl.value = u.name || '';
-            unitFormLessons = (u.lessons || []).map(l => ({ id: l.id, title: l.title || '', memo: l.memo || '', done: !!l.done }));
+            unitFormLessons = (u.lessons || []).map((l, i) => ({ id: l.id, title: l.title || '', memo: l.memo || '', done: !!l.done, auto: l.auto === true || l.title === u.name + unitCircled(i + 1) || l.title === u.name + '終' }));
             const formTitle = document.getElementById('unitFormTitle');
             if (formTitle) formTitle.innerHTML = '<i class="fa-solid fa-pen text-white"></i> 単元を編集';
             const submitBtn = document.getElementById('unitSubmitBtn');
@@ -3819,7 +3830,19 @@
             loadUnitPlans();
             renderUnits();
         }
+        function refreshUnitAutoTitles() {
+            const nameEl = document.getElementById('unitNameInput');
+            const base = (nameEl && nameEl.value.trim()) || '単元';
+            unitFormLessons.forEach((l, i) => {
+                if (l.auto) l.title = base + (i === unitFormLessons.length - 1 ? '終' : unitCircled(i + 1));
+            });
+        }
+        function onUnitNameInput() {
+            refreshUnitAutoTitles();
+            renderUnitFormLessons();
+        }
         function renderUnitFormLessons() {
+            refreshUnitAutoTitles();
             const wrap = document.getElementById('unitLessonList');
             if (!wrap) return;
             wrap.innerHTML = unitFormLessons.map((l, i) => {
@@ -3836,14 +3859,12 @@
                 + '</div>';
             }).join('');
         }
-        function setUnitLessonTitle(i, v) { if (unitFormLessons[i]) unitFormLessons[i].title = v; }
+        function setUnitLessonTitle(i, v) { if (unitFormLessons[i]) { unitFormLessons[i].title = v; unitFormLessons[i].auto = false; } }
         function setUnitLessonMemo(i, v) { if (unitFormLessons[i]) unitFormLessons[i].memo = v; }
         function setUnitLessonDone(i, v) { if (unitFormLessons[i]) unitFormLessons[i].done = !!v; }
         function removeUnitLessonRow(i) { unitFormLessons.splice(i, 1); renderUnitFormLessons(); }
         function addUnitLessonRow() {
-            const nameEl = document.getElementById('unitNameInput');
-            const base = (nameEl && nameEl.value.trim()) || '単元';
-            unitFormLessons.push({ id: 'ul' + Date.now() + Math.floor(Math.random() * 10000), title: base + unitCircled(unitFormLessons.length + 1), memo: '', done: false });
+            unitFormLessons.push({ id: 'ul' + Date.now() + Math.floor(Math.random() * 10000), title: '', memo: '', done: false, auto: true });
             renderUnitFormLessons();
         }
         function submitUnitForm() {
@@ -3855,7 +3876,8 @@
             const subjSel = document.getElementById('unitSubjectSelect');
             const subject = subjSel ? subjSel.value : '';
             if (!subject) { showToast('教科を選んでください'); return; }
-            const lessons = unitFormLessons.filter(l => (l.title || '').trim() || (l.memo || '').trim()).map(l => ({ id: l.id, title: (l.title || '').trim(), memo: (l.memo || '').trim(), done: !!l.done }));
+            refreshUnitAutoTitles();
+            const lessons = unitFormLessons.filter(l => (l.title || '').trim() || (l.memo || '').trim()).map(l => ({ id: l.id, title: (l.title || '').trim(), memo: (l.memo || '').trim(), done: !!l.done, auto: !!l.auto }));
             if (unitEditId) {
                 const u = unitPlans.find(x => x.id === unitEditId);
                 if (u) { u.name = name; u.grade = grade; u.subject = subject; u.lessons = lessons; }
