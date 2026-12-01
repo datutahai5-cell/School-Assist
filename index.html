@@ -1388,7 +1388,7 @@
                     <span>授業内容・教科・時数の設定</span>
                 </h3>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="openUnitPicker('normal')" class="bg-violet-500 hover:bg-violet-600 text-white px-2.5 py-1 rounded-lg font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
+                    <button type="button" onclick="openUnitPicker('normal')" class="bg-violet-500 hover:bg-violet-600 text-white px-2 py-0.5 rounded-md font-bold text-[11px] leading-tight transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
                     <button onclick="closeModal('normal-subject-modal')" class="text-slate-400 hover:text-slate-600 p-1">
                         <i class="fa-solid fa-xmark text-xl"></i>
                     </button>
@@ -1428,11 +1428,11 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-slate-700 font-bold mb-1">単元について</label>
-                        <textarea id="normalContentInput" rows="3" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: ひらがなの学習「あ・い・う・え・お」"></textarea>
-                        <div class="flex mt-1.5">
-                            <button type="button" id="normalUnitShiftBtn" onclick="shiftUnitFromModal('normal')" class="hidden flex-1 bg-amber-500 hover:bg-amber-600 text-white py-1 rounded-lg font-bold text-[11px] transition touch-target truncate"><i class="fa-solid fa-angles-right"></i> 後ろへずらす <span id="normalUnitShiftLabel"></span></button>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-slate-700 font-bold">単元について</label>
+                            <button type="button" id="normalUnitShiftBtn" onclick="shiftUnitFromModal('normal')" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-2 py-0.5 rounded-md font-bold text-[10px] leading-tight transition touch-target"><i class="fa-solid fa-angles-right"></i> 後ろへずらす <span id="normalUnitShiftLabel"></span></button>
                         </div>
+                        <textarea id="normalContentInput" rows="3" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: ひらがなの学習「あ・い・う・え・お」"></textarea>
                     </div>
                     <div>
                         <label class="block text-slate-700 font-bold mb-1">特記事項</label>
@@ -1457,7 +1457,7 @@
                     <span id="spModalGradeTitle">【学年】教科と時数の設定</span>
                 </h3>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="openUnitPicker('sp')" class="bg-violet-500 hover:bg-violet-600 text-white px-2.5 py-1 rounded-lg font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
+                    <button type="button" onclick="openUnitPicker('sp')" class="bg-violet-500 hover:bg-violet-600 text-white px-2 py-0.5 rounded-md font-bold text-[11px] leading-tight transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
                     <button onclick="closeModal('sp-subject-modal')" class="text-slate-400 hover:text-slate-600 p-1">
                         <i class="fa-solid fa-xmark text-xl"></i>
                     </button>
@@ -1501,11 +1501,11 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-slate-700 font-bold mb-1">単元について</label>
-                        <textarea id="spContentInput" rows="2" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: ごんぎつね①"></textarea>
-                        <div class="flex mt-1.5">
-                            <button type="button" id="spUnitShiftBtn" onclick="shiftUnitFromModal('sp')" class="hidden flex-1 bg-amber-500 hover:bg-amber-600 text-white py-1 rounded-lg font-bold text-[11px] transition touch-target truncate"><i class="fa-solid fa-angles-right"></i> 後ろへずらす <span id="spUnitShiftLabel"></span></button>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-slate-700 font-bold">単元について</label>
+                            <button type="button" id="spUnitShiftBtn" onclick="shiftUnitFromModal('sp')" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-2 py-0.5 rounded-md font-bold text-[10px] leading-tight transition touch-target"><i class="fa-solid fa-angles-right"></i> 後ろへずらす <span id="spUnitShiftLabel"></span></button>
                         </div>
+                        <textarea id="spContentInput" rows="2" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: ごんぎつね①"></textarea>
                     </div>
                     <div>
                         <label class="block text-slate-700 font-bold mb-1">特記事項</label>
