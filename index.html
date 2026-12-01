@@ -797,10 +797,6 @@
                     <input type="text" id="unitNameInput" placeholder="例：ごんぎつね" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-700">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-500 mb-1">開始日（この日から順番に入ります）</label>
-                    <input type="date" id="unitStartInput" class="w-full sm:w-56 border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-700">
-                </div>
-                <div>
                     <div class="flex items-center justify-between mb-2">
                         <label class="block text-xs font-bold text-slate-500">回の計画（見出し＋任意で内容）</label>
                         <button type="button" onclick="addUnitLessonRow()" class="text-xs font-bold bg-violet-100 hover:bg-violet-200 text-violet-700 rounded-xl px-3 py-1.5 transition touch-target"><i class="fa-solid fa-plus"></i> 回を追加</button>
@@ -1433,6 +1429,8 @@
                 </div>
             </div>
 
+            <button type="button" onclick="openUnitPicker('normal')" class="w-full bg-violet-500 hover:bg-violet-600 text-white py-2.5 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始（ここから単元を始める）</button>
+
             <div class="flex gap-2 pt-2 border-t border-slate-100">
                 <button onclick="closeModal('normal-subject-modal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-bold text-xs">キャンセル</button>
                 <button onclick="saveNormalCellDataFromModal()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-xs shadow-[2px_2px_0px_#1e293b]">決定する</button>
@@ -1494,10 +1492,30 @@
                 </div>
             </div>
 
+            <button type="button" onclick="openUnitPicker('sp')" class="w-full bg-violet-500 hover:bg-violet-600 text-white py-2.5 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始（ここから単元を始める）</button>
+
             <div class="flex gap-2 pt-2 border-t border-slate-100">
                 <button onclick="closeModal('sp-subject-modal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-bold text-xs">キャンセル</button>
                 <button onclick="saveSpCellDataFromModal()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-xs shadow-[2px_2px_0px_#1e293b]">決定する</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal: Unit Picker （単元開始） -->
+    <div id="unit-picker-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-[60]">
+        <div class="bg-white rounded-2xl border-2 border-slate-800 max-w-lg w-full p-4 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-slate-800 flex items-center gap-2 text-base sm:text-lg">
+                    <i class="fa-solid fa-book-open text-violet-600"></i>
+                    <span>単元を開始</span>
+                </h3>
+                <button onclick="closeModal('unit-picker-modal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <p id="unitPickerDesc" class="text-xs sm:text-sm font-bold text-slate-500"></p>
+            <div id="unitPickerList" class="space-y-2"></div>
+            <button onclick="closeModal('unit-picker-modal')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-bold text-xs">キャンセル</button>
         </div>
     </div>
 
@@ -3713,7 +3731,8 @@
                 const ctx = u.sp ? ('特支 ' + escapeHtml(u.grade)) : escapeHtml(u.grade);
                 let poured = '';
                 if (u.lastPoured) {
-                    poured = '<div class="text-[11px] font-bold text-violet-500 mt-1">反映済み：' + u.lastPoured.count + '回分（' + unitShortDate(u.lastPoured.from) + '〜' + unitShortDate(u.lastPoured.to) + '）</div>';
+                    const fp = ['p1','p2','p3','p4','p5','p6'].indexOf(u.lastPoured.fromPeriod) + 1;
+                    poured = '<div class="text-[11px] font-bold text-violet-500 mt-1">開始済み：' + unitShortDate(u.lastPoured.from) + 'の' + fp + '時間目から ' + u.lastPoured.count + '回分（〜' + unitShortDate(u.lastPoured.to) + '）</div>';
                 }
                 return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">'
                 + '<div class="flex items-start justify-between gap-3">'
@@ -3721,18 +3740,15 @@
                 + '<div class="flex flex-wrap items-center gap-1.5">'
                 + '<span class="text-[11px] font-bold bg-violet-100 text-violet-700 rounded-full px-2 py-0.5">' + ctx + '</span>'
                 + '<span class="text-[11px] font-bold bg-slate-100 text-slate-600 rounded-full px-2 py-0.5">' + escapeHtml(u.subject) + '</span>'
-                + '<span class="text-xs font-bold text-slate-400">' + unitShortDate(u.startDate) + ' 開始</span>'
                 + '</div>'
                 + '<div class="font-bold text-slate-800 text-lg leading-snug break-words mt-1">' + escapeHtml(u.name) + '</div>'
                 + '<div class="text-xs font-bold text-slate-500">全' + total + '回' + (doneCount ? '（済み' + doneCount + '）' : '') + '</div>'
                 + poured
                 + '</div>'
-                + '<div class="flex flex-col gap-1.5 shrink-0">'
-                + '<button type="button" onclick="pourUnitToWeeks(\'' + u.id + '\')" class="bg-violet-500 hover:bg-violet-600 text-white text-xs font-bold rounded-xl px-3 py-2 transition touch-target"><i class="fa-solid fa-arrow-right-to-bracket"></i> 週案に反映</button>'
-                + '<div class="flex gap-1.5">'
-                + '<button type="button" onclick="editUnit(\'' + u.id + '\')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl px-3 py-2 transition touch-target">編集</button>'
-                + '<button type="button" onclick="deleteUnit(\'' + u.id + '\')" class="flex-1 bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-500 text-xs font-bold rounded-xl px-3 py-2 transition touch-target">削除</button>'
-                + '</div></div></div></div>';
+                + '<div class="flex gap-1.5 shrink-0">'
+                + '<button type="button" onclick="editUnit(\'' + u.id + '\')" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl px-3 py-2 transition touch-target">編集</button>'
+                + '<button type="button" onclick="deleteUnit(\'' + u.id + '\')" class="bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-500 text-xs font-bold rounded-xl px-3 py-2 transition touch-target">削除</button>'
+                + '</div></div></div>';
             }).join('');
         }
         function deleteUnit(id) {
@@ -3754,7 +3770,6 @@
             unitEditId = null;
             unitFormLessons = [];
             const nameEl = document.getElementById('unitNameInput'); if (nameEl) nameEl.value = '';
-            const startEl = document.getElementById('unitStartInput'); if (startEl) startEl.value = getDateKey(new Date());
             const formTitle = document.getElementById('unitFormTitle');
             if (formTitle) formTitle.innerHTML = '<i class="fa-solid fa-plus text-white"></i> 単元を追加';
             const submitBtn = document.getElementById('unitSubmitBtn');
@@ -3787,7 +3802,6 @@
             const subjSel = document.getElementById('unitSubjectSelect');
             if (subjSel) subjSel.innerHTML = unitSubjectOptions(u.subject);
             const nameEl = document.getElementById('unitNameInput'); if (nameEl) nameEl.value = u.name || '';
-            const startEl = document.getElementById('unitStartInput'); if (startEl) startEl.value = u.startDate || '';
             unitFormLessons = (u.lessons || []).map(l => ({ id: l.id, title: l.title || '', memo: l.memo || '', done: !!l.done }));
             const formTitle = document.getElementById('unitFormTitle');
             if (formTitle) formTitle.innerHTML = '<i class="fa-solid fa-pen text-white"></i> 単元を編集';
@@ -3835,15 +3849,12 @@
             const subjSel = document.getElementById('unitSubjectSelect');
             const subject = subjSel ? subjSel.value : '';
             if (!subject) { showToast('教科を選んでください'); return; }
-            const startEl = document.getElementById('unitStartInput');
-            const startDate = startEl ? startEl.value : '';
-            if (!startDate) { showToast('開始日を選んでください'); return; }
             const lessons = unitFormLessons.filter(l => (l.title || '').trim() || (l.memo || '').trim()).map(l => ({ id: l.id, title: (l.title || '').trim(), memo: (l.memo || '').trim(), done: !!l.done }));
             if (unitEditId) {
                 const u = unitPlans.find(x => x.id === unitEditId);
-                if (u) { u.name = name; u.grade = grade; u.subject = subject; u.startDate = startDate; u.lessons = lessons; }
+                if (u) { u.name = name; u.grade = grade; u.subject = subject; u.lessons = lessons; }
             } else {
-                unitPlans.push({ id: 'unit' + Date.now() + Math.floor(Math.random() * 10000), name: name, grade: grade, subject: subject, sp: unitFormSp ? unitFormSp.slice() : null, startDate: startDate, lessons: lessons, lastPoured: null, createdAt: Date.now() });
+                unitPlans.push({ id: 'unit' + Date.now() + Math.floor(Math.random() * 10000), name: name, grade: grade, subject: subject, sp: unitFormSp ? unitFormSp.slice() : null, lessons: lessons, lastPoured: null, createdAt: Date.now() });
             }
             saveUnitPlans();
             cancelUnitEdit();
@@ -3887,12 +3898,8 @@
             return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
         }
         function clearUnitFills(u) {
-            let scanStart = unitParseDateKey(u.startDate);
-            if (u.lastPoured && u.lastPoured.from) {
-                const prev = unitParseDateKey(u.lastPoured.from);
-                if (prev < scanStart) scanStart = prev;
-            }
-            const startMonday = getMonday(scanStart);
+            if (!u.lastPoured || !u.lastPoured.from) return;
+            const startMonday = getMonday(unitParseDateKey(u.lastPoured.from));
             for (let w = 0; w < 30; w++) {
                 const monday = new Date(startMonday); monday.setDate(startMonday.getDate() + w * 7);
                 const key = unitWeekStorageKey(u, monday);
@@ -3911,17 +3918,92 @@
                 if (changed) localStorage.setItem(key, JSON.stringify(week));
             }
         }
-        function pourUnitToWeeks(unitId) {
+        // --- 教科の画面から単元を開始 ---
+        let unitPickerCtx = null;
+        function openUnitPicker(mode) {
+            let dayKey, pId, grade, sp;
+            if (mode === 'sp') {
+                if (!activeSpCellId || !activeSpTargetGrade) return;
+                const parts = activeSpCellId.split('_');
+                dayKey = parts[0]; pId = parts[1];
+                grade = activeSpTargetGrade;
+                sp = [...activeSpGrades].sort();
+                closeModal('sp-subject-modal');
+            } else {
+                if (!activeNormalCellId) return;
+                const parts = activeNormalCellId.split('_');
+                dayKey = parts[0]; pId = parts[1];
+                grade = currentGrade;
+                sp = null;
+                closeModal('normal-subject-modal');
+            }
+            const dayIdx = ALL_DAYS.findIndex(d => d.key === dayKey);
+            if (dayIdx < 0) return;
+            const date = new Date(currentMonday); date.setDate(currentMonday.getDate() + dayIdx);
+            unitPickerCtx = { dateKey: getDateKey(date), dayKey: dayKey, pId: pId, grade: grade, sp: sp };
+            loadUnitPlans();
+            renderUnitPicker();
+            openModal('unit-picker-modal');
+        }
+        function unitsForContext(grade, sp) {
+            const spKey = sp ? sp.join('_') : '';
+            return unitPlans.filter(u => ((u.sp ? u.sp.join('_') : '') === spKey) && u.grade === grade);
+        }
+        function renderUnitPicker() {
+            const desc = document.getElementById('unitPickerDesc');
+            const list = document.getElementById('unitPickerList');
+            if (!unitPickerCtx || !list) return;
+            const pNum = ['p1','p2','p3','p4','p5','p6'].indexOf(unitPickerCtx.pId) + 1;
+            const d = unitParseDateKey(unitPickerCtx.dateKey);
+            const wd = ['日','月','火','水','木','金','土'][d.getDay()];
+            if (desc) desc.textContent = (d.getMonth() + 1) + '/' + d.getDate() + '（' + wd + '）の' + pNum + '時間目・' + unitPickerCtx.grade + 'から始める単元を選んでください';
+            const units = unitsForContext(unitPickerCtx.grade, unitPickerCtx.sp);
+            if (!units.length) {
+                list.innerHTML = '<p class="font-bold text-slate-400 text-center py-4">この学年の単元がまだありません。</p>'
+                + '<button type="button" onclick="closeModal(\'unit-picker-modal\'); showUnitsView()" class="w-full bg-violet-500 hover:bg-violet-600 text-white py-2.5 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元計画を開いて作る</button>';
+                return;
+            }
+            list.innerHTML = units.map(u => {
+                const total = (u.lessons || []).filter(l => !l.done).length;
+                const started = u.lastPoured ? '<span class="text-[11px] font-bold text-violet-500">開始済み（' + unitShortDate(u.lastPoured.from) + 'から）</span>' : '';
+                return '<button type="button" onclick="startUnitFromPicker(\'' + u.id + '\')" class="w-full text-left bg-white border-2 border-slate-200 hover:border-violet-400 rounded-2xl p-3 transition touch-target">'
+                + '<div class="flex items-center gap-1.5 flex-wrap"><span class="text-[11px] font-bold bg-slate-100 text-slate-600 rounded-full px-2 py-0.5">' + escapeHtml(u.subject) + '</span>' + started + '</div>'
+                + '<div class="font-bold text-slate-800 leading-snug break-words mt-0.5">' + escapeHtml(u.name) + '</div>'
+                + '<div class="text-xs font-bold text-slate-500">全' + total + '回</div>'
+                + '</button>';
+            }).join('');
+        }
+        function startUnitFromPicker(unitId) {
+            closeModal('unit-picker-modal');
+            if (!unitPickerCtx) return;
+            startUnitAtCell(unitId, unitPickerCtx);
+        }
+        function startUnitAtCell(unitId, ctx) {
             loadUnitPlans();
             const u = unitPlans.find(x => x.id === unitId);
             if (!u) return;
             const lessons = (u.lessons || []).filter(l => !l.done && ((l.title || '').trim() || (l.memo || '').trim()));
             if (!lessons.length) { showToast('反映できる回がありません（すべて済み、または回が未登録です）'); return; }
-            if (u.lastPoured && !confirm('前回この単元から入れた内容は消してから入れ直します。よろしいですか。')) return;
-            clearUnitFills(u);
             const tpl = unitTemplate(u);
-            const start = unitParseDateKey(u.startDate);
-            const startMonday = getMonday(start);
+            const startDate = unitParseDateKey(ctx.dateKey);
+            const startMonday = getMonday(startDate);
+            const startDayIdx = ALL_DAYS.findIndex(d => d.key === ctx.dayKey);
+            const periodIds = ['p1','p2','p3','p4','p5','p6'];
+            const startPIdx = periodIds.indexOf(ctx.pId);
+            if (startDayIdx < 0 || startPIdx < 0) return;
+            // 開始のマスを先に確認する（消す前に止まれるように）
+            let startWeek = null;
+            try { startWeek = JSON.parse(localStorage.getItem(unitWeekStorageKey(u, startMonday)) || 'null'); } catch (e) {}
+            const startCell = startWeek ? unitGetCell(startWeek, u, ctx.dayKey, ctx.pId) : null;
+            if (getHolidayName(ctx.dateKey)) { showToast('祝日には開始できません'); return; }
+            if (startCell && startCell.special) { showToast('特別の予定のマスからは開始できません'); return; }
+            const startCellKey = ctx.dayKey + '|' + ctx.pId + '|' + (u.sp ? u.grade : '');
+            const startOwned = !!(startWeek && startWeek.unitFills && startWeek.unitFills[startCellKey] === u.id);
+            const confirmParts = [];
+            if (u.lastPoured) confirmParts.push('前回入れた分は消してから入れ直します');
+            if (startCell && (startCell.content || '').trim() && !startOwned) confirmParts.push('このマスの入力は単元の内容に置き換わります');
+            if (confirmParts.length && !confirm(confirmParts.join('。') + '。よろしいですか。')) return;
+            clearUnitFills(u);
             let idx = 0, firstDate = '', lastDate = '';
             for (let w = 0; w < 30 && idx < lessons.length; w++) {
                 const monday = new Date(startMonday); monday.setDate(startMonday.getDate() + w * 7);
@@ -3930,20 +4012,29 @@
                 try { week = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
                 let changed = false;
                 for (let di = 0; di < 5 && idx < lessons.length; di++) {
+                    if (w === 0 && di < startDayIdx) continue;
                     const date = new Date(monday); date.setDate(monday.getDate() + di);
-                    if (date < start) continue;
                     const dateKey = getDateKey(date);
                     if (getHolidayName(dateKey)) continue;
                     const dayKey = ALL_DAYS[di].key;
-                    for (const pId of ['p1','p2','p3','p4','p5','p6']) {
+                    for (let pi = 0; pi < 6; pi++) {
                         if (idx >= lessons.length) break;
+                        if (w === 0 && di === startDayIdx && pi < startPIdx) continue;
+                        const pId = periodIds[pi];
+                        const isStart = (w === 0 && di === startDayIdx && pi === startPIdx);
                         const cell = week ? unitGetCell(week, u, dayKey, pId) : null;
-                        const subject = cell ? (cell.subject || '') : unitTplSubject(u, tpl, dayKey, pId);
-                        if (subject !== u.subject) continue;
-                        if (cell && cell.special) continue;
-                        if (cell && (cell.content || '').trim()) continue;
+                        if (!isStart) {
+                            const subject = cell ? (cell.subject || '') : unitTplSubject(u, tpl, dayKey, pId);
+                            if (subject !== u.subject) continue;
+                            if (cell && cell.special) continue;
+                            if (cell && (cell.content || '').trim()) continue;
+                        }
                         if (!week) week = {};
                         const target = unitEnsureCell(week, u, dayKey, pId, tpl);
+                        if (isStart) {
+                            target.subject = u.subject;
+                            if (!target.hours) target.hours = 1;
+                        }
                         const lesson = lessons[idx];
                         target.content = (lesson.title || '') + (lesson.memo ? '\n' + lesson.memo : '');
                         if (!week.unitFills) week.unitFills = {};
@@ -3957,15 +4048,14 @@
                 if (week && changed) localStorage.setItem(key, JSON.stringify(week));
             }
             if (idx > 0) {
-                u.lastPoured = { count: idx, from: firstDate, to: lastDate, at: Date.now() };
+                u.lastPoured = { count: idx, from: firstDate, fromPeriod: ctx.pId, to: lastDate, at: Date.now() };
                 saveUnitPlans();
             }
-            renderUnits();
             const detail = document.getElementById('view-detail');
             if (detail && !detail.classList.contains('hidden')) renderScheduleTable();
-            if (!idx) showToast('入れる場所が見つかりませんでした（時間割に' + u.subject + 'がないか、入力済みです）');
-            else if (idx < lessons.length) showToast(idx + '回分を週案に入れました（' + (lessons.length - idx) + '回分は入りきりませんでした）');
-            else showToast(idx + '回分を週案に入れました');
+            if (!idx) showToast('入れる場所が見つかりませんでした');
+            else if (idx < lessons.length) showToast('「' + u.name + '」を ' + idx + '回分入れました（' + (lessons.length - idx) + '回分は入りきりませんでした）');
+            else showToast('「' + u.name + '」を ' + idx + '回分入れました');
         }
 
         // ===== 週案への手書き =====
