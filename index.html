@@ -349,6 +349,53 @@
         .memo-note:hover { transform: rotate(0deg) scale(1.02); box-shadow: 0 12px 24px rgba(0,0,0,0.14); z-index: 2; }
         .memo-note::before { content: ''; position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(-2deg); width: 76px; height: 20px; background: rgba(255,255,255,0.55); box-shadow: 0 1px 3px rgba(0,0,0,0.10); border-radius: 2px; }
     </style>
+    <style id="sa-theme-lime-css">
+        html.sa-theme-lime .bg-emerald-50{background-color:#f7fee7}
+        html.sa-theme-lime .bg-emerald-100{background-color:#ecfccb}
+        html.sa-theme-lime .bg-emerald-500{background-color:#84cc16}
+        html.sa-theme-lime .bg-emerald-600{background-color:#65a30d}
+        html.sa-theme-lime .bg-emerald-700{background-color:#4d7c0f}
+        html.sa-theme-lime .bg-emerald-800{background-color:#3f6212}
+        html.sa-theme-lime .bg-emerald-900{background-color:#365314}
+        html.sa-theme-lime .bg-emerald-50\/50{background-color:rgb(247 254 231 / 0.5)}
+        html.sa-theme-lime .bg-emerald-50\/60{background-color:rgb(247 254 231 / 0.6)}
+        html.sa-theme-lime .bg-emerald-100\/60{background-color:rgb(236 252 203 / 0.6)}
+        html.sa-theme-lime .bg-emerald-100\/80{background-color:rgb(236 252 203 / 0.8)}
+        html.sa-theme-lime .bg-emerald-700\/60{background-color:rgb(77 124 15 / 0.6)}
+        html.sa-theme-lime .text-emerald-200{color:#d9f99d}
+        html.sa-theme-lime .text-emerald-300{color:#bef264}
+        html.sa-theme-lime .text-emerald-500{color:#84cc16}
+        html.sa-theme-lime .text-emerald-600{color:#65a30d}
+        html.sa-theme-lime .text-emerald-700{color:#4d7c0f}
+        html.sa-theme-lime .text-emerald-800{color:#3f6212}
+        html.sa-theme-lime .text-emerald-900{color:#365314}
+        html.sa-theme-lime .text-emerald-950{color:#1a2e05}
+        html.sa-theme-lime .border-emerald-200{border-color:#d9f99d}
+        html.sa-theme-lime .border-emerald-300{border-color:#bef264}
+        html.sa-theme-lime .border-emerald-400{border-color:#a3e635}
+        html.sa-theme-lime .border-emerald-500{border-color:#84cc16}
+        html.sa-theme-lime .border-emerald-600{border-color:#65a30d}
+        html.sa-theme-lime .ring-emerald-300{--tw-ring-color:#bef264}
+        html.sa-theme-lime .ring-emerald-400{--tw-ring-color:#a3e635}
+        html.sa-theme-lime .ring-emerald-500{--tw-ring-color:#84cc16}
+        html.sa-theme-lime .ring-emerald-600{--tw-ring-color:#65a30d}
+        html.sa-theme-lime .hover\:bg-emerald-50:hover{background-color:#f7fee7}
+        html.sa-theme-lime .hover\:bg-emerald-100:hover{background-color:#ecfccb}
+        html.sa-theme-lime .hover\:bg-emerald-500:hover{background-color:#84cc16}
+        html.sa-theme-lime .hover\:bg-emerald-600:hover{background-color:#65a30d}
+        html.sa-theme-lime .hover\:bg-emerald-700:hover{background-color:#4d7c0f}
+        html.sa-theme-lime .hover\:bg-emerald-900:hover{background-color:#365314}
+        html.sa-theme-lime .hover\:border-emerald-200:hover{border-color:#d9f99d}
+        html.sa-theme-lime .hover\:border-emerald-300:hover{border-color:#bef264}
+        html.sa-theme-lime .hover\:text-emerald-600:hover{color:#65a30d}
+        html.sa-theme-lime .focus\:border-emerald-500:focus{border-color:#84cc16}
+        html.sa-theme-lime .focus\:ring-emerald-300:focus{--tw-ring-color:#bef264}
+        html.sa-theme-lime .focus\:ring-emerald-400:focus{--tw-ring-color:#a3e635}
+        html.sa-theme-lime .focus\:ring-emerald-500:focus{--tw-ring-color:#84cc16}
+        html.sa-theme-lime #sidePanelTab{background:#65a30d}
+        html.sa-theme-lime #sidePanelTab:hover{background:#84cc16}
+    </style>
+    <script>try{if(localStorage.getItem('edu_theme_color')==='lime'){document.documentElement.classList.add('sa-theme-lime');}}catch(e){}</script>
 </head>
 <body class="bg-amber-50/30 text-slate-800 min-h-screen p-3 sm:p-5 md:p-8 select-none">
 
@@ -386,6 +433,7 @@
                             <button type="button" onclick="closeSaMenu(); showHomeworkView()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-rose-50"><i class="fa-solid fa-chart-pie text-rose-500 w-5 text-center"></i>宿題</button>
                             <button type="button" onclick="closeSaMenu(); openTimetableSettingsModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-orange-50"><i class="fa-solid fa-calendar-days text-orange-600 w-5 text-center"></i>時間割作成</button>
                             <button type="button" onclick="closeSaMenu(); requestArchiveCurrentYear()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-amber-50"><i class="fa-solid fa-box-archive text-amber-600 w-5 text-center"></i>アーカイブ</button>
+                            <button type="button" onclick="closeSaMenu(); openThemeModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-lime-50"><i class="fa-solid fa-palette text-lime-600 w-5 text-center"></i>テーマカラー</button>
                         </div>
                     </div>
                 </div>
@@ -1650,6 +1698,37 @@
     </div>
 
     <!-- Confirm Archive Modal -->
+    <!-- Modal: Theme Color -->
+    <div id="theme-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-3">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <h3 class="font-bold text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-palette text-lime-600"></i>
+                    テーマカラー
+                </h3>
+                <button onclick="closeModal('theme-modal')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-snug">アプリのベースの色を選びます。選んだ色は他の端末にも同期されます。</p>
+            <div class="grid grid-cols-2 gap-2">
+                <button id="themeChoiceEmerald" type="button" onclick="setThemeColor('emerald')" class="relative border-2 border-slate-200 rounded-2xl p-3 text-left transition touch-target">
+                    <span class="block w-full h-10 rounded-xl mb-2" style="background:#059669"></span>
+                    <span class="font-bold text-slate-700 text-sm">緑</span>
+                    <span class="block text-[11px] text-slate-400 font-bold">今までの色</span>
+                    <span id="themeCheckEmerald" class="hidden absolute top-2 right-2 w-6 h-6 rounded-full bg-slate-800 text-white text-[11px] flex items-center justify-center"><i class="fa-solid fa-check"></i></span>
+                </button>
+                <button id="themeChoiceLime" type="button" onclick="setThemeColor('lime')" class="relative border-2 border-slate-200 rounded-2xl p-3 text-left transition touch-target">
+                    <span class="block w-full h-10 rounded-xl mb-2" style="background:#84cc16"></span>
+                    <span class="font-bold text-slate-700 text-sm">黄緑</span>
+                    <span class="block text-[11px] text-slate-400 font-bold">明るい黄緑</span>
+                    <span id="themeCheckLime" class="hidden absolute top-2 right-2 w-6 h-6 rounded-full bg-slate-800 text-white text-[11px] flex items-center justify-center"><i class="fa-solid fa-check"></i></span>
+                </button>
+            </div>
+            <button onclick="closeModal('theme-modal')" class="w-full bg-slate-800 hover:bg-slate-700 text-white py-2.5 rounded-xl font-bold text-xs">閉じる</button>
+        </div>
+    </div>
+
     <div id="confirmArchiveModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
         <div class="bg-white rounded-2xl shadow-2xl border-2 border-slate-800 w-full max-w-sm p-5 space-y-4 text-center">
             <div class="mx-auto w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 text-xl font-bold">
@@ -1731,7 +1810,7 @@
             '書写': 'bg-rose-50 text-rose-900 border-rose-400',
             '社会': 'bg-orange-100 text-orange-950 border-orange-300',
             '算数': 'bg-blue-100 text-blue-950 border-blue-300',
-            '理科': 'bg-emerald-100 text-emerald-950 border-emerald-300',
+            '理科': 'bg-green-100 text-green-950 border-green-300',
             '生活': 'bg-lime-100 text-lime-950 border-lime-300',
             '音楽': 'bg-purple-100 text-purple-950 border-purple-300',
             '図工': 'bg-teal-100 text-teal-950 border-teal-300',
@@ -1740,7 +1819,7 @@
             '道徳': 'bg-amber-100 text-amber-950 border-amber-300',
             '学活': 'bg-yellow-100 text-yellow-950 border-yellow-300',
             '総合': 'bg-indigo-100 text-indigo-950 border-indigo-300',
-            '自立': 'bg-emerald-100 text-emerald-950 border-emerald-400',
+            '自立': 'bg-teal-100 text-teal-950 border-teal-400',
             '生単': 'bg-stone-100 text-stone-900 border-stone-300',
             '外国語': 'bg-violet-100 text-violet-950 border-violet-300',
             '児童会': 'bg-sky-100 text-sky-950 border-sky-300',
@@ -1907,6 +1986,37 @@
         function closeSaMenu() {
             const dd = document.getElementById('saMenuDropdown');
             if (dd) dd.classList.add('hidden');
+        }
+
+        // テーマカラー（緑 / 黄緑）: edu_theme_color に保存し、他の端末にも同期される
+        function saThemeColor() {
+            try { return localStorage.getItem('edu_theme_color') === 'lime' ? 'lime' : 'emerald'; } catch (e) { return 'emerald'; }
+        }
+        function applyThemeColor() {
+            const root = document.documentElement || document.body;
+            if (root && root.classList) root.classList.toggle('sa-theme-lime', saThemeColor() === 'lime');
+        }
+        function setThemeColor(name) {
+            try { localStorage.setItem('edu_theme_color', name === 'lime' ? 'lime' : 'emerald'); } catch (e) {}
+            applyThemeColor();
+            renderThemeChoices();
+            showToast(name === 'lime' ? 'テーマカラーを黄緑にしました' : 'テーマカラーを緑にしました');
+        }
+        function openThemeModal() {
+            renderThemeChoices();
+            openModal('theme-modal');
+        }
+        function renderThemeChoices() {
+            const cur = saThemeColor();
+            [['Emerald', 'emerald'], ['Lime', 'lime']].forEach(([suf, name]) => {
+                const btn = document.getElementById('themeChoice' + suf);
+                const chk = document.getElementById('themeCheck' + suf);
+                if (btn) {
+                    btn.classList.toggle('border-slate-800', cur === name);
+                    btn.classList.toggle('border-slate-200', cur !== name);
+                }
+                if (chk) chk.classList.toggle('hidden', cur !== name);
+            });
         }
         document.addEventListener('click', (e) => {
             const dd = document.getElementById('saMenuDropdown');
