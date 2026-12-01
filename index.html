@@ -1387,12 +1387,9 @@
                     <i class="fa-solid fa-book-bookmark text-emerald-600"></i>
                     <span>授業内容・教科・時数の設定</span>
                 </h3>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="openUnitPicker('normal')" class="bg-violet-500 hover:bg-violet-600 text-white px-2 py-0.5 rounded-md font-bold text-[11px] leading-tight transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
-                    <button onclick="closeModal('normal-subject-modal')" class="text-slate-400 hover:text-slate-600 p-1">
-                        <i class="fa-solid fa-xmark text-xl"></i>
-                    </button>
-                </div>
+                <button onclick="closeModal('normal-subject-modal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
             </div>
 
             <div class="space-y-3 text-xs sm:text-sm">
@@ -1418,20 +1415,20 @@
                 </div>
 
                 <div>
-                    <label class="block text-slate-700 font-bold mb-1">時数（単位時間）を選択</label>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="selectNormalHours(1)" id="hourBtn-1" class="flex-1 py-2 px-3 border-2 border-slate-300 rounded-xl font-bold text-xs sm:text-sm bg-white hover:bg-emerald-50 transition">1.0 時</button>
-                        <button type="button" onclick="selectNormalHours(0.5)" id="hourBtn-0.5" class="flex-1 py-2 px-3 border-2 border-slate-300 rounded-xl font-bold text-xs sm:text-sm bg-white hover:bg-emerald-50 transition">0.5 時</button>
-                        <button type="button" onclick="selectNormalHours(0.3)" id="hourBtn-0.3" class="flex-1 py-2 px-3 border-2 border-slate-300 rounded-xl font-bold text-xs sm:text-sm bg-white hover:bg-emerald-50 transition">0.3 時</button>
+                    <label class="block text-slate-700 font-bold mb-1">時数（単位時間）</label>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openUnitPicker('normal')" class="bg-violet-500 hover:bg-violet-600 text-white px-3 py-2 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
+                        <button type="button" id="normalUnitShiftBtn" onclick="shiftUnitFromModal('normal')" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-3 py-2 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-angles-right"></i> 後ろへずらす <span id="normalUnitShiftLabel"></span></button>
+                        <div class="flex items-center gap-1 ml-auto bg-slate-50 border-2 border-slate-300 rounded-xl px-2 py-1.5">
+                            <input type="number" id="normalCustomHourInput" step="0.1" min="0" max="10" oninput="onNormalCustomHourInput(this.value)" class="w-14 text-center font-bold bg-transparent focus:outline-none text-slate-800" value="1">
+                            <span class="text-xs text-slate-500 font-bold">時</span>
+                        </div>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="block text-slate-700 font-bold">単元について</label>
-                            <button type="button" id="normalUnitShiftBtn" onclick="shiftUnitFromModal('normal')" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-2 py-0.5 rounded-md font-bold text-[10px] leading-tight transition touch-target"><i class="fa-solid fa-angles-right"></i> 後ろへずらす <span id="normalUnitShiftLabel"></span></button>
-                        </div>
+                        <label class="block text-slate-700 font-bold mb-1">単元について</label>
                         <textarea id="normalContentInput" rows="3" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: ひらがなの学習「あ・い・う・え・お」"></textarea>
                     </div>
                     <div>
@@ -1456,12 +1453,9 @@
                     <i class="fa-solid fa-users-gear text-emerald-600"></i>
                     <span id="spModalGradeTitle">【学年】教科と時数の設定</span>
                 </h3>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="openUnitPicker('sp')" class="bg-violet-500 hover:bg-violet-600 text-white px-2 py-0.5 rounded-md font-bold text-[11px] leading-tight transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
-                    <button onclick="closeModal('sp-subject-modal')" class="text-slate-400 hover:text-slate-600 p-1">
-                        <i class="fa-solid fa-xmark text-xl"></i>
-                    </button>
-                </div>
+                <button onclick="closeModal('sp-subject-modal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
             </div>
 
             <div class="space-y-3 text-xs sm:text-sm">
@@ -1487,13 +1481,12 @@
                 </div>
 
                 <div>
-                    <label class="block text-slate-700 font-bold mb-1">時数（単位時間）を選択</label>
-                    <div class="flex gap-2 items-center">
-                        <button type="button" onclick="selectSpHours(1)" id="spHourBtn-1" class="flex-1 py-2 px-3 border-2 border-slate-300 rounded-xl font-bold text-xs sm:text-sm bg-white hover:bg-emerald-50 transition">1.0 時</button>
-                        <button type="button" onclick="selectSpHours(0.5)" id="spHourBtn-0.5" class="flex-1 py-2 px-3 border-2 border-slate-300 rounded-xl font-bold text-xs sm:text-sm bg-white hover:bg-emerald-50 transition">0.5 時</button>
-                        <button type="button" onclick="selectSpHours(0.3)" id="spHourBtn-0.3" class="flex-1 py-2 px-3 border-2 border-slate-300 rounded-xl font-bold text-xs sm:text-sm bg-white hover:bg-emerald-50 transition">0.3 時</button>
-                        <div class="flex items-center gap-1 bg-slate-50 border-2 border-slate-300 rounded-xl px-2 py-1">
-                            <input type="number" id="spCustomHourInput" step="0.1" min="0" max="10" oninput="onSpCustomHourInput(this.value)" class="w-12 text-center font-bold bg-transparent focus:outline-none text-slate-800" placeholder="直接">
+                    <label class="block text-slate-700 font-bold mb-1">時数（単位時間）</label>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openUnitPicker('sp')" class="bg-violet-500 hover:bg-violet-600 text-white px-3 py-2 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-book-open"></i> 単元開始</button>
+                        <button type="button" id="spUnitShiftBtn" onclick="shiftUnitFromModal('sp')" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-3 py-2 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-angles-right"></i> 後ろへずらす <span id="spUnitShiftLabel"></span></button>
+                        <div class="flex items-center gap-1 ml-auto bg-slate-50 border-2 border-slate-300 rounded-xl px-2 py-1.5">
+                            <input type="number" id="spCustomHourInput" step="0.1" min="0" max="10" oninput="onSpCustomHourInput(this.value)" class="w-14 text-center font-bold bg-transparent focus:outline-none text-slate-800" value="1">
                             <span class="text-xs text-slate-500 font-bold">時</span>
                         </div>
                     </div>
@@ -1501,10 +1494,7 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="block text-slate-700 font-bold">単元について</label>
-                            <button type="button" id="spUnitShiftBtn" onclick="shiftUnitFromModal('sp')" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-2 py-0.5 rounded-md font-bold text-[10px] leading-tight transition touch-target"><i class="fa-solid fa-angles-right"></i> 後ろへずらす <span id="spUnitShiftLabel"></span></button>
-                        </div>
+                        <label class="block text-slate-700 font-bold mb-1">単元について</label>
                         <textarea id="spContentInput" rows="2" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: ごんぎつね①"></textarea>
                     </div>
                     <div>
@@ -5969,16 +5959,14 @@
 
         function selectNormalHours(hrs) {
             selectedNormalHours = hrs;
-            [1, 0.5, 0.3].forEach(h => {
-                const btn = document.getElementById(`hourBtn-${h}`);
-                if (btn) {
-                    if (h === hrs) {
-                        btn.className = "flex-1 py-2 px-3 border-2 border-emerald-600 rounded-xl font-bold text-xs sm:text-sm bg-emerald-100 text-emerald-950 shadow-sm";
-                    } else {
-                        btn.className = "flex-1 py-2 px-3 border-2 border-slate-300 rounded-xl font-bold text-xs sm:text-sm bg-white hover:bg-emerald-50 transition text-slate-700";
-                    }
-                }
-            });
+            const customIn = document.getElementById('normalCustomHourInput');
+            if (customIn) customIn.value = hrs;
+        }
+        function onNormalCustomHourInput(val) {
+            const num = parseFloat(val);
+            if (!isNaN(num) && num >= 0) {
+                selectedNormalHours = num;
+            }
         }
 
         // 特別の予定: 範囲指定の共通ヘルパー
@@ -6192,20 +6180,8 @@
 
         function selectSpHours(hrs) {
             selectedSpHours = hrs;
-            [1, 0.5, 0.3].forEach(h => {
-                const btn = document.getElementById(`spHourBtn-${h}`);
-                if (btn) {
-                    if (h === hrs) {
-                        btn.className = "flex-1 py-2 px-3 border-2 border-emerald-600 rounded-xl font-bold text-xs sm:text-sm bg-emerald-100 text-emerald-950 shadow-sm";
-                    } else {
-                        btn.className = "flex-1 py-2 px-3 border-2 border-slate-300 rounded-xl font-bold text-xs sm:text-sm bg-white hover:bg-emerald-50 transition text-slate-700";
-                    }
-                }
-            });
             const customIn = document.getElementById('spCustomHourInput');
-            if (customIn && ![1, 0.5, 0.3].includes(hrs)) {
-                customIn.value = hrs;
-            }
+            if (customIn) customIn.value = hrs;
         }
 
         function onSpCustomHourInput(val) {
