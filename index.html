@@ -349,7 +349,7 @@
         .memo-note:hover { transform: rotate(0deg) scale(1.02); box-shadow: 0 12px 24px rgba(0,0,0,0.14); z-index: 2; }
         .memo-note::before { content: ''; position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(-2deg); width: 76px; height: 20px; background: rgba(255,255,255,0.55); box-shadow: 0 1px 3px rgba(0,0,0,0.10); border-radius: 2px; }
     </style>
-    <style id="sa-theme-lime-css">
+    <style id="sa-theme-css">
         html.sa-theme-lime .bg-emerald-50{background-color:#f7fee7}
         html.sa-theme-lime .bg-emerald-100{background-color:#ecfccb}
         html.sa-theme-lime .bg-emerald-500{background-color:#84cc16}
@@ -394,8 +394,272 @@
         html.sa-theme-lime .focus\:ring-emerald-500:focus{--tw-ring-color:#84cc16}
         html.sa-theme-lime #sidePanelTab{background:#65a30d}
         html.sa-theme-lime #sidePanelTab:hover{background:#84cc16}
+        html.sa-theme-sky .bg-emerald-50{background-color:#f0f9ff}
+        html.sa-theme-sky .bg-emerald-100{background-color:#e0f2fe}
+        html.sa-theme-sky .bg-emerald-500{background-color:#0ea5e9}
+        html.sa-theme-sky .bg-emerald-600{background-color:#0284c7}
+        html.sa-theme-sky .bg-emerald-700{background-color:#0369a1}
+        html.sa-theme-sky .bg-emerald-800{background-color:#075985}
+        html.sa-theme-sky .bg-emerald-900{background-color:#0c4a6e}
+        html.sa-theme-sky .bg-emerald-50\/50{background-color:rgb(240 249 255 / 0.5)}
+        html.sa-theme-sky .bg-emerald-50\/60{background-color:rgb(240 249 255 / 0.6)}
+        html.sa-theme-sky .bg-emerald-100\/60{background-color:rgb(224 242 254 / 0.6)}
+        html.sa-theme-sky .bg-emerald-100\/80{background-color:rgb(224 242 254 / 0.8)}
+        html.sa-theme-sky .bg-emerald-700\/60{background-color:rgb(3 105 161 / 0.6)}
+        html.sa-theme-sky .text-emerald-200{color:#bae6fd}
+        html.sa-theme-sky .text-emerald-300{color:#7dd3fc}
+        html.sa-theme-sky .text-emerald-500{color:#0ea5e9}
+        html.sa-theme-sky .text-emerald-600{color:#0284c7}
+        html.sa-theme-sky .text-emerald-700{color:#0369a1}
+        html.sa-theme-sky .text-emerald-800{color:#075985}
+        html.sa-theme-sky .text-emerald-900{color:#0c4a6e}
+        html.sa-theme-sky .text-emerald-950{color:#082f49}
+        html.sa-theme-sky .border-emerald-200{border-color:#bae6fd}
+        html.sa-theme-sky .border-emerald-300{border-color:#7dd3fc}
+        html.sa-theme-sky .border-emerald-400{border-color:#38bdf8}
+        html.sa-theme-sky .border-emerald-500{border-color:#0ea5e9}
+        html.sa-theme-sky .border-emerald-600{border-color:#0284c7}
+        html.sa-theme-sky .ring-emerald-300{--tw-ring-color:#7dd3fc}
+        html.sa-theme-sky .ring-emerald-400{--tw-ring-color:#38bdf8}
+        html.sa-theme-sky .ring-emerald-500{--tw-ring-color:#0ea5e9}
+        html.sa-theme-sky .ring-emerald-600{--tw-ring-color:#0284c7}
+        html.sa-theme-sky .hover\:bg-emerald-50:hover{background-color:#f0f9ff}
+        html.sa-theme-sky .hover\:bg-emerald-100:hover{background-color:#e0f2fe}
+        html.sa-theme-sky .hover\:bg-emerald-500:hover{background-color:#0ea5e9}
+        html.sa-theme-sky .hover\:bg-emerald-600:hover{background-color:#0284c7}
+        html.sa-theme-sky .hover\:bg-emerald-700:hover{background-color:#0369a1}
+        html.sa-theme-sky .hover\:bg-emerald-900:hover{background-color:#0c4a6e}
+        html.sa-theme-sky .hover\:border-emerald-200:hover{border-color:#bae6fd}
+        html.sa-theme-sky .hover\:border-emerald-300:hover{border-color:#7dd3fc}
+        html.sa-theme-sky .hover\:text-emerald-600:hover{color:#0284c7}
+        html.sa-theme-sky .focus\:border-emerald-500:focus{border-color:#0ea5e9}
+        html.sa-theme-sky .focus\:ring-emerald-300:focus{--tw-ring-color:#7dd3fc}
+        html.sa-theme-sky .focus\:ring-emerald-400:focus{--tw-ring-color:#38bdf8}
+        html.sa-theme-sky .focus\:ring-emerald-500:focus{--tw-ring-color:#0ea5e9}
+        html.sa-theme-sky #sidePanelTab{background:#0284c7}
+        html.sa-theme-sky #sidePanelTab:hover{background:#0ea5e9}
+        html.sa-theme-blue .bg-emerald-50{background-color:#eff6ff}
+        html.sa-theme-blue .bg-emerald-100{background-color:#dbeafe}
+        html.sa-theme-blue .bg-emerald-500{background-color:#3b82f6}
+        html.sa-theme-blue .bg-emerald-600{background-color:#2563eb}
+        html.sa-theme-blue .bg-emerald-700{background-color:#1d4ed8}
+        html.sa-theme-blue .bg-emerald-800{background-color:#1e40af}
+        html.sa-theme-blue .bg-emerald-900{background-color:#1e3a8a}
+        html.sa-theme-blue .bg-emerald-50\/50{background-color:rgb(239 246 255 / 0.5)}
+        html.sa-theme-blue .bg-emerald-50\/60{background-color:rgb(239 246 255 / 0.6)}
+        html.sa-theme-blue .bg-emerald-100\/60{background-color:rgb(219 234 254 / 0.6)}
+        html.sa-theme-blue .bg-emerald-100\/80{background-color:rgb(219 234 254 / 0.8)}
+        html.sa-theme-blue .bg-emerald-700\/60{background-color:rgb(29 78 216 / 0.6)}
+        html.sa-theme-blue .text-emerald-200{color:#bfdbfe}
+        html.sa-theme-blue .text-emerald-300{color:#93c5fd}
+        html.sa-theme-blue .text-emerald-500{color:#3b82f6}
+        html.sa-theme-blue .text-emerald-600{color:#2563eb}
+        html.sa-theme-blue .text-emerald-700{color:#1d4ed8}
+        html.sa-theme-blue .text-emerald-800{color:#1e40af}
+        html.sa-theme-blue .text-emerald-900{color:#1e3a8a}
+        html.sa-theme-blue .text-emerald-950{color:#172554}
+        html.sa-theme-blue .border-emerald-200{border-color:#bfdbfe}
+        html.sa-theme-blue .border-emerald-300{border-color:#93c5fd}
+        html.sa-theme-blue .border-emerald-400{border-color:#60a5fa}
+        html.sa-theme-blue .border-emerald-500{border-color:#3b82f6}
+        html.sa-theme-blue .border-emerald-600{border-color:#2563eb}
+        html.sa-theme-blue .ring-emerald-300{--tw-ring-color:#93c5fd}
+        html.sa-theme-blue .ring-emerald-400{--tw-ring-color:#60a5fa}
+        html.sa-theme-blue .ring-emerald-500{--tw-ring-color:#3b82f6}
+        html.sa-theme-blue .ring-emerald-600{--tw-ring-color:#2563eb}
+        html.sa-theme-blue .hover\:bg-emerald-50:hover{background-color:#eff6ff}
+        html.sa-theme-blue .hover\:bg-emerald-100:hover{background-color:#dbeafe}
+        html.sa-theme-blue .hover\:bg-emerald-500:hover{background-color:#3b82f6}
+        html.sa-theme-blue .hover\:bg-emerald-600:hover{background-color:#2563eb}
+        html.sa-theme-blue .hover\:bg-emerald-700:hover{background-color:#1d4ed8}
+        html.sa-theme-blue .hover\:bg-emerald-900:hover{background-color:#1e3a8a}
+        html.sa-theme-blue .hover\:border-emerald-200:hover{border-color:#bfdbfe}
+        html.sa-theme-blue .hover\:border-emerald-300:hover{border-color:#93c5fd}
+        html.sa-theme-blue .hover\:text-emerald-600:hover{color:#2563eb}
+        html.sa-theme-blue .focus\:border-emerald-500:focus{border-color:#3b82f6}
+        html.sa-theme-blue .focus\:ring-emerald-300:focus{--tw-ring-color:#93c5fd}
+        html.sa-theme-blue .focus\:ring-emerald-400:focus{--tw-ring-color:#60a5fa}
+        html.sa-theme-blue .focus\:ring-emerald-500:focus{--tw-ring-color:#3b82f6}
+        html.sa-theme-blue #sidePanelTab{background:#2563eb}
+        html.sa-theme-blue #sidePanelTab:hover{background:#3b82f6}
+        html.sa-theme-violet .bg-emerald-50{background-color:#f5f3ff}
+        html.sa-theme-violet .bg-emerald-100{background-color:#ede9fe}
+        html.sa-theme-violet .bg-emerald-500{background-color:#8b5cf6}
+        html.sa-theme-violet .bg-emerald-600{background-color:#7c3aed}
+        html.sa-theme-violet .bg-emerald-700{background-color:#6d28d9}
+        html.sa-theme-violet .bg-emerald-800{background-color:#5b21b6}
+        html.sa-theme-violet .bg-emerald-900{background-color:#4c1d95}
+        html.sa-theme-violet .bg-emerald-50\/50{background-color:rgb(245 243 255 / 0.5)}
+        html.sa-theme-violet .bg-emerald-50\/60{background-color:rgb(245 243 255 / 0.6)}
+        html.sa-theme-violet .bg-emerald-100\/60{background-color:rgb(237 233 254 / 0.6)}
+        html.sa-theme-violet .bg-emerald-100\/80{background-color:rgb(237 233 254 / 0.8)}
+        html.sa-theme-violet .bg-emerald-700\/60{background-color:rgb(109 40 217 / 0.6)}
+        html.sa-theme-violet .text-emerald-200{color:#ddd6fe}
+        html.sa-theme-violet .text-emerald-300{color:#c4b5fd}
+        html.sa-theme-violet .text-emerald-500{color:#8b5cf6}
+        html.sa-theme-violet .text-emerald-600{color:#7c3aed}
+        html.sa-theme-violet .text-emerald-700{color:#6d28d9}
+        html.sa-theme-violet .text-emerald-800{color:#5b21b6}
+        html.sa-theme-violet .text-emerald-900{color:#4c1d95}
+        html.sa-theme-violet .text-emerald-950{color:#2e1065}
+        html.sa-theme-violet .border-emerald-200{border-color:#ddd6fe}
+        html.sa-theme-violet .border-emerald-300{border-color:#c4b5fd}
+        html.sa-theme-violet .border-emerald-400{border-color:#a78bfa}
+        html.sa-theme-violet .border-emerald-500{border-color:#8b5cf6}
+        html.sa-theme-violet .border-emerald-600{border-color:#7c3aed}
+        html.sa-theme-violet .ring-emerald-300{--tw-ring-color:#c4b5fd}
+        html.sa-theme-violet .ring-emerald-400{--tw-ring-color:#a78bfa}
+        html.sa-theme-violet .ring-emerald-500{--tw-ring-color:#8b5cf6}
+        html.sa-theme-violet .ring-emerald-600{--tw-ring-color:#7c3aed}
+        html.sa-theme-violet .hover\:bg-emerald-50:hover{background-color:#f5f3ff}
+        html.sa-theme-violet .hover\:bg-emerald-100:hover{background-color:#ede9fe}
+        html.sa-theme-violet .hover\:bg-emerald-500:hover{background-color:#8b5cf6}
+        html.sa-theme-violet .hover\:bg-emerald-600:hover{background-color:#7c3aed}
+        html.sa-theme-violet .hover\:bg-emerald-700:hover{background-color:#6d28d9}
+        html.sa-theme-violet .hover\:bg-emerald-900:hover{background-color:#4c1d95}
+        html.sa-theme-violet .hover\:border-emerald-200:hover{border-color:#ddd6fe}
+        html.sa-theme-violet .hover\:border-emerald-300:hover{border-color:#c4b5fd}
+        html.sa-theme-violet .hover\:text-emerald-600:hover{color:#7c3aed}
+        html.sa-theme-violet .focus\:border-emerald-500:focus{border-color:#8b5cf6}
+        html.sa-theme-violet .focus\:ring-emerald-300:focus{--tw-ring-color:#c4b5fd}
+        html.sa-theme-violet .focus\:ring-emerald-400:focus{--tw-ring-color:#a78bfa}
+        html.sa-theme-violet .focus\:ring-emerald-500:focus{--tw-ring-color:#8b5cf6}
+        html.sa-theme-violet #sidePanelTab{background:#7c3aed}
+        html.sa-theme-violet #sidePanelTab:hover{background:#8b5cf6}
+        html.sa-theme-rose .bg-emerald-50{background-color:#fff1f2}
+        html.sa-theme-rose .bg-emerald-100{background-color:#ffe4e6}
+        html.sa-theme-rose .bg-emerald-500{background-color:#f43f5e}
+        html.sa-theme-rose .bg-emerald-600{background-color:#e11d48}
+        html.sa-theme-rose .bg-emerald-700{background-color:#be123c}
+        html.sa-theme-rose .bg-emerald-800{background-color:#9f1239}
+        html.sa-theme-rose .bg-emerald-900{background-color:#881337}
+        html.sa-theme-rose .bg-emerald-50\/50{background-color:rgb(255 241 242 / 0.5)}
+        html.sa-theme-rose .bg-emerald-50\/60{background-color:rgb(255 241 242 / 0.6)}
+        html.sa-theme-rose .bg-emerald-100\/60{background-color:rgb(255 228 230 / 0.6)}
+        html.sa-theme-rose .bg-emerald-100\/80{background-color:rgb(255 228 230 / 0.8)}
+        html.sa-theme-rose .bg-emerald-700\/60{background-color:rgb(190 18 60 / 0.6)}
+        html.sa-theme-rose .text-emerald-200{color:#fecdd3}
+        html.sa-theme-rose .text-emerald-300{color:#fda4af}
+        html.sa-theme-rose .text-emerald-500{color:#f43f5e}
+        html.sa-theme-rose .text-emerald-600{color:#e11d48}
+        html.sa-theme-rose .text-emerald-700{color:#be123c}
+        html.sa-theme-rose .text-emerald-800{color:#9f1239}
+        html.sa-theme-rose .text-emerald-900{color:#881337}
+        html.sa-theme-rose .text-emerald-950{color:#4c0519}
+        html.sa-theme-rose .border-emerald-200{border-color:#fecdd3}
+        html.sa-theme-rose .border-emerald-300{border-color:#fda4af}
+        html.sa-theme-rose .border-emerald-400{border-color:#fb7185}
+        html.sa-theme-rose .border-emerald-500{border-color:#f43f5e}
+        html.sa-theme-rose .border-emerald-600{border-color:#e11d48}
+        html.sa-theme-rose .ring-emerald-300{--tw-ring-color:#fda4af}
+        html.sa-theme-rose .ring-emerald-400{--tw-ring-color:#fb7185}
+        html.sa-theme-rose .ring-emerald-500{--tw-ring-color:#f43f5e}
+        html.sa-theme-rose .ring-emerald-600{--tw-ring-color:#e11d48}
+        html.sa-theme-rose .hover\:bg-emerald-50:hover{background-color:#fff1f2}
+        html.sa-theme-rose .hover\:bg-emerald-100:hover{background-color:#ffe4e6}
+        html.sa-theme-rose .hover\:bg-emerald-500:hover{background-color:#f43f5e}
+        html.sa-theme-rose .hover\:bg-emerald-600:hover{background-color:#e11d48}
+        html.sa-theme-rose .hover\:bg-emerald-700:hover{background-color:#be123c}
+        html.sa-theme-rose .hover\:bg-emerald-900:hover{background-color:#881337}
+        html.sa-theme-rose .hover\:border-emerald-200:hover{border-color:#fecdd3}
+        html.sa-theme-rose .hover\:border-emerald-300:hover{border-color:#fda4af}
+        html.sa-theme-rose .hover\:text-emerald-600:hover{color:#e11d48}
+        html.sa-theme-rose .focus\:border-emerald-500:focus{border-color:#f43f5e}
+        html.sa-theme-rose .focus\:ring-emerald-300:focus{--tw-ring-color:#fda4af}
+        html.sa-theme-rose .focus\:ring-emerald-400:focus{--tw-ring-color:#fb7185}
+        html.sa-theme-rose .focus\:ring-emerald-500:focus{--tw-ring-color:#f43f5e}
+        html.sa-theme-rose #sidePanelTab{background:#e11d48}
+        html.sa-theme-rose #sidePanelTab:hover{background:#f43f5e}
+        html.sa-theme-orange .bg-emerald-50{background-color:#fff7ed}
+        html.sa-theme-orange .bg-emerald-100{background-color:#ffedd5}
+        html.sa-theme-orange .bg-emerald-500{background-color:#f97316}
+        html.sa-theme-orange .bg-emerald-600{background-color:#ea580c}
+        html.sa-theme-orange .bg-emerald-700{background-color:#c2410c}
+        html.sa-theme-orange .bg-emerald-800{background-color:#9a3412}
+        html.sa-theme-orange .bg-emerald-900{background-color:#7c2d12}
+        html.sa-theme-orange .bg-emerald-50\/50{background-color:rgb(255 247 237 / 0.5)}
+        html.sa-theme-orange .bg-emerald-50\/60{background-color:rgb(255 247 237 / 0.6)}
+        html.sa-theme-orange .bg-emerald-100\/60{background-color:rgb(255 237 213 / 0.6)}
+        html.sa-theme-orange .bg-emerald-100\/80{background-color:rgb(255 237 213 / 0.8)}
+        html.sa-theme-orange .bg-emerald-700\/60{background-color:rgb(194 65 12 / 0.6)}
+        html.sa-theme-orange .text-emerald-200{color:#fed7aa}
+        html.sa-theme-orange .text-emerald-300{color:#fdba74}
+        html.sa-theme-orange .text-emerald-500{color:#f97316}
+        html.sa-theme-orange .text-emerald-600{color:#ea580c}
+        html.sa-theme-orange .text-emerald-700{color:#c2410c}
+        html.sa-theme-orange .text-emerald-800{color:#9a3412}
+        html.sa-theme-orange .text-emerald-900{color:#7c2d12}
+        html.sa-theme-orange .text-emerald-950{color:#431407}
+        html.sa-theme-orange .border-emerald-200{border-color:#fed7aa}
+        html.sa-theme-orange .border-emerald-300{border-color:#fdba74}
+        html.sa-theme-orange .border-emerald-400{border-color:#fb923c}
+        html.sa-theme-orange .border-emerald-500{border-color:#f97316}
+        html.sa-theme-orange .border-emerald-600{border-color:#ea580c}
+        html.sa-theme-orange .ring-emerald-300{--tw-ring-color:#fdba74}
+        html.sa-theme-orange .ring-emerald-400{--tw-ring-color:#fb923c}
+        html.sa-theme-orange .ring-emerald-500{--tw-ring-color:#f97316}
+        html.sa-theme-orange .ring-emerald-600{--tw-ring-color:#ea580c}
+        html.sa-theme-orange .hover\:bg-emerald-50:hover{background-color:#fff7ed}
+        html.sa-theme-orange .hover\:bg-emerald-100:hover{background-color:#ffedd5}
+        html.sa-theme-orange .hover\:bg-emerald-500:hover{background-color:#f97316}
+        html.sa-theme-orange .hover\:bg-emerald-600:hover{background-color:#ea580c}
+        html.sa-theme-orange .hover\:bg-emerald-700:hover{background-color:#c2410c}
+        html.sa-theme-orange .hover\:bg-emerald-900:hover{background-color:#7c2d12}
+        html.sa-theme-orange .hover\:border-emerald-200:hover{border-color:#fed7aa}
+        html.sa-theme-orange .hover\:border-emerald-300:hover{border-color:#fdba74}
+        html.sa-theme-orange .hover\:text-emerald-600:hover{color:#ea580c}
+        html.sa-theme-orange .focus\:border-emerald-500:focus{border-color:#f97316}
+        html.sa-theme-orange .focus\:ring-emerald-300:focus{--tw-ring-color:#fdba74}
+        html.sa-theme-orange .focus\:ring-emerald-400:focus{--tw-ring-color:#fb923c}
+        html.sa-theme-orange .focus\:ring-emerald-500:focus{--tw-ring-color:#f97316}
+        html.sa-theme-orange #sidePanelTab{background:#ea580c}
+        html.sa-theme-orange #sidePanelTab:hover{background:#f97316}
+        html.sa-theme-amber .bg-emerald-50{background-color:#fffbeb}
+        html.sa-theme-amber .bg-emerald-100{background-color:#fef3c7}
+        html.sa-theme-amber .bg-emerald-500{background-color:#f59e0b}
+        html.sa-theme-amber .bg-emerald-600{background-color:#d97706}
+        html.sa-theme-amber .bg-emerald-700{background-color:#b45309}
+        html.sa-theme-amber .bg-emerald-800{background-color:#92400e}
+        html.sa-theme-amber .bg-emerald-900{background-color:#78350f}
+        html.sa-theme-amber .bg-emerald-50\/50{background-color:rgb(255 251 235 / 0.5)}
+        html.sa-theme-amber .bg-emerald-50\/60{background-color:rgb(255 251 235 / 0.6)}
+        html.sa-theme-amber .bg-emerald-100\/60{background-color:rgb(254 243 199 / 0.6)}
+        html.sa-theme-amber .bg-emerald-100\/80{background-color:rgb(254 243 199 / 0.8)}
+        html.sa-theme-amber .bg-emerald-700\/60{background-color:rgb(180 83 9 / 0.6)}
+        html.sa-theme-amber .text-emerald-200{color:#fde68a}
+        html.sa-theme-amber .text-emerald-300{color:#fcd34d}
+        html.sa-theme-amber .text-emerald-500{color:#f59e0b}
+        html.sa-theme-amber .text-emerald-600{color:#d97706}
+        html.sa-theme-amber .text-emerald-700{color:#b45309}
+        html.sa-theme-amber .text-emerald-800{color:#92400e}
+        html.sa-theme-amber .text-emerald-900{color:#78350f}
+        html.sa-theme-amber .text-emerald-950{color:#451a03}
+        html.sa-theme-amber .border-emerald-200{border-color:#fde68a}
+        html.sa-theme-amber .border-emerald-300{border-color:#fcd34d}
+        html.sa-theme-amber .border-emerald-400{border-color:#fbbf24}
+        html.sa-theme-amber .border-emerald-500{border-color:#f59e0b}
+        html.sa-theme-amber .border-emerald-600{border-color:#d97706}
+        html.sa-theme-amber .ring-emerald-300{--tw-ring-color:#fcd34d}
+        html.sa-theme-amber .ring-emerald-400{--tw-ring-color:#fbbf24}
+        html.sa-theme-amber .ring-emerald-500{--tw-ring-color:#f59e0b}
+        html.sa-theme-amber .ring-emerald-600{--tw-ring-color:#d97706}
+        html.sa-theme-amber .hover\:bg-emerald-50:hover{background-color:#fffbeb}
+        html.sa-theme-amber .hover\:bg-emerald-100:hover{background-color:#fef3c7}
+        html.sa-theme-amber .hover\:bg-emerald-500:hover{background-color:#f59e0b}
+        html.sa-theme-amber .hover\:bg-emerald-600:hover{background-color:#d97706}
+        html.sa-theme-amber .hover\:bg-emerald-700:hover{background-color:#b45309}
+        html.sa-theme-amber .hover\:bg-emerald-900:hover{background-color:#78350f}
+        html.sa-theme-amber .hover\:border-emerald-200:hover{border-color:#fde68a}
+        html.sa-theme-amber .hover\:border-emerald-300:hover{border-color:#fcd34d}
+        html.sa-theme-amber .hover\:text-emerald-600:hover{color:#d97706}
+        html.sa-theme-amber .focus\:border-emerald-500:focus{border-color:#f59e0b}
+        html.sa-theme-amber .focus\:ring-emerald-300:focus{--tw-ring-color:#fcd34d}
+        html.sa-theme-amber .focus\:ring-emerald-400:focus{--tw-ring-color:#fbbf24}
+        html.sa-theme-amber .focus\:ring-emerald-500:focus{--tw-ring-color:#f59e0b}
+        html.sa-theme-amber #sidePanelTab{background:#d97706}
+        html.sa-theme-amber #sidePanelTab:hover{background:#f59e0b}
     </style>
-    <script>try{if(localStorage.getItem('edu_theme_color')==='lime'){document.documentElement.classList.add('sa-theme-lime');}}catch(e){}</script>
+    <script>try{var __t=localStorage.getItem('edu_theme_color');if(__t&&__t!=='emerald'&&['lime','sky','blue','violet','rose','orange','amber'].indexOf(__t)>=0){document.documentElement.classList.add('sa-theme-'+__t);}}catch(e){}</script>
 </head>
 <body class="bg-amber-50/30 text-slate-800 min-h-screen p-3 sm:p-5 md:p-8 select-none">
 
@@ -1711,20 +1975,7 @@
                 </button>
             </div>
             <p class="text-[11px] text-slate-500 leading-snug">アプリのベースの色を選びます。選んだ色は他の端末にも同期されます。</p>
-            <div class="grid grid-cols-2 gap-2">
-                <button id="themeChoiceEmerald" type="button" onclick="setThemeColor('emerald')" class="relative border-2 border-slate-200 rounded-2xl p-3 text-left transition touch-target">
-                    <span class="block w-full h-10 rounded-xl mb-2" style="background:#059669"></span>
-                    <span class="font-bold text-slate-700 text-sm">緑</span>
-                    <span class="block text-[11px] text-slate-400 font-bold">今までの色</span>
-                    <span id="themeCheckEmerald" class="hidden absolute top-2 right-2 w-6 h-6 rounded-full bg-slate-800 text-white text-[11px] flex items-center justify-center"><i class="fa-solid fa-check"></i></span>
-                </button>
-                <button id="themeChoiceLime" type="button" onclick="setThemeColor('lime')" class="relative border-2 border-slate-200 rounded-2xl p-3 text-left transition touch-target">
-                    <span class="block w-full h-10 rounded-xl mb-2" style="background:#84cc16"></span>
-                    <span class="font-bold text-slate-700 text-sm">黄緑</span>
-                    <span class="block text-[11px] text-slate-400 font-bold">明るい黄緑</span>
-                    <span id="themeCheckLime" class="hidden absolute top-2 right-2 w-6 h-6 rounded-full bg-slate-800 text-white text-[11px] flex items-center justify-center"><i class="fa-solid fa-check"></i></span>
-                </button>
-            </div>
+            <div id="themeChoiceGrid" class="grid grid-cols-2 gap-2"></div>
             <button onclick="closeModal('theme-modal')" class="w-full bg-slate-800 hover:bg-slate-700 text-white py-2.5 rounded-xl font-bold text-xs">閉じる</button>
         </div>
     </div>
@@ -1988,35 +2239,54 @@
             if (dd) dd.classList.add('hidden');
         }
 
-        // テーマカラー（緑 / 黄緑）: edu_theme_color に保存し、他の端末にも同期される
+        // テーマカラー: edu_theme_color に保存し、他の端末にも同期される
+        const SA_THEMES = [
+            { name: 'emerald', label: '緑', color: '#059669', note: '今までの色' },
+            { name: 'lime', label: '黄緑', color: '#84cc16', note: '明るい黄緑' },
+            { name: 'sky', label: '水色', color: '#0ea5e9', note: '' },
+            { name: 'blue', label: '青', color: '#3b82f6', note: '' },
+            { name: 'violet', label: '紫', color: '#8b5cf6', note: '' },
+            { name: 'rose', label: 'ピンク', color: '#f43f5e', note: '' },
+            { name: 'orange', label: 'オレンジ', color: '#f97316', note: '' },
+            { name: 'amber', label: '山吹色', color: '#f59e0b', note: '' }
+        ];
         function saThemeColor() {
-            try { return localStorage.getItem('edu_theme_color') === 'lime' ? 'lime' : 'emerald'; } catch (e) { return 'emerald'; }
+            try {
+                const v = localStorage.getItem('edu_theme_color');
+                return SA_THEMES.some(t => t.name === v) ? v : 'emerald';
+            } catch (e) { return 'emerald'; }
         }
         function applyThemeColor() {
             const root = document.documentElement || document.body;
-            if (root && root.classList) root.classList.toggle('sa-theme-lime', saThemeColor() === 'lime');
+            if (!root || !root.classList) return;
+            SA_THEMES.forEach(t => { if (t.name !== 'emerald') root.classList.remove('sa-theme-' + t.name); });
+            const cur = saThemeColor();
+            if (cur !== 'emerald') root.classList.add('sa-theme-' + cur);
         }
         function setThemeColor(name) {
-            try { localStorage.setItem('edu_theme_color', name === 'lime' ? 'lime' : 'emerald'); } catch (e) {}
+            const t = SA_THEMES.find(x => x.name === name) || SA_THEMES[0];
+            try { localStorage.setItem('edu_theme_color', t.name); } catch (e) {}
             applyThemeColor();
             renderThemeChoices();
-            showToast(name === 'lime' ? 'テーマカラーを黄緑にしました' : 'テーマカラーを緑にしました');
+            showToast('テーマカラーを' + t.label + 'にしました');
         }
         function openThemeModal() {
             renderThemeChoices();
             openModal('theme-modal');
         }
         function renderThemeChoices() {
+            const grid = document.getElementById('themeChoiceGrid');
+            if (!grid) return;
             const cur = saThemeColor();
-            [['Emerald', 'emerald'], ['Lime', 'lime']].forEach(([suf, name]) => {
-                const btn = document.getElementById('themeChoice' + suf);
-                const chk = document.getElementById('themeCheck' + suf);
-                if (btn) {
-                    btn.classList.toggle('border-slate-800', cur === name);
-                    btn.classList.toggle('border-slate-200', cur !== name);
-                }
-                if (chk) chk.classList.toggle('hidden', cur !== name);
-            });
+            grid.innerHTML = SA_THEMES.map(t => {
+                const on = cur === t.name;
+                return '<button type="button" onclick="setThemeColor(\'' + t.name + '\')" class="relative border-2 ' + (on ? 'border-slate-800' : 'border-slate-200') + ' rounded-2xl p-3 text-left transition touch-target">'
+                    + '<span class="block w-full h-10 rounded-xl mb-2" style="background:' + t.color + '"></span>'
+                    + '<span class="font-bold text-slate-700 text-sm">' + t.label + '</span>'
+                    + (t.note ? '<span class="block text-[11px] text-slate-400 font-bold">' + t.note + '</span>' : '')
+                    + (on ? '<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-slate-800 text-white text-[11px] flex items-center justify-center"><i class="fa-solid fa-check"></i></span>' : '')
+                    + '</button>';
+            }).join('');
         }
         document.addEventListener('click', (e) => {
             const dd = document.getElementById('saMenuDropdown');
