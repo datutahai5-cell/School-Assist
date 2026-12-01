@@ -1432,6 +1432,8 @@
                 </div>
             </div>
 
+            <button type="button" id="normalUnitShiftBtn" onclick="shiftUnitFromModal('normal')" class="hidden w-full bg-amber-500 hover:bg-amber-600 text-white py-2.5 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-angles-right"></i> <span id="normalUnitShiftLabel">単元を後ろへずらす</span></button>
+
             <div class="flex gap-2 pt-2 border-t border-slate-100">
                 <button onclick="closeModal('normal-subject-modal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-bold text-xs">キャンセル</button>
                 <button onclick="saveNormalCellDataFromModal()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-xs shadow-[2px_2px_0px_#1e293b]">決定する</button>
@@ -1495,6 +1497,8 @@
                     <textarea id="spContentInput" rows="2" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: 個別指導・プリント学習"></textarea>
                 </div>
             </div>
+
+            <button type="button" id="spUnitShiftBtn" onclick="shiftUnitFromModal('sp')" class="hidden w-full bg-amber-500 hover:bg-amber-600 text-white py-2.5 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-angles-right"></i> <span id="spUnitShiftLabel">単元を後ろへずらす</span></button>
 
             <div class="flex gap-2 pt-2 border-t border-slate-100">
                 <button onclick="closeModal('sp-subject-modal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-bold text-xs">キャンセル</button>
@@ -3936,7 +3940,7 @@
                 if (!week || !week.unitFills) continue;
                 let changed = false;
                 Object.keys(week.unitFills).forEach(ck => {
-                    if (week.unitFills[ck] !== u.id) return;
+                    if (unitFillOwner(week.unitFills[ck]) !== u.id) return;
                     const parts = ck.split('|');
                     const cell = unitGetCell(week, u, parts[0], parts[1]);
                     if (cell) cell.content = '';
@@ -4026,7 +4030,7 @@
             if (getHolidayName(ctx.dateKey)) { showToast('祝日には開始できません'); return; }
             if (startCell && startCell.special) { showToast('特別の予定のマスからは開始できません'); return; }
             const startCellKey = ctx.dayKey + '|' + ctx.pId + '|' + (u.sp ? u.grade : '');
-            const startOwned = !!(startWeek && startWeek.unitFills && startWeek.unitFills[startCellKey] === u.id);
+            const startOwned = !!(startWeek && startWeek.unitFills && unitFillOwner(startWeek.unitFills[startCellKey]) === u.id);
             const confirmParts = [];
             if (u.lastPoured) confirmParts.push('前回入れた分は消してから入れ直します');
             if (startCell && (startCell.content || '').trim() && !startOwned) confirmParts.push('このマスの入力は単元の内容に置き換わります');
@@ -4066,7 +4070,7 @@
                         const lesson = lessons[idx];
                         target.content = (lesson.title || '') + (lesson.memo ? '\n' + lesson.memo : '');
                         if (!week.unitFills) week.unitFills = {};
-                        week.unitFills[dayKey + '|' + pId + '|' + (u.sp ? u.grade : '')] = u.id;
+                        week.unitFills[dayKey + '|' + pId + '|' + (u.sp ? u.grade : '')] = u.id + ':' + lesson.id;
                         idx++;
                         changed = true;
                         if (!firstDate) firstDate = dateKey;
@@ -4084,6 +4088,162 @@
             if (!idx) showToast('入れる場所が見つかりませんでした');
             else if (idx < lessons.length) showToast('「' + u.name + '」を ' + idx + '回分入れました（' + (lessons.length - idx) + '回分は入りきりませんでした）');
             else showToast('「' + u.name + '」を ' + idx + '回分入れました');
+        }
+
+        function unitFillOwner(v) { return (v || '').split(':')[0]; }
+        function unitFillLessonId(v) { const p = (v || '').split(':'); return p.length > 1 ? p[1] : ''; }
+        // --- 単元を後ろへずらす（週案のマスから） ---
+        let unitShiftCtx = null;
+        function refreshUnitShiftButton(mode) {
+            const isSpMode = mode === 'sp';
+            const btn = document.getElementById(isSpMode ? 'spUnitShiftBtn' : 'normalUnitShiftBtn');
+            const label = document.getElementById(isSpMode ? 'spUnitShiftLabel' : 'normalUnitShiftLabel');
+            unitShiftCtx = null;
+            if (btn) btn.classList.add('hidden');
+            if (archiveViewBackup) return;
+            let dayKey, pId, grade, sp;
+            if (isSpMode) {
+                if (!activeSpCellId || !activeSpTargetGrade) return;
+                const parts = activeSpCellId.split('_');
+                dayKey = parts[0]; pId = parts[1];
+                grade = activeSpTargetGrade;
+                sp = [...activeSpGrades].sort();
+            } else {
+                if (!activeNormalCellId) return;
+                const parts = activeNormalCellId.split('_');
+                dayKey = parts[0]; pId = parts[1];
+                grade = currentGrade;
+                sp = null;
+            }
+            const data = loadCurrentWeekData();
+            if (!data.unitFills) return;
+            const ck = dayKey + '|' + pId + '|' + (sp ? grade : '');
+            const marker = data.unitFills[ck];
+            if (!marker) return;
+            const unitId = unitFillOwner(marker);
+            loadUnitPlans();
+            const u = unitPlans.find(x => x.id === unitId);
+            if (!u) return;
+            if ((u.sp ? u.sp.join('_') : '') !== (sp ? sp.join('_') : '') || u.grade !== grade) return;
+            const lessonId = unitFillLessonId(marker);
+            let title = '';
+            if (lessonId) { const l = (u.lessons || []).find(x => x.id === lessonId); if (l) title = l.title || ''; }
+            if (!title) {
+                const cell = unitGetCell(data, u, dayKey, pId);
+                title = cell ? (cell.content || '').split('\n')[0] : '';
+            }
+            const dayIdx = ALL_DAYS.findIndex(d => d.key === dayKey);
+            if (dayIdx < 0) return;
+            const date = new Date(currentMonday); date.setDate(currentMonday.getDate() + dayIdx);
+            unitShiftCtx = { unitId: unitId, lessonId: lessonId, dateKey: getDateKey(date), dayKey: dayKey, pId: pId, grade: grade, sp: sp };
+            if (label) label.textContent = '「' + (title || u.name) + '」をここから後ろへずらす（1時間分）';
+            if (btn) btn.classList.remove('hidden');
+        }
+        function shiftUnitFromModal(mode) {
+            if (!unitShiftCtx) return;
+            const ctx = unitShiftCtx;
+            closeModal(mode === 'sp' ? 'sp-subject-modal' : 'normal-subject-modal');
+            shiftUnitAtCell(ctx.unitId, ctx);
+        }
+        function collectUnitFills(u) {
+            const periodIds = ['p1','p2','p3','p4','p5','p6'];
+            const out = [];
+            if (!u.lastPoured || !u.lastPoured.from) return out;
+            const startMonday = getMonday(unitParseDateKey(u.lastPoured.from));
+            for (let w = 0; w < 30; w++) {
+                const monday = new Date(startMonday); monday.setDate(startMonday.getDate() + w * 7);
+                const key = unitWeekStorageKey(u, monday);
+                let week = null;
+                try { week = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+                if (!week || !week.unitFills) continue;
+                Object.keys(week.unitFills).forEach(ck => {
+                    if (unitFillOwner(week.unitFills[ck]) !== u.id) return;
+                    const parts = ck.split('|');
+                    const dayIdx = ALL_DAYS.findIndex(d => d.key === parts[0]);
+                    if (dayIdx < 0) return;
+                    const date = new Date(monday); date.setDate(monday.getDate() + dayIdx);
+                    out.push({ weekKey: key, monday: monday, dayIdx: dayIdx, pIdx: periodIds.indexOf(parts[1]), dayKey: parts[0], pId: parts[1], dateKey: getDateKey(date), lessonId: unitFillLessonId(week.unitFills[ck]) });
+                });
+            }
+            out.sort((a, b) => (a.monday - b.monday) || (a.dayIdx - b.dayIdx) || (a.pIdx - b.pIdx));
+            return out;
+        }
+        function shiftUnitAtCell(unitId, ctx) {
+            loadUnitPlans();
+            const u = unitPlans.find(x => x.id === unitId);
+            if (!u) return;
+            const fills = collectUnitFills(u);
+            const targetIdx = fills.findIndex(f => f.dateKey === ctx.dateKey && f.dayKey === ctx.dayKey && f.pId === ctx.pId);
+            if (targetIdx < 0) { showToast('ずらす位置が見つかりませんでした'); return; }
+            const target = fills[targetIdx];
+            const moving = fills.slice(targetIdx);
+            const pourable = (u.lessons || []).filter(l => !l.done && ((l.title || '').trim() || (l.memo || '').trim()));
+            const movingLessons = moving.map(f => {
+                if (f.lessonId) return (u.lessons || []).find(l => l.id === f.lessonId) || null;
+                return pourable[fills.indexOf(f)] || null;
+            }).filter(Boolean);
+            if (!movingLessons.length) { showToast('ずらせる回がありませんでした'); return; }
+            // 動かすマスを空ける
+            const weekKeys = [...new Set(moving.map(f => f.weekKey))];
+            weekKeys.forEach(wk => {
+                let week = null;
+                try { week = JSON.parse(localStorage.getItem(wk) || 'null'); } catch (e) {}
+                if (!week) return;
+                let changed = false;
+                moving.filter(f => f.weekKey === wk).forEach(f => {
+                    const cell = unitGetCell(week, u, f.dayKey, f.pId);
+                    if (cell) cell.content = '';
+                    if (week.unitFills) delete week.unitFills[f.dayKey + '|' + f.pId + '|' + (u.sp ? u.grade : '')];
+                    changed = true;
+                });
+                if (changed) localStorage.setItem(wk, JSON.stringify(week));
+            });
+            // ターゲットのマスは空けたまま、その次のコマから入れ直す
+            const tpl = unitTemplate(u);
+            const periodIds = ['p1','p2','p3','p4','p5','p6'];
+            const startMonday = new Date(target.monday);
+            let idx = 0, lastDate = '';
+            for (let w = 0; w < 30 && idx < movingLessons.length; w++) {
+                const monday = new Date(startMonday); monday.setDate(startMonday.getDate() + w * 7);
+                const key = unitWeekStorageKey(u, monday);
+                let week = null;
+                try { week = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+                let changed = false;
+                for (let di = 0; di < 5 && idx < movingLessons.length; di++) {
+                    if (w === 0 && di < target.dayIdx) continue;
+                    const date = new Date(monday); date.setDate(monday.getDate() + di);
+                    const dateKey = getDateKey(date);
+                    if (getHolidayName(dateKey)) continue;
+                    const dayKey = ALL_DAYS[di].key;
+                    for (let pi = 0; pi < 6; pi++) {
+                        if (idx >= movingLessons.length) break;
+                        if (w === 0 && di === target.dayIdx && pi <= target.pIdx) continue;
+                        const pId = periodIds[pi];
+                        const cell = week ? unitGetCell(week, u, dayKey, pId) : null;
+                        const subject = cell ? (cell.subject || '') : unitTplSubject(u, tpl, dayKey, pId);
+                        if (subject !== u.subject) continue;
+                        if (cell && cell.special) continue;
+                        if (cell && (cell.content || '').trim()) continue;
+                        if (!week) week = {};
+                        const targetCell = unitEnsureCell(week, u, dayKey, pId, tpl);
+                        const lesson = movingLessons[idx];
+                        targetCell.content = (lesson.title || '') + (lesson.memo ? '\n' + lesson.memo : '');
+                        if (!week.unitFills) week.unitFills = {};
+                        week.unitFills[dayKey + '|' + pId + '|' + (u.sp ? u.grade : '')] = u.id + ':' + lesson.id;
+                        idx++;
+                        changed = true;
+                        lastDate = dateKey;
+                    }
+                }
+                if (week && changed) localStorage.setItem(key, JSON.stringify(week));
+            }
+            if (idx > 0 && u.lastPoured) { u.lastPoured.to = lastDate; saveUnitPlans(); }
+            const detail = document.getElementById('view-detail');
+            if (detail && !detail.classList.contains('hidden')) renderScheduleTable();
+            const firstTitle = movingLessons[0].title || u.name;
+            if (!idx) showToast('ずらす先が見つかりませんでした');
+            else if (idx < movingLessons.length) showToast('「' + firstTitle + '」から後ろをずらしました（' + (movingLessons.length - idx) + '回分は入りきりませんでした）');
+            else showToast('「' + firstTitle + '」から後ろを1時間分ずらしました');
         }
 
         // ===== 週案への手書き =====
@@ -5762,6 +5922,7 @@
 
             renderNormalSubjectGrid();
             selectNormalHours(selectedNormalHours);
+            refreshUnitShiftButton('normal');
             openModal('normal-subject-modal');
         }
 
@@ -5979,6 +6140,7 @@
 
             renderSpSubjectGrid();
             selectSpHours(selectedSpHours);
+            refreshUnitShiftButton('sp');
             openModal('sp-subject-modal');
         }
 
