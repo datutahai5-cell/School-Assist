@@ -1414,13 +1414,6 @@
                     <p class="text-[11px] leading-tight text-violet-800">教科でない予定（校外学習など）はこちらへ。範囲を指定すると1つの予定としてつながり、時数集計には入りません。</p>
                 </div>
 
-                <div class="flex items-center justify-end gap-2">
-                    <label class="text-slate-700 font-bold">時数（単位時間）</label>
-                    <div class="flex items-center gap-1 bg-slate-50 border-2 border-slate-300 rounded-xl px-2 py-1.5">
-                        <input type="number" id="normalCustomHourInput" step="0.1" min="0" max="10" oninput="onNormalCustomHourInput(this.value)" class="w-14 text-center font-bold bg-transparent focus:outline-none text-slate-800" value="1">
-                        <span class="text-xs text-slate-500 font-bold">時</span>
-                    </div>
-                </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -1434,6 +1427,14 @@
                     <div>
                         <label class="block text-slate-700 font-bold mb-1">特記事項</label>
                         <textarea id="normalNoteInput" rows="3" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: 配慮事項など"></textarea>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2">
+                    <label class="text-slate-700 font-bold">時数（単位時間）</label>
+                    <div class="flex items-center gap-1 bg-slate-50 border-2 border-slate-300 rounded-xl px-2 py-1.5">
+                        <input type="number" id="normalCustomHourInput" step="0.1" min="0" max="10" oninput="onNormalCustomHourInput(this.value)" class="w-14 text-center font-bold bg-transparent focus:outline-none text-slate-800" value="1">
+                        <span class="text-xs text-slate-500 font-bold">時</span>
                     </div>
                 </div>
             </div>
@@ -1480,13 +1481,6 @@
                     <p class="text-[11px] leading-tight text-violet-800">教科でない予定（校外学習など）はこちらへ。範囲を指定すると1つの予定としてつながり、時数集計には入りません。</p>
                 </div>
 
-                <div class="flex items-center justify-end gap-2">
-                    <label class="text-slate-700 font-bold">時数（単位時間）</label>
-                    <div class="flex items-center gap-1 bg-slate-50 border-2 border-slate-300 rounded-xl px-2 py-1.5">
-                        <input type="number" id="spCustomHourInput" step="0.1" min="0" max="10" oninput="onSpCustomHourInput(this.value)" class="w-14 text-center font-bold bg-transparent focus:outline-none text-slate-800" value="1">
-                        <span class="text-xs text-slate-500 font-bold">時</span>
-                    </div>
-                </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -1500,6 +1494,14 @@
                     <div>
                         <label class="block text-slate-700 font-bold mb-1">特記事項</label>
                         <textarea id="spNoteInput" rows="2" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: 個別指導・プリント学習"></textarea>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2">
+                    <label class="text-slate-700 font-bold">時数（単位時間）</label>
+                    <div class="flex items-center gap-1 bg-slate-50 border-2 border-slate-300 rounded-xl px-2 py-1.5">
+                        <input type="number" id="spCustomHourInput" step="0.1" min="0" max="10" oninput="onSpCustomHourInput(this.value)" class="w-14 text-center font-bold bg-transparent focus:outline-none text-slate-800" value="1">
+                        <span class="text-xs text-slate-500 font-bold">時</span>
                     </div>
                 </div>
             </div>
