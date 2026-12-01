@@ -1381,7 +1381,7 @@
 
     <!-- Modal 8: Normal Class Subject Modal -->
     <div id="normal-subject-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
-        <div class="bg-white rounded-2xl border-2 border-slate-800 max-w-lg w-full p-4 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
+        <div class="bg-white rounded-2xl border-2 border-slate-800 max-w-xl w-full p-4 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b pb-2">
                 <h3 class="font-bold text-slate-800 flex items-center gap-2 text-base sm:text-lg">
                     <i class="fa-solid fa-book-bookmark text-emerald-600"></i>
@@ -1397,7 +1397,10 @@
                     <label class="block text-slate-700 font-bold mb-1.5">教科を選択</label>
                     <div class="flex gap-2 items-stretch">
                         <div id="normalSubjectButtonsGrid" class="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1 border rounded-xl bg-slate-50/50 flex-1"></div>
-                        <button type="button" onclick="openUnitPicker('normal')" class="w-20 shrink-0 bg-violet-500 hover:bg-violet-600 text-white rounded-xl font-bold text-xs transition touch-target flex flex-col items-center justify-center gap-1.5 px-1"><i class="fa-solid fa-book-open text-base"></i><span>単元開始</span><span class="text-[10px] font-bold text-violet-200 leading-tight text-center">ここから始める</span></button>
+                        <div class="w-20 shrink-0 flex flex-col gap-2">
+                            <button type="button" onclick="openUnitPicker('normal')" class="flex-1 w-full bg-violet-500 hover:bg-violet-600 text-white rounded-xl font-bold text-xs transition touch-target flex flex-col items-center justify-center gap-1.5 px-1 py-2"><i class="fa-solid fa-book-open text-base"></i><span>単元開始</span><span class="text-[10px] font-bold text-violet-200 leading-tight text-center">ここから始める</span></button>
+                            <button type="button" id="normalUnitShiftBtn" onclick="shiftUnitFromModal('normal')" class="hidden w-full bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold transition touch-target flex flex-col items-center justify-center gap-1 px-1 py-2"><i class="fa-solid fa-angles-right text-base"></i><span class="text-xs font-bold leading-tight">後ろへずらす</span><span id="normalUnitShiftLabel" class="text-[10px] font-bold text-amber-100 leading-tight text-center break-all"></span><span class="text-[10px] text-amber-100">1時間分</span></button>
+                        </div>
                     </div>
                 </div>
 
@@ -1432,8 +1435,6 @@
                 </div>
             </div>
 
-            <button type="button" id="normalUnitShiftBtn" onclick="shiftUnitFromModal('normal')" class="hidden w-full bg-amber-500 hover:bg-amber-600 text-white py-2.5 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-angles-right"></i> <span id="normalUnitShiftLabel">単元を後ろへずらす</span></button>
-
             <div class="flex gap-2 pt-2 border-t border-slate-100">
                 <button onclick="closeModal('normal-subject-modal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-bold text-xs">キャンセル</button>
                 <button onclick="saveNormalCellDataFromModal()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-xs shadow-[2px_2px_0px_#1e293b]">決定する</button>
@@ -1443,7 +1444,7 @@
 
     <!-- Modal 9: Special Support Subject Modal -->
     <div id="sp-subject-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
-        <div class="bg-white rounded-2xl border-2 border-slate-800 max-w-lg w-full p-4 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
+        <div class="bg-white rounded-2xl border-2 border-slate-800 max-w-xl w-full p-4 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b pb-2">
                 <h3 class="font-bold text-slate-800 flex items-center gap-2 text-base sm:text-lg">
                     <i class="fa-solid fa-users-gear text-emerald-600"></i>
@@ -1459,7 +1460,10 @@
                     <label class="block text-slate-700 font-bold mb-1">教科を選択</label>
                     <div class="flex gap-2 items-stretch">
                         <div id="spSubjectButtonsGrid" class="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1 border rounded-xl bg-slate-50/50 flex-1"></div>
-                        <button type="button" onclick="openUnitPicker('sp')" class="w-20 shrink-0 bg-violet-500 hover:bg-violet-600 text-white rounded-xl font-bold text-xs transition touch-target flex flex-col items-center justify-center gap-1.5 px-1"><i class="fa-solid fa-book-open text-base"></i><span>単元開始</span><span class="text-[10px] font-bold text-violet-200 leading-tight text-center">ここから始める</span></button>
+                        <div class="w-20 shrink-0 flex flex-col gap-2">
+                            <button type="button" onclick="openUnitPicker('sp')" class="flex-1 w-full bg-violet-500 hover:bg-violet-600 text-white rounded-xl font-bold text-xs transition touch-target flex flex-col items-center justify-center gap-1.5 px-1 py-2"><i class="fa-solid fa-book-open text-base"></i><span>単元開始</span><span class="text-[10px] font-bold text-violet-200 leading-tight text-center">ここから始める</span></button>
+                            <button type="button" id="spUnitShiftBtn" onclick="shiftUnitFromModal('sp')" class="hidden w-full bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold transition touch-target flex flex-col items-center justify-center gap-1 px-1 py-2"><i class="fa-solid fa-angles-right text-base"></i><span class="text-xs font-bold leading-tight">後ろへずらす</span><span id="spUnitShiftLabel" class="text-[10px] font-bold text-amber-100 leading-tight text-center break-all"></span><span class="text-[10px] text-amber-100">1時間分</span></button>
+                        </div>
                     </div>
                 </div>
 
@@ -1497,8 +1501,6 @@
                     <textarea id="spContentInput" rows="2" class="w-full p-2.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs sm:text-sm resize-none" placeholder="例: 個別指導・プリント学習"></textarea>
                 </div>
             </div>
-
-            <button type="button" id="spUnitShiftBtn" onclick="shiftUnitFromModal('sp')" class="hidden w-full bg-amber-500 hover:bg-amber-600 text-white py-2.5 rounded-xl font-bold text-xs transition touch-target"><i class="fa-solid fa-angles-right"></i> <span id="spUnitShiftLabel">単元を後ろへずらす</span></button>
 
             <div class="flex gap-2 pt-2 border-t border-slate-100">
                 <button onclick="closeModal('sp-subject-modal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-bold text-xs">キャンセル</button>
@@ -4136,7 +4138,7 @@
             if (dayIdx < 0) return;
             const date = new Date(currentMonday); date.setDate(currentMonday.getDate() + dayIdx);
             unitShiftCtx = { unitId: unitId, lessonId: lessonId, dateKey: getDateKey(date), dayKey: dayKey, pId: pId, grade: grade, sp: sp };
-            if (label) label.textContent = '「' + (title || u.name) + '」をここから後ろへずらす（1時間分）';
+            if (label) label.textContent = title || u.name;
             if (btn) btn.classList.remove('hidden');
         }
         function shiftUnitFromModal(mode) {
