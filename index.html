@@ -1110,6 +1110,20 @@
                         <select id="unitSubjectSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-700"></select>
                     </div>
                 </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">年度</label>
+                        <select id="unitFySelect" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-700"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">学期</label>
+                        <select id="unitTermSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-700">
+                            <option value="1">1学期</option>
+                            <option value="2">2学期</option>
+                            <option value="3">3学期</option>
+                        </select>
+                    </div>
+                </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-500 mb-1">単元名</label>
                     <input type="text" id="unitNameInput" oninput="onUnitNameInput()" placeholder="例：ごんぎつね" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-700">
@@ -4123,7 +4137,24 @@
         function unitCircled(n) { return UNIT_CIRCLED[n - 1] || ('(' + n + ')'); }
         function loadUnitPlans() {
             try { const v = JSON.parse(localStorage.getItem(UNIT_PLANS_KEY) || '[]'); unitPlans = Array.isArray(v) ? v : []; } catch (e) { unitPlans = []; }
-            unitPlans.forEach(normalizeUnitTitles);
+            unitPlans.forEach(u => {
+                normalizeUnitTitles(u);
+                if (!u.fy || !u.term) {
+                    const base = u.createdAt ? new Date(u.createdAt) : new Date();
+                    if (!u.fy) u.fy = saFiscalYearOf(base);
+                    if (!u.term) u.term = saTermOfDate(base);
+                }
+            });
+        }
+        function saFiscalYearOf(d) { return d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; }
+        function saTermOfDate(d) { const m = d.getMonth() + 1; if (m >= 4 && m <= 7) return 1; if (m >= 8 && m <= 12) return 2; return 3; }
+        function unitFyOf(u) { return u.fy || saFiscalYearOf(u.createdAt ? new Date(u.createdAt) : new Date()); }
+        function unitTermOf(u) { return u.term || saTermOfDate(u.createdAt ? new Date(u.createdAt) : new Date()); }
+        function unitFyOptions(selected) {
+            const cur = saFiscalYearOf(new Date());
+            const set = new Set([cur - 1, cur, cur + 1]);
+            unitPlans.forEach(u => { if (u.fy) set.add(u.fy); });
+            return [...set].sort((a, b) => a - b).map(y => '<option value="' + y + '"' + (y === selected ? ' selected' : '') + '>' + y + '年度</option>').join('');
         }
         function normalizeUnitTitles(u) {
             if (!u || !Array.isArray(u.lessons)) return;
@@ -4156,65 +4187,38 @@
             const p = (key || '').split('-');
             return p.length === 3 ? (Number(p[1]) + '/' + Number(p[2])) : (key || '');
         }
-        let unitsViewGrade = null;
-        let unitsViewSubject = null;
-        function selectUnitGrade(name) {
-            unitsViewGrade = name;
-            unitsViewSubject = null;
+        let unitsViewFy = null;
+        let unitsViewTerm = null;
+        function unitViewFy() { return unitsViewFy || saFiscalYearOf(new Date()); }
+        function unitViewTerm() { return unitsViewTerm || saTermOfDate(new Date()); }
+        function selectUnitFy(y) {
+            const v = parseInt(y, 10);
+            unitsViewFy = v || null;
             renderUnits();
         }
-        function selectUnitSubject(name) {
-            unitsViewSubject = name;
+        function selectUnitTerm(t) {
+            unitsViewTerm = t;
             renderUnits();
         }
         function renderUnits() {
             const list = document.getElementById('unitList');
             if (!list) return;
+            const fy = unitViewFy();
+            const term = unitViewTerm();
+            const shown = unitPlans.filter(u => unitFyOf(u) === fy && unitTermOf(u) === term)
+                .sort((a, b) => (a.grade < b.grade ? -1 : a.grade > b.grade ? 1 : (a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : (a.createdAt || 0) - (b.createdAt || 0))));
             const summary = document.getElementById('unitSummary');
-            if (summary) summary.textContent = unitPlans.length + '件';
+            if (summary) summary.textContent = shown.length + '件';
             const picker = document.getElementById('unitSubjectPicker');
-            if (!unitsViewGrade) {
-                // 学年の選択画面
-                if (picker) {
-                    const grades = checkIsSpecialSupportMode() ? [...activeSpGrades].sort() : ['1年生', '2年生', '3年生', '4年生', '5年生', '6年生'];
-                    picker.innerHTML = '<p class="font-bold text-slate-500 text-sm mb-2">学年を選ぶと、その学年の教科が並びます。</p>'
-                        + '<div class="grid grid-cols-3 gap-2">'
-                        + grades.map(g => {
-                            const n = unitPlans.filter(u => u.grade === g).length;
-                            return '<button type="button" onclick="selectUnitGrade(\'' + g + '\')" class="border-2 border-violet-300 bg-violet-50 hover:bg-violet-100 text-violet-800 rounded-xl px-2 py-3 font-bold text-sm transition touch-target' + (n ? '' : ' opacity-60') + '">' + escapeHtml(g) + '<span class="block text-[11px] font-bold mt-0.5">' + n + '件</span></button>';
-                        }).join('')
-                        + '</div>';
-                }
-                list.innerHTML = '';
-                return;
-            }
-            if (!unitsViewSubject) {
-                // 教科の選択画面（学年で絞る）
-                if (picker) {
-                    picker.innerHTML = '<div class="flex items-center gap-2 mb-2">'
-                        + '<button type="button" onclick="selectUnitGrade(null)" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 text-xs font-bold rounded-xl px-3 py-2 transition touch-target"><i class="fa-solid fa-chevron-left"></i> 学年を選び直す</button>'
-                        + '<span class="font-bold text-slate-700">' + escapeHtml(unitsViewGrade) + '</span>'
-                        + '</div>'
-                        + '<p class="font-bold text-slate-500 text-sm mb-2">教科を選ぶと、その教科の単元が並びます。</p>'
-                        + '<div class="grid grid-cols-3 sm:grid-cols-4 gap-2">'
-                        + SUBJECTS.filter(s => s.name).map(s => {
-                            const n = unitPlans.filter(u => u.grade === unitsViewGrade && u.subject === s.name).length;
-                            return '<button type="button" onclick="selectUnitSubject(\'' + s.name + '\')" class="border-2 rounded-xl px-2 py-3 font-bold text-sm transition touch-target ' + getSubjectColorClass(s.name) + (n ? '' : ' opacity-60') + '">' + escapeHtml(s.label) + '<span class="block text-[11px] font-bold mt-0.5">' + n + '件</span></button>';
-                        }).join('')
-                        + '</div>';
-                }
-                list.innerHTML = '';
-                return;
-            }
             if (picker) {
-                picker.innerHTML = '<div class="flex items-center gap-2">'
-                    + '<button type="button" onclick="selectUnitSubject(null)" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 text-xs font-bold rounded-xl px-3 py-2 transition touch-target"><i class="fa-solid fa-chevron-left"></i> 教科を選び直す</button>'
-                    + '<span class="font-bold text-slate-700">' + escapeHtml(unitsViewGrade) + '・' + escapeHtml(unitsViewSubject) + 'の単元</span>'
-                    + '</div>';
+                picker.innerHTML = '<div class="flex flex-wrap items-center gap-2">'
+                    + '<select onchange="selectUnitFy(this.value)" class="bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-700 text-sm touch-target">' + unitFyOptions(fy) + '</select>'
+                    + '<div class="flex gap-1.5">'
+                    + [1, 2, 3].map(t => '<button type="button" onclick="selectUnitTerm(' + t + ')" class="rounded-xl px-3 py-2 font-bold text-sm transition touch-target border-2 ' + (t === term ? 'bg-violet-500 border-violet-500 text-white' : 'bg-white border-slate-300 text-slate-600 hover:bg-violet-50') + '">' + t + '学期</button>').join('')
+                    + '</div></div>';
             }
-            const shown = unitPlans.filter(u => u.grade === unitsViewGrade && u.subject === unitsViewSubject);
             if (!shown.length) {
-                list.innerHTML = '<p class="font-bold text-slate-400 text-center py-8">' + escapeHtml(unitsViewGrade) + '・' + escapeHtml(unitsViewSubject) + 'の単元はまだありません。右上の「追加」から作れます。</p>';
+                list.innerHTML = '<p class="font-bold text-slate-400 text-center py-8">' + fy + '年度・' + term + '学期の単元はまだありません。右上の「追加」から作れます。</p>';
                 return;
             }
             list.innerHTML = shown.map(u => {
@@ -4272,11 +4276,15 @@
             const isSp = checkIsSpecialSupportMode();
             unitFormSp = isSp ? [...activeSpGrades].sort() : null;
             const gradeSel = document.getElementById('unitGradeSelect');
-            if (gradeSel) gradeSel.innerHTML = unitGradeOptions(unitsViewGrade || (isSp ? activeSpGrades[0] : currentGrade), unitFormSp);
+            if (gradeSel) gradeSel.innerHTML = unitGradeOptions(isSp ? activeSpGrades[0] : currentGrade, unitFormSp);
+            const fySel = document.getElementById('unitFySelect');
+            if (fySel) fySel.innerHTML = unitFyOptions(unitViewFy());
+            const termSel = document.getElementById('unitTermSelect');
+            if (termSel) termSel.value = String(unitViewTerm());
             const ctxNote = document.getElementById('unitContextNote');
             if (ctxNote) ctxNote.textContent = isSp ? '特別支援学級モード：週案（特支）のこの学年に入ります' : '通常級モード：選んだ学年の週案に入ります';
             const subjSel = document.getElementById('unitSubjectSelect');
-            if (subjSel) subjSel.innerHTML = unitSubjectOptions(unitsViewSubject || '');
+            if (subjSel) subjSel.innerHTML = unitSubjectOptions('');
             addUnitLessonRow();
             document.getElementById('view-units').classList.add('hidden');
             document.getElementById('view-unit-form').classList.remove('hidden');
@@ -4293,6 +4301,10 @@
             if (ctxNote) ctxNote.textContent = u.sp ? '特別支援学級モード：週案（特支）のこの学年に入ります' : '通常級モード：選んだ学年の週案に入ります';
             const subjSel = document.getElementById('unitSubjectSelect');
             if (subjSel) subjSel.innerHTML = unitSubjectOptions(u.subject);
+            const fySel = document.getElementById('unitFySelect');
+            if (fySel) fySel.innerHTML = unitFyOptions(unitFyOf(u));
+            const termSel = document.getElementById('unitTermSelect');
+            if (termSel) termSel.value = String(unitTermOf(u));
             const nameEl = document.getElementById('unitNameInput'); if (nameEl) nameEl.value = u.name || '';
             unitFormLessons = (u.lessons || []).map((l, i) => ({ id: l.id, title: l.title || '', memo: l.memo || '', done: !!l.done, auto: l.auto === true || l.title === u.name + unitCircled(i + 1) || l.title === u.name + '終' }));
             const formTitle = document.getElementById('unitFormTitle');
@@ -4355,13 +4367,17 @@
             const subjSel = document.getElementById('unitSubjectSelect');
             const subject = subjSel ? subjSel.value : '';
             if (!subject) { showToast('教科を選んでください'); return; }
+            const fySel = document.getElementById('unitFySelect');
+            const fy = (fySel && parseInt(fySel.value, 10)) || unitViewFy();
+            const termSel = document.getElementById('unitTermSelect');
+            const term = (termSel && parseInt(termSel.value, 10)) || unitViewTerm();
             refreshUnitAutoTitles();
             const lessons = unitFormLessons.filter(l => (l.title || '').trim() || (l.memo || '').trim()).map(l => ({ id: l.id, title: (l.title || '').trim(), memo: (l.memo || '').trim(), done: !!l.done, auto: !!l.auto }));
             if (unitEditId) {
                 const u = unitPlans.find(x => x.id === unitEditId);
-                if (u) { u.name = name; u.grade = grade; u.subject = subject; u.lessons = lessons; }
+                if (u) { u.name = name; u.grade = grade; u.subject = subject; u.fy = fy; u.term = term; u.lessons = lessons; }
             } else {
-                unitPlans.push({ id: 'unit' + Date.now() + Math.floor(Math.random() * 10000), name: name, grade: grade, subject: subject, sp: unitFormSp ? unitFormSp.slice() : null, lessons: lessons, lastPoured: null, createdAt: Date.now() });
+                unitPlans.push({ id: 'unit' + Date.now() + Math.floor(Math.random() * 10000), name: name, grade: grade, subject: subject, fy: fy, term: term, sp: unitFormSp ? unitFormSp.slice() : null, lessons: lessons, lastPoured: null, createdAt: Date.now() });
             }
             saveUnitPlans();
             cancelUnitEdit();
