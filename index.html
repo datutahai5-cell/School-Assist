@@ -348,6 +348,8 @@
         .memo-note { position: relative; transform: rotate(var(--rot, 0deg)); transition: transform .15s ease, box-shadow .15s ease; }
         .memo-note:hover { transform: rotate(0deg) scale(1.02); box-shadow: 0 12px 24px rgba(0,0,0,0.14); z-index: 2; }
         .memo-note::before { content: ''; position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(-2deg); width: 76px; height: 20px; background: rgba(255,255,255,0.55); box-shadow: 0 1px 3px rgba(0,0,0,0.10); border-radius: 2px; }
+        #view-home > .grid { margin-top: -1rem; }
+        @media (min-width: 640px) { #view-home > .grid { margin-top: -2rem; } }
     </style>
     <style id="sa-theme-css">
         html.sa-theme-lime .bg-emerald-50{background-color:#f7fee7}
@@ -703,7 +705,7 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-12 gap-6 lg:min-h-[calc(100vh-15rem)]">
+            <div class="grid grid-cols-12 gap-6 lg:min-h-[calc(100vh-17rem)]">
             <!-- Today's Summary Section -->
             <section id="homeTodaySection" class="col-span-12 lg:col-span-5">
                 <div class="h-full border-2 border-emerald-600 rounded-3xl bg-white shadow-[4px_4px_0px_#1e293b] overflow-hidden">
