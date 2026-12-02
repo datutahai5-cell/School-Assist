@@ -731,28 +731,26 @@
                 </div>
 
                 <div id="currentYearActiveContent" class="flex-1 border-2 border-slate-800 rounded-3xl p-5 sm:p-8 bg-white/90 shadow-[4px_4px_0px_#1e293b]">
-                    <div class="grid grid-cols-12 gap-4 sm:gap-6 items-stretch h-full">
-                        <button onclick="navigateToTodayWeek()" class="col-span-12 md:col-span-4 bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white rounded-2xl border-2 border-slate-800 p-6 flex flex-col justify-center items-center text-center shadow-[4px_4px_0px_#1e293b] active:translate-x-0.5 active:translate-y-0.5 transition-all group touch-target min-h-[140px] sm:min-h-[180px]">
-                            <i class="fa-regular fa-calendar-check text-4xl sm:text-5xl md:text-6xl mb-2 group-hover:scale-110 transition-transform"></i>
+                    <div class="flex flex-col gap-4 sm:gap-5 h-full">
+                        <button onclick="navigateToTodayWeek()" class="w-full bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white rounded-2xl border-2 border-slate-800 px-6 py-4 flex items-center justify-center gap-3 sm:gap-4 shadow-[4px_4px_0px_#1e293b] active:translate-x-0.5 active:translate-y-0.5 transition-all group touch-target">
+                            <i class="fa-regular fa-calendar-check text-3xl sm:text-4xl group-hover:scale-110 transition-transform"></i>
                             <span class="font-bold text-xl sm:text-2xl md:text-3xl leading-tight">今日の週</span>
-                            <span id="home-today-badge" class="text-sm sm:text-base opacity-95 mt-2 bg-emerald-700/60 px-4 py-1 rounded-full font-medium">今週の週案を開く</span>
+                            <span id="home-today-badge" class="text-xs sm:text-sm opacity-95 bg-emerald-700/60 px-3 py-1 rounded-full font-medium">今週の週案を開く</span>
                         </button>
 
-                        <div class="col-span-12 md:col-span-8 grid grid-cols-4 gap-3 sm:gap-4 my-auto">
-                            <button onclick="navigateToMonth(4)" class="py-3.5 sm:py-5 px-2 bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm">4月</button>
-                            <button onclick="navigateToMonth(7)" class="py-3.5 sm:py-5 px-2 bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm">7月</button>
-                            <button onclick="navigateToMonth(10)" class="py-3.5 sm:py-5 px-2 bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm">10月</button>
-                            <button onclick="navigateToMonth(1)" class="py-3.5 sm:py-5 px-2 bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm">1月</button>
-
-                            <button onclick="navigateToMonth(5)" class="py-3.5 sm:py-5 px-2 bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm">5月</button>
-                            <button onclick="navigateToMonth(8)" class="py-3.5 sm:py-5 px-2 bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm">8月</button>
-                            <button onclick="navigateToMonth(11)" class="py-3.5 sm:py-5 px-2 bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm">11月</button>
-                            <button onclick="navigateToMonth(2)" class="py-3.5 sm:py-5 px-2 bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm">2月</button>
-
-                            <button onclick="navigateToMonth(6)" class="py-3.5 sm:py-5 px-2 bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm">6月</button>
-                            <button onclick="navigateToMonth(9)" class="py-3.5 sm:py-5 px-2 bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm">9月</button>
-                            <button onclick="navigateToMonth(12)" class="py-3.5 sm:py-5 px-2 bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm">12月</button>
-                            <button onclick="navigateToMonth(3)" class="py-3.5 sm:py-5 px-2 bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm">3月</button>
+                        <div class="grid grid-cols-3 gap-3 sm:gap-4 flex-1 auto-rows-fr">
+                            <button onclick="navigateToMonth(4)" class="bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm flex items-center justify-center px-2">4月</button>
+                            <button onclick="navigateToMonth(5)" class="bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm flex items-center justify-center px-2">5月</button>
+                            <button onclick="navigateToMonth(6)" class="bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm flex items-center justify-center px-2">6月</button>
+                            <button onclick="navigateToMonth(7)" class="bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm flex items-center justify-center px-2">7月</button>
+                            <button onclick="navigateToMonth(8)" class="bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm flex items-center justify-center px-2">8月</button>
+                            <button onclick="navigateToMonth(9)" class="bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm flex items-center justify-center px-2">9月</button>
+                            <button onclick="navigateToMonth(10)" class="bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm flex items-center justify-center px-2">10月</button>
+                            <button onclick="navigateToMonth(11)" class="bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm flex items-center justify-center px-2">11月</button>
+                            <button onclick="navigateToMonth(12)" class="bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm flex items-center justify-center px-2">12月</button>
+                            <button onclick="navigateToMonth(1)" class="bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm flex items-center justify-center px-2">1月</button>
+                            <button onclick="navigateToMonth(2)" class="bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm flex items-center justify-center px-2">2月</button>
+                            <button onclick="navigateToMonth(3)" class="bg-slate-50 hover:bg-emerald-100 border-2 border-slate-700 rounded-2xl font-bold text-base sm:text-xl text-slate-800 transition touch-target shadow-sm flex items-center justify-center px-2">3月</button>
                         </div>
                     </div>
                 </div>
