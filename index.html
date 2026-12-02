@@ -1142,7 +1142,7 @@
                     <label class="text-xs font-bold text-slate-500 flex items-center gap-1.5"><i class="fa-solid fa-calendar-day text-teal-500"></i>日付（任意）</label>
                     <input id="memoDateInput" type="date" class="text-sm font-bold text-slate-700 border-2 border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-teal-300 bg-white">
                     <button type="button" onclick="clearMemoDate()" class="text-[11px] font-bold text-slate-400 hover:text-slate-600 underline">外す</button>
-                    <span class="text-[11px] text-slate-400 font-bold">付けると、その日の週案パネル（タスクの下）にも出ます</span>
+                    <span class="text-[11px] text-slate-400 font-bold">付けると、その日と前の5日間、週案パネル（タスクの下）に出ます</span>
                 </div>
                 <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
                     <button id="memoSubmitBtn" onclick="submitMemoForm()" class="bg-teal-500 hover:bg-teal-600 text-white font-bold rounded-xl px-5 py-2.5 text-sm shadow transition touch-target">
@@ -6299,13 +6299,14 @@
             return html + '</div>';
         }
 
-        function sideMemoRowHtml(m) {
+        function sideMemoRowHtml(m, daysLeft) {
             const st = memoNoteStyle(m);
             const label = (m.title || '').trim() || (m.body || '').split('\n')[0] || '（無題）';
             return '<button type="button" onclick="editMemoFromSidePanel(\'' + m.id + '\')" class="w-full text-left rounded-xl px-3 py-2 shadow-sm border border-black/5 transition hover:brightness-95" style="background:' + st.color + '">'
                 + '<span class="flex items-start gap-1.5"><i class="fa-solid fa-pen-to-square text-teal-600 text-[11px] mt-0.5 shrink-0"></i><span class="flex-1 min-w-0">'
                 + '<span class="block text-xs font-bold text-slate-800 break-words leading-snug">' + escapeHtml(label) + '</span>'
                 + ((m.title || '').trim() && (m.body || '').trim() ? '<span class="block text-[11px] text-slate-600 break-words leading-snug mt-0.5">' + escapeHtml(m.body) + '</span>' : '')
+                + '<span class="block text-[10px] font-bold text-teal-700 mt-1"><i class="fa-solid fa-calendar-day"></i> ' + memoDateChipLabel(m.date) + (daysLeft > 0 ? 'まで あと' + daysLeft + '日' : '（当日）') + '</span>'
                 + '</span></span></button>';
         }
         function renderSidePanelMemos() {
@@ -6313,10 +6314,16 @@
             const list = document.getElementById('sideMemoList');
             if (!sec || !list) return;
             const f = sidePanelFocusDate();
-            const key = getDateKey(f.date);
-            const items = schoolMemos.filter(m => m.date && m.date === key).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            const focus = new Date(f.date.getFullYear(), f.date.getMonth(), f.date.getDate());
+            const items = schoolMemos.map(m => {
+                if (!m.date) return null;
+                const p = String(m.date).split('-').map(Number);
+                if (p.length !== 3 || !p[0]) return null;
+                const diff = Math.round((new Date(p[0], p[1] - 1, p[2]) - focus) / 86400000);
+                return (diff >= 0 && diff <= 5) ? { m: m, diff: diff } : null;
+            }).filter(Boolean).sort((a, b) => (a.m.date < b.m.date ? -1 : a.m.date > b.m.date ? 1 : (a.m.createdAt || 0) - (b.m.createdAt || 0)));
             sec.classList.toggle('hidden', !items.length);
-            list.innerHTML = items.map(m => sideMemoRowHtml(m)).join('');
+            list.innerHTML = items.map(x => sideMemoRowHtml(x.m, x.diff)).join('');
         }
         function editMemoFromSidePanel(id) {
             memoReturnView = 'detail';
