@@ -703,6 +703,17 @@
                 </div>
             </div>
 
+            <!-- Today's Summary Section -->
+            <section id="homeTodaySection">
+                <div class="border-2 border-emerald-600 rounded-3xl bg-white shadow-[4px_4px_0px_#1e293b] overflow-hidden">
+                    <div class="flex items-baseline flex-wrap gap-x-3 px-5 sm:px-6 pt-4 pb-3 border-b border-slate-200">
+                        <h2 class="text-xl sm:text-2xl font-bold text-emerald-700 flex items-center gap-2"><i class="fa-solid fa-sun"></i>今日のまとめ</h2>
+                        <span id="homeTodayDate" class="text-sm font-semibold text-slate-500"></span>
+                    </div>
+                    <div id="homeTodayBody" class="px-5 sm:px-6 py-4 space-y-4"></div>
+                </div>
+            </section>
+
             <!-- Current Year Section -->
             <section>
                 <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
@@ -7292,6 +7303,183 @@
             showToast(`${yearName}（${gradeSel}）を設定しました`);
         }
 
+        function homeTodayKey(d) {
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+        function homeDayLabel(key) {
+            const p = key.split('-').map(Number);
+            const wd = ['日', '月', '火', '水', '木', '金', '土'][new Date(p[0], p[1] - 1, p[2]).getDay()];
+            return p[1] + '/' + p[2] + '（' + wd + '）';
+        }
+        function homeDaysDiff(fromKey, toKey) {
+            const a = fromKey.split('-').map(Number), b = toKey.split('-').map(Number);
+            return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+        }
+
+        function renderHomeToday() {
+            const body = document.getElementById('homeTodayBody');
+            if (!body) return;
+            const now = new Date();
+            const todayKey = homeTodayKey(now);
+            const dateEl = document.getElementById('homeTodayDate');
+            if (dateEl) dateEl.textContent = homeDayLabel(todayKey);
+            let html = '';
+
+            // 今日の行事
+            let evHtml = '';
+            try {
+                const note = getDayNote(todayKey) || {};
+                if (note.holiday) evHtml = '<span class="text-rose-600 font-bold">' + escapeHtml(note.holiday) + '</span>' + (note.event ? '　' + escapeHtml(note.event) : '');
+                else if (note.event) evHtml = escapeHtml(note.event);
+            } catch (e) {}
+            html += '<div class="cursor-pointer" onclick="navigateToTodayWeek()">' +
+                '<div class="text-xs font-bold text-slate-400 mb-1"><i class="fa-regular fa-calendar-days mr-1"></i>今日の行事</div>' +
+                '<div class="text-base font-semibold text-slate-800">' + (evHtml || '<span class="text-slate-400">特に行事はありません</span>') + '</div></div>';
+
+            // 今日の時間割
+            let ttHtml = '';
+            let dismissalTxt = '';
+            try {
+                const monday = getMonday(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+                const wkRaw = localStorage.getItem(getScheduleStorageKeyForDate(monday));
+                const wk = wkRaw ? JSON.parse(wkRaw) : null;
+                const dayKey = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][(now.getDay() + 6) % 7];
+                const day = (wk && wk[dayKey]) || {};
+                const isSp = checkIsSpecialSupportMode();
+                const grades = isSp ? [...activeSpGrades].sort() : [null];
+                const pids = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+                const subjAt = (pid, g) => {
+                    const c = day[pid];
+                    if (!c) return null;
+                    return (isSp ? c[g] : c) || null;
+                };
+                const cellLabel = (c) => {
+                    if (!c) return '';
+                    if (c.special) return c.specialText || '特別';
+                    return c.subject || '';
+                };
+                let maxP = 0;
+                pids.forEach((pid, i) => { grades.forEach(g => { if (cellLabel(subjAt(pid, g))) maxP = Math.max(maxP, i + 1); }); });
+                if (maxP === 0) {
+                    ttHtml = '<div class="text-slate-400 font-semibold">今日の授業はありません</div>';
+                } else {
+                    let head = '<tr>' + (isSp ? '<td></td>' : '') + Array.from({ length: maxP }, (_, i) => '<td class="text-[10px] text-slate-400 font-bold">' + (i + 1) + '</td>').join('') + '</tr>';
+                    let rows = '';
+                    grades.forEach(g => {
+                        let tds = '';
+                        for (let i = 0; i < maxP; i++) {
+                            const c = subjAt(pids[i], g);
+                            const s = cellLabel(c);
+                            if (!s) tds += '<td class="rounded-md bg-slate-50 px-1 py-1 text-slate-300">―</td>';
+                            else if (c.special) tds += '<td class="rounded-md border bg-violet-100 text-violet-900 border-violet-300 px-1 py-1 font-bold whitespace-nowrap">' + escapeHtml(s) + '</td>';
+                            else tds += '<td class="rounded-md border ' + getSubjectColorClass(s) + ' px-1 py-1 font-bold whitespace-nowrap">' + escapeHtml(s) + '</td>';
+                        }
+                        rows += '<tr>' + (isSp ? '<td class="font-bold text-slate-600 whitespace-nowrap pr-1">' + escapeHtml(String(g).replace('年生', '年')) + '</td>' : '') + tds + '</tr>';
+                    });
+                    ttHtml = '<table class="w-full text-center text-xs sm:text-sm" style="border-collapse:separate;border-spacing:2px;">' + head + rows + '</table>';
+                    const lines = [];
+                    pids.forEach((pid, i) => {
+                        grades.forEach(g => {
+                            const c = subjAt(pid, g);
+                            if (c && c.content && c.content.trim()) {
+                                lines.push((i + 1) + '限 ' + (isSp ? escapeHtml(String(g).replace('年生', '年')) + ' ' : '') + escapeHtml(c.subject || '') + '「' + escapeHtml(c.content.trim().split('\n')[0]) + '」');
+                            }
+                        });
+                    });
+                    if (lines.length) ttHtml += '<div class="text-xs sm:text-sm text-slate-600 mt-1">' + lines.slice(0, 3).join('　') + '</div>';
+                }
+                const dis = day.dismissal;
+                if (dis) {
+                    if (typeof dis === 'string') dismissalTxt = dis;
+                    else {
+                        const vals = grades.map(g => dis[g]).filter(Boolean);
+                        const uniq = [...new Set(vals)];
+                        dismissalTxt = uniq.length === 1 ? uniq[0] : grades.map(g => dis[g] ? String(g).replace('年生', '年') + ' ' + dis[g] : '').filter(Boolean).join('・');
+                    }
+                }
+            } catch (e) {}
+            html += '<div class="cursor-pointer" onclick="navigateToTodayWeek()">' +
+                '<div class="text-xs font-bold text-slate-400 mb-1"><i class="fa-regular fa-clock mr-1"></i>今日の時間割' + (dismissalTxt ? ' <span class="text-slate-500">（下校 ' + escapeHtml(dismissalTxt) + '）</span>' : '') + '</div>' + ttHtml + '</div>';
+
+            // タスク
+            const taskLines = [];
+            try {
+                loadTasks();
+                const tasks = (schoolTasks || []).filter(t => t && !t.done);
+                const shown = new Set();
+                const dueBadge = (t) => {
+                    if (!t.due) return '';
+                    const d = homeDaysDiff(todayKey, t.due);
+                    if (d < 0) return ' <span class="text-red-600 font-bold">' + (-d) + '日過ぎ</span>';
+                    if (d === 0) return ' <span class="text-red-600 font-bold">今日まで</span>';
+                    return ' <span class="text-red-500 font-bold">' + homeDayLabel(t.due) + 'まで</span>';
+                };
+                tasks.filter(t => t.due && t.due <= todayKey).sort((a, b) => a.due < b.due ? -1 : 1).forEach(t => {
+                    taskLines.push('<div>・' + escapeHtml(t.title) + dueBadge(t) + '</div>'); shown.add(t.id);
+                });
+                tasks.filter(t => t.start === todayKey && !shown.has(t.id)).forEach(t => {
+                    taskLines.push('<div>・' + escapeHtml(t.title) + ' <span class="bg-teal-100 text-teal-700 rounded-full px-2 py-0.5 text-[11px] font-bold">今日から開始</span>' + dueBadge(t) + '</div>'); shown.add(t.id);
+                });
+                const subs = [];
+                tasks.forEach(t => (t.subtasks || []).forEach(st => {
+                    if (!st.done && st.due) { const d = homeDaysDiff(todayKey, st.due); if (d >= 0 && d <= 7) subs.push(st); }
+                }));
+                subs.sort((a, b) => a.due < b.due ? -1 : 1).slice(0, 2).forEach(st => {
+                    taskLines.push('<div>・' + escapeHtml(st.title) + ' <span class="text-red-500 font-bold">' + homeDayLabel(st.due) + 'まで</span></div>');
+                });
+                const fut = tasks.filter(t => t.due && t.due > todayKey && !shown.has(t.id)).sort((a, b) => a.due < b.due ? -1 : 1);
+                if (fut.length) {
+                    const cnt = fut.filter(t => t.due === fut[0].due).length;
+                    taskLines.push('<div class="text-slate-500">・' + homeDayLabel(fut[0].due) + 'まで あと' + cnt + '件</div>');
+                }
+            } catch (e) {}
+            html += '<div class="cursor-pointer" onclick="showTasksView()">' +
+                '<div class="text-xs font-bold text-slate-400 mb-1"><i class="fa-solid fa-list-check mr-1"></i>タスク</div>' +
+                '<div class="text-sm sm:text-base font-semibold text-slate-800 space-y-0.5">' + (taskLines.length ? taskLines.slice(0, 5).join('') : '<span class="text-slate-400">今日のタスクはありません</span>') + '</div></div>';
+
+            // 近づいているメモ
+            let memoHtml = '';
+            try {
+                loadMemos();
+                const near = (schoolMemos || []).filter(m => m && m.date && homeDaysDiff(todayKey, m.date) >= 0 && homeDaysDiff(todayKey, m.date) <= 5)
+                    .sort((a, b) => a.date === b.date ? (a.createdAt || 0) - (b.createdAt || 0) : (a.date < b.date ? -1 : 1));
+                if (near.length) {
+                    memoHtml = near.slice(0, 3).map(m => {
+                        const d = homeDaysDiff(todayKey, m.date);
+                        const st = memoNoteStyle(m);
+                        const label = (m.title || '').trim() || (m.body || '').trim().split('\n')[0] || '（無題）';
+                        return '<div class="rounded-lg px-2.5 py-1.5 mb-1.5" style="background:' + st.color + '">' +
+                            '<div class="text-sm font-bold text-slate-800 leading-snug">' + escapeHtml(label) + '</div>' +
+                            '<div class="text-[11px] font-semibold text-slate-600">' + homeDayLabel(m.date) + 'まで' + (d === 0 ? '（当日）' : ' あと' + d + '日') + '</div></div>';
+                    }).join('');
+                }
+            } catch (e) {}
+
+            // 今日の連絡帳
+            let renHtml = '';
+            try {
+                const entries = JSON.parse(localStorage.getItem(RENRAKU_ENTRIES_KEY) || '{}');
+                const sends = ((entries[todayKey] || {}).sends) || {};
+                const targets = loadRenrakuTargets();
+                const sent = targets.filter(t => sends[t.id]);
+                if (targets.length && sent.length === targets.length) renHtml = '<span class="text-emerald-600 font-bold">送信済み</span>';
+                else if (sent.length) renHtml = '<span class="font-bold text-slate-700">' + sent.length + ' / ' + targets.length + ' 学年 送信済み</span>';
+                else renHtml = '<span class="text-slate-500">まだ送っていません</span>';
+            } catch (e) { renHtml = '<span class="text-slate-500">まだ送っていません</span>'; }
+            const renBlock = '<div class="cursor-pointer" onclick="showRenrakuSettings()">' +
+                '<div class="text-xs font-bold text-slate-400 mb-1"><i class="fa-regular fa-envelope mr-1"></i>今日の連絡帳</div>' +
+                '<div class="text-sm sm:text-base font-semibold">' + renHtml + '</div></div>';
+            if (memoHtml) {
+                html += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+                    '<div class="cursor-pointer" onclick="showMemosView()"><div class="text-xs font-bold text-slate-400 mb-1.5"><i class="fa-solid fa-thumbtack mr-1"></i>近づいているメモ</div>' + memoHtml + '</div>' +
+                    renBlock + '</div>';
+            } else {
+                html += renBlock;
+            }
+
+            body.innerHTML = html;
+        }
+
         function updateHomeViewUI() {
             const currentYearDisplay = document.getElementById('currentYearDisplay');
             const currentYearPeriodText = document.getElementById('currentYearPeriodText');
@@ -7309,6 +7497,7 @@
                 if (currentYearDisplay) currentYearDisplay.textContent = `（未設定）`;
             }
 
+            try { renderHomeToday(); } catch (e) {}
             renderArchivedYearsList();
         }
 
