@@ -1164,6 +1164,15 @@
                     <button type="button" onclick="clearMemoDate()" class="text-[11px] font-bold text-slate-400 hover:text-slate-600 underline">外す</button>
                     <span class="text-[11px] text-slate-400 font-bold">付けると、その日と前の5日間、週案パネル（タスクの下）に出ます</span>
                 </div>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <label class="text-xs font-bold text-slate-500 flex items-center gap-1.5"><i class="fa-brands fa-google-drive text-teal-500"></i>資料（任意）</label>
+                    <input id="memoDriveUrlInput" type="url" placeholder="Googleドライブのリンク（https://…）" class="flex-1 min-w-[12rem] text-sm text-slate-700 border-2 border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-teal-300 bg-white">
+                    <button type="button" onclick="clearMemoDrive()" class="text-[11px] font-bold text-slate-400 hover:text-slate-600 underline">リンクを外す</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <input id="memoDriveNameInput" type="text" placeholder="資料の名前（任意：例 印刷するプリント）" class="flex-1 min-w-[12rem] text-sm text-slate-700 border-2 border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-teal-300 bg-white">
+                    <span class="text-[11px] text-slate-400 font-bold">ドライブでファイルを開いて「リンクをコピー」したURLを貼ってください</span>
+                </div>
                 <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
                     <button id="memoSubmitBtn" onclick="submitMemoForm()" class="bg-teal-500 hover:bg-teal-600 text-white font-bold rounded-xl px-5 py-2.5 text-sm shadow transition touch-target">
                         <i class="fa-solid fa-plus"></i> 追加する
@@ -3946,6 +3955,7 @@
                 + (m.pinned ? '<span class="absolute top-1.5 right-2 text-red-500 text-sm drop-shadow-sm" title="ピン留め中"><i class="fa-solid fa-thumbtack"></i></span>' : '')
                 + (m.title ? '<div class="font-bold text-slate-800 break-words handwriting-title text-lg leading-snug">' + escapeHtml(m.title) + '</div>' : '')
                 + (m.body ? '<div class="text-sm text-slate-700 whitespace-pre-wrap break-words leading-relaxed mt-1">' + escapeHtml(m.body) + '</div>' : '')
+                + memoDriveChipHtml(m)
                 + '<div class="flex items-center justify-between mt-3">'
                  + '<span class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-500">' + memoDateLabel(m.updatedAt) + '</span>' + (m.date ? '<span class="text-[11px] font-bold text-teal-700 bg-white/70 rounded-md px-1.5 py-0.5"><i class="fa-solid fa-calendar-day"></i> ' + memoDateChipLabel(m.date) + '</span>' : '') + '</span>'
                 + '<span class="flex gap-1.5">'
@@ -3962,6 +3972,7 @@
                 return '<div class="memo-note relative break-inside-avoid w-full rounded-lg shadow-md px-4 pt-5 pb-3.5 mb-4" style="background:' + st.color + '; --rot:' + st.rot + 'deg;">'
                 + (m.title ? '<div class="font-bold text-slate-800 break-words handwriting-title text-lg leading-snug">' + escapeHtml(m.title) + '</div>' : '')
                 + (m.body ? '<div class="text-sm text-slate-700 whitespace-pre-wrap break-words leading-relaxed mt-1">' + escapeHtml(m.body) + '</div>' : '')
+                + memoDriveChipHtml(m)
                 + '<div class="flex items-center justify-between mt-3">'
                  + '<span class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-500">' + memoDateLabel(m.updatedAt) + '</span>' + (m.date ? '<span class="text-[11px] font-bold text-teal-700 bg-white/70 rounded-md px-1.5 py-0.5"><i class="fa-solid fa-calendar-day"></i> ' + memoDateChipLabel(m.date) + '</span>' : '') + '</span>'
                 + '<span class="flex gap-1.5">'
@@ -3981,6 +3992,16 @@
             const el = document.getElementById('memoDateInput');
             if (el) el.value = '';
         }
+        function clearMemoDrive() {
+            const u = document.getElementById('memoDriveUrlInput');
+            if (u) u.value = '';
+            const n = document.getElementById('memoDriveNameInput');
+            if (n) n.value = '';
+        }
+        function memoDriveChipHtml(m) {
+            if (!m.driveLink || !m.driveLink.url) return '';
+            return '<div class="mt-2"><a href="' + escapeHtml(m.driveLink.url) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-bold bg-white/70 hover:bg-white text-emerald-700 rounded-md px-2 py-1 transition shadow-sm"><i class="fa-brands fa-google-drive"></i>' + escapeHtml(m.driveLink.name || 'ドライブの資料') + '</a></div>';
+        }
         function closeMemoFormToList() {
             if (memoFormReturnToDetail) { memoFormReturnToDetail = false; showDetailView(); }
             else showMemosView();
@@ -3993,6 +4014,7 @@
             if (bodyEl) bodyEl.value = '';
             const dateEl = document.getElementById('memoDateInput');
             if (dateEl) dateEl.value = '';
+            clearMemoDrive();
             const formTitle = document.getElementById('memoFormTitle');
             if (formTitle) formTitle.innerHTML = '<i class="fa-solid fa-plus text-teal-500"></i> メモを追加';
             const submitBtn = document.getElementById('memoSubmitBtn');
@@ -4015,13 +4037,19 @@
             if (!title && !body) { showToast('メモの内容を入力してください'); return; }
             const dateEl = document.getElementById('memoDateInput');
             const date = dateEl ? (dateEl.value || '') : '';
+            const driveUrlEl = document.getElementById('memoDriveUrlInput');
+            const driveNameEl = document.getElementById('memoDriveNameInput');
+            const driveUrl = driveUrlEl ? driveUrlEl.value.trim() : '';
+            const driveName = driveNameEl ? driveNameEl.value.trim() : '';
+            if (driveUrl && !/^https?:\/\//i.test(driveUrl)) { showToast('ドライブのリンクは https:// から始まるURLを入力してください'); return; }
+            const driveLink = driveUrl ? { url: driveUrl, name: driveName } : null;
             const now = Date.now();
             let wasEdit = false;
             if (memoEditId) {
                 const m = schoolMemos.find(x => x.id === memoEditId);
-                if (m) { m.title = title; m.body = body; m.date = date; m.updatedAt = now; wasEdit = true; }
+                if (m) { m.title = title; m.body = body; m.date = date; m.driveLink = driveLink; m.updatedAt = now; wasEdit = true; }
             } else {
-                schoolMemos.push({ id: 'm' + now.toString(36) + Math.random().toString(36).slice(2, 5), title: title, body: body, date: date, createdAt: now, updatedAt: now });
+                schoolMemos.push({ id: 'm' + now.toString(36) + Math.random().toString(36).slice(2, 5), title: title, body: body, date: date, driveLink: driveLink, createdAt: now, updatedAt: now });
             }
             saveMemos();
             resetMemoForm();
@@ -4036,6 +4064,10 @@
             document.getElementById('memoBodyInput').value = m.body || '';
             const dateEl = document.getElementById('memoDateInput');
             if (dateEl) dateEl.value = m.date || '';
+            const driveUrlEl = document.getElementById('memoDriveUrlInput');
+            if (driveUrlEl) driveUrlEl.value = m.driveLink ? (m.driveLink.url || '') : '';
+            const driveNameEl = document.getElementById('memoDriveNameInput');
+            if (driveNameEl) driveNameEl.value = m.driveLink ? (m.driveLink.name || '') : '';
             const formTitle = document.getElementById('memoFormTitle');
             if (formTitle) formTitle.innerHTML = '<i class="fa-solid fa-pen text-teal-500"></i> メモを編集';
             const submitBtn = document.getElementById('memoSubmitBtn');
@@ -6346,7 +6378,7 @@
                 + '<span class="flex items-start gap-1.5"><i class="fa-solid fa-pen-to-square text-teal-600 text-[11px] mt-0.5 shrink-0"></i><span class="flex-1 min-w-0">'
                 + '<span class="block text-xs font-bold text-slate-800 break-words leading-snug">' + escapeHtml(label) + '</span>'
                 + ((m.title || '').trim() && (m.body || '').trim() ? '<span class="block text-[11px] text-slate-600 break-words leading-snug mt-0.5">' + escapeHtml(m.body) + '</span>' : '')
-                + '<span class="block text-[10px] font-bold text-teal-700 mt-1"><i class="fa-solid fa-calendar-day"></i> ' + memoDateChipLabel(m.date) + (daysLeft > 0 ? 'まで あと' + daysLeft + '日' : '（当日）') + '</span>'
+                + '<span class="block text-[10px] font-bold text-teal-700 mt-1"><i class="fa-solid fa-calendar-day"></i> ' + memoDateChipLabel(m.date) + (daysLeft > 0 ? 'まで あと' + daysLeft + '日' : '（当日）') + ((m.driveLink && m.driveLink.url) ? ' <i class="fa-brands fa-google-drive text-emerald-600"></i>' : '') + '</span>'
                 + '</span></span></button>';
         }
         function renderSidePanelMemos() {
