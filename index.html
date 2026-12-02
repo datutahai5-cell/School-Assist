@@ -711,7 +711,7 @@
                         <h2 class="text-xl sm:text-2xl font-bold text-emerald-700 flex items-center gap-2"><i class="fa-solid fa-sun"></i>今日のまとめ</h2>
                         <span id="homeTodayDate" class="text-sm font-semibold text-slate-500"></span>
                     </div>
-                    <div id="homeTodayBody" class="px-5 sm:px-6 py-4 space-y-4"></div>
+                    <div id="homeTodayBody" class="px-5 sm:px-6 py-4"></div>
                 </div>
             </section>
 
@@ -7324,6 +7324,9 @@
             const dateEl = document.getElementById('homeTodayDate');
             if (dateEl) dateEl.textContent = homeDayLabel(todayKey);
             let html = '';
+            let secN = 0;
+            const secOpen = (onclick) => '<div class="cursor-pointer' + (secN++ ? ' mt-4 pt-4 border-t border-slate-100' : '') + '" onclick="' + onclick + '">';
+            const secLabel = (icon, text) => '<div class="text-[13px] font-bold text-slate-500 mb-2 flex items-center gap-1.5"><i class="' + icon + '"></i>' + text + '</div>';
 
             // 今日の行事
             let evHtml = '';
@@ -7332,9 +7335,9 @@
                 if (note.holiday) evHtml = '<span class="text-rose-600 font-bold">' + escapeHtml(note.holiday) + '</span>' + (note.event ? '　' + escapeHtml(note.event) : '');
                 else if (note.event) evHtml = escapeHtml(note.event);
             } catch (e) {}
-            html += '<div class="cursor-pointer" onclick="navigateToTodayWeek()">' +
-                '<div class="text-xs font-bold text-slate-400 mb-1"><i class="fa-regular fa-calendar-days mr-1"></i>今日の行事</div>' +
-                '<div class="text-base font-semibold text-slate-800">' + (evHtml || '<span class="text-slate-400">特に行事はありません</span>') + '</div></div>';
+            html += secOpen('navigateToTodayWeek()') +
+                secLabel('fa-regular fa-calendar-days text-emerald-600', '今日の行事') +
+                '<div class="text-lg font-bold text-slate-800 leading-snug">' + (evHtml || '<span class="text-slate-400">特に行事はありません</span>') + '</div></div>';
 
             // 今日の時間割
             let ttHtml = '';
@@ -7363,20 +7366,20 @@
                 if (maxP === 0) {
                     ttHtml = '<div class="text-slate-400 font-semibold">今日の授業はありません</div>';
                 } else {
-                    let head = '<tr>' + (isSp ? '<td></td>' : '') + Array.from({ length: maxP }, (_, i) => '<td class="text-[10px] text-slate-400 font-bold">' + (i + 1) + '</td>').join('') + '</tr>';
+                    let head = '<tr>' + (isSp ? '<td></td>' : '') + Array.from({ length: maxP }, (_, i) => '<td class="text-[11px] text-slate-400 font-bold">' + (i + 1) + '</td>').join('') + '</tr>';
                     let rows = '';
                     grades.forEach(g => {
                         let tds = '';
                         for (let i = 0; i < maxP; i++) {
                             const c = subjAt(pids[i], g);
                             const s = cellLabel(c);
-                            if (!s) tds += '<td class="rounded-md bg-slate-50 px-1 py-1 text-slate-300">―</td>';
-                            else if (c.special) tds += '<td class="rounded-md border bg-violet-100 text-violet-900 border-violet-300 px-1 py-1 font-bold whitespace-nowrap">' + escapeHtml(s) + '</td>';
-                            else tds += '<td class="rounded-md border ' + getSubjectColorClass(s) + ' px-1 py-1 font-bold whitespace-nowrap">' + escapeHtml(s) + '</td>';
+                            if (!s) tds += '<td class="rounded-lg bg-slate-50 border border-slate-100 px-1 py-1.5 text-slate-300">―</td>';
+                            else if (c.special) tds += '<td class="rounded-lg border bg-violet-100 text-violet-900 border-violet-300 px-1 py-1.5 font-bold whitespace-nowrap">' + escapeHtml(s) + '</td>';
+                            else tds += '<td class="rounded-lg border ' + getSubjectColorClass(s) + ' px-1 py-1.5 font-bold whitespace-nowrap">' + escapeHtml(s) + '</td>';
                         }
                         rows += '<tr>' + (isSp ? '<td class="font-bold text-slate-600 whitespace-nowrap pr-1">' + escapeHtml(String(g).replace('年生', '年')) + '</td>' : '') + tds + '</tr>';
                     });
-                    ttHtml = '<table class="w-full text-center text-xs sm:text-sm" style="border-collapse:separate;border-spacing:2px;">' + head + rows + '</table>';
+                    ttHtml = '<table class="w-full text-center text-sm" style="border-collapse:separate;border-spacing:3px;">' + head + rows + '</table>';
                     const lines = [];
                     pids.forEach((pid, i) => {
                         grades.forEach(g => {
@@ -7386,7 +7389,7 @@
                             }
                         });
                     });
-                    if (lines.length) ttHtml += '<div class="text-xs sm:text-sm text-slate-600 mt-1">' + lines.slice(0, 3).join('　') + '</div>';
+                    if (lines.length) ttHtml += '<div class="mt-2 space-y-1">' + lines.slice(0, 3).map(l => '<div class="text-[13px] text-slate-600 leading-relaxed pl-2.5 border-l-[3px] border-emerald-200">' + l + '</div>').join('') + '</div>';
                 }
                 const dis = day.dismissal;
                 if (dis) {
@@ -7398,8 +7401,9 @@
                     }
                 }
             } catch (e) {}
-            html += '<div class="cursor-pointer" onclick="navigateToTodayWeek()">' +
-                '<div class="text-xs font-bold text-slate-400 mb-1"><i class="fa-regular fa-clock mr-1"></i>今日の時間割' + (dismissalTxt ? ' <span class="text-slate-500">（下校 ' + escapeHtml(dismissalTxt) + '）</span>' : '') + '</div>' + ttHtml + '</div>';
+            html += secOpen('navigateToTodayWeek()') +
+                secLabel('fa-regular fa-clock text-emerald-600', '今日の時間割') + ttHtml +
+                (dismissalTxt ? '<div class="mt-2.5 text-sm font-bold text-slate-500">下校 <span class="text-base text-slate-800">' + escapeHtml(dismissalTxt) + '</span></div>' : '') + '</div>';
 
             // タスク
             const taskLines = [];
@@ -7407,35 +7411,38 @@
                 loadTasks();
                 const tasks = (schoolTasks || []).filter(t => t && !t.done);
                 const shown = new Set();
+                const pill = 'text-[11px] font-bold rounded-full px-2 py-0.5 whitespace-nowrap shrink-0 ';
                 const dueBadge = (t) => {
                     if (!t.due) return '';
                     const d = homeDaysDiff(todayKey, t.due);
-                    if (d < 0) return ' <span class="text-red-600 font-bold">' + (-d) + '日過ぎ</span>';
-                    if (d === 0) return ' <span class="text-red-600 font-bold">今日まで</span>';
-                    return ' <span class="text-red-500 font-bold">' + homeDayLabel(t.due) + 'まで</span>';
+                    if (d < 0) return '<span class="' + pill + 'bg-red-600 text-white">' + (-d) + '日過ぎ</span>';
+                    if (d === 0) return '<span class="' + pill + 'bg-red-600 text-white">今日まで</span>';
+                    return '<span class="' + pill + 'bg-red-100 text-red-700">' + homeDayLabel(t.due) + 'まで</span>';
                 };
+                const taskRow = (inner, hot) => '<div class="flex items-center gap-2 rounded-[10px] ' + (hot ? 'bg-red-50' : 'bg-slate-50') + ' px-2.5 py-2 mb-1.5">' + inner + '</div>';
+                const taskTitle = (s) => '<span class="flex-1 text-[15px] font-semibold text-slate-800 leading-snug">' + s + '</span>';
                 tasks.filter(t => t.due && t.due <= todayKey).sort((a, b) => a.due < b.due ? -1 : 1).forEach(t => {
-                    taskLines.push('<div>・' + escapeHtml(t.title) + dueBadge(t) + '</div>'); shown.add(t.id);
+                    taskLines.push(taskRow(taskTitle(escapeHtml(t.title)) + dueBadge(t), true)); shown.add(t.id);
                 });
                 tasks.filter(t => t.start === todayKey && !shown.has(t.id)).forEach(t => {
-                    taskLines.push('<div>・' + escapeHtml(t.title) + ' <span class="bg-teal-100 text-teal-700 rounded-full px-2 py-0.5 text-[11px] font-bold">今日から開始</span>' + dueBadge(t) + '</div>'); shown.add(t.id);
+                    taskLines.push(taskRow(taskTitle(escapeHtml(t.title)) + '<span class="' + pill + 'bg-teal-100 text-teal-700">今日から開始</span>' + dueBadge(t), false)); shown.add(t.id);
                 });
                 const subs = [];
                 tasks.forEach(t => (t.subtasks || []).forEach(st => {
                     if (!st.done && st.due) { const d = homeDaysDiff(todayKey, st.due); if (d >= 0 && d <= 7) subs.push(st); }
                 }));
                 subs.sort((a, b) => a.due < b.due ? -1 : 1).slice(0, 2).forEach(st => {
-                    taskLines.push('<div>・' + escapeHtml(st.title) + ' <span class="text-red-500 font-bold">' + homeDayLabel(st.due) + 'まで</span></div>');
+                    taskLines.push(taskRow(taskTitle(escapeHtml(st.title)) + '<span class="' + pill + 'bg-red-100 text-red-700">' + homeDayLabel(st.due) + 'まで</span>', false));
                 });
                 const fut = tasks.filter(t => t.due && t.due > todayKey && !shown.has(t.id)).sort((a, b) => a.due < b.due ? -1 : 1);
                 if (fut.length) {
                     const cnt = fut.filter(t => t.due === fut[0].due).length;
-                    taskLines.push('<div class="text-slate-500">・' + homeDayLabel(fut[0].due) + 'まで あと' + cnt + '件</div>');
+                    taskLines.push('<div class="text-[13px] text-slate-500 px-2.5 py-0.5">次は ' + homeDayLabel(fut[0].due) + 'まで あと' + cnt + '件</div>');
                 }
             } catch (e) {}
-            html += '<div class="cursor-pointer" onclick="showTasksView()">' +
-                '<div class="text-xs font-bold text-slate-400 mb-1"><i class="fa-solid fa-list-check mr-1"></i>タスク</div>' +
-                '<div class="text-sm sm:text-base font-semibold text-slate-800 space-y-0.5">' + (taskLines.length ? taskLines.slice(0, 5).join('') : '<span class="text-slate-400">今日のタスクはありません</span>') + '</div></div>';
+            html += secOpen('showTasksView()') +
+                secLabel('fa-solid fa-list-check text-emerald-600', 'タスク') +
+                '<div>' + (taskLines.length ? taskLines.slice(0, 5).join('') : '<span class="text-slate-400 font-semibold">今日のタスクはありません</span>') + '</div></div>';
 
             // 近づいているメモ
             let memoHtml = '';
@@ -7448,9 +7455,9 @@
                         const d = homeDaysDiff(todayKey, m.date);
                         const st = memoNoteStyle(m);
                         const label = (m.title || '').trim() || (m.body || '').trim().split('\n')[0] || '（無題）';
-                        return '<div class="rounded-lg px-2.5 py-1.5 mb-1.5" style="background:' + st.color + '">' +
-                            '<div class="text-sm font-bold text-slate-800 leading-snug">' + escapeHtml(label) + '</div>' +
-                            '<div class="text-[11px] font-semibold text-slate-600">' + homeDayLabel(m.date) + 'まで' + (d === 0 ? '（当日）' : ' あと' + d + '日') + '</div></div>';
+                        return '<div class="rounded-[10px] px-3 py-2.5 mb-2" style="background:' + st.color + '">' +
+                            '<div class="text-[15px] font-bold text-slate-800 leading-snug">' + escapeHtml(label) + '</div>' +
+                            '<div class="text-[11px] font-semibold text-slate-600 mt-0.5">' + homeDayLabel(m.date) + 'まで' + (d === 0 ? '（当日）' : ' あと' + d + '日') + '</div></div>';
                     }).join('');
                 }
             } catch (e) {}
@@ -7462,19 +7469,18 @@
                 const sends = ((entries[todayKey] || {}).sends) || {};
                 const targets = loadRenrakuTargets();
                 const sent = targets.filter(t => sends[t.id]);
-                if (targets.length && sent.length === targets.length) renHtml = '<span class="text-emerald-600 font-bold">送信済み</span>';
+                if (targets.length && sent.length === targets.length) renHtml = '<span class="text-emerald-600">● 送信済み</span>';
                 else if (sent.length) renHtml = '<span class="font-bold text-slate-700">' + sent.length + ' / ' + targets.length + ' 学年 送信済み</span>';
                 else renHtml = '<span class="text-slate-500">まだ送っていません</span>';
             } catch (e) { renHtml = '<span class="text-slate-500">まだ送っていません</span>'; }
-            const renBlock = '<div class="cursor-pointer" onclick="showRenrakuSettings()">' +
-                '<div class="text-xs font-bold text-slate-400 mb-1"><i class="fa-regular fa-envelope mr-1"></i>今日の連絡帳</div>' +
-                '<div class="text-sm sm:text-base font-semibold">' + renHtml + '</div></div>';
+            const renInner = secLabel('fa-regular fa-envelope text-emerald-600', '今日の連絡帳') +
+                '<div class="text-base font-bold">' + renHtml + '</div>';
             if (memoHtml) {
-                html += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
-                    '<div class="cursor-pointer" onclick="showMemosView()"><div class="text-xs font-bold text-slate-400 mb-1.5"><i class="fa-solid fa-thumbtack mr-1"></i>近づいているメモ</div>' + memoHtml + '</div>' +
-                    renBlock + '</div>';
+                html += '<div class="' + (secN++ ? 'mt-4 pt-4 border-t border-slate-100' : '') + '">' +
+                    '<div class="cursor-pointer" onclick="showMemosView()">' + secLabel('fa-solid fa-thumbtack text-emerald-600', '近づいているメモ') + memoHtml + '</div>' +
+                    '<div class="cursor-pointer mt-4" onclick="showRenrakuSettings()">' + renInner + '</div></div>';
             } else {
-                html += renBlock;
+                html += '<div class="cursor-pointer' + (secN++ ? ' mt-4 pt-4 border-t border-slate-100' : '') + '" onclick="showRenrakuSettings()">' + renInner + '</div>';
             }
 
             body.innerHTML = html;
