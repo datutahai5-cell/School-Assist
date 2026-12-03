@@ -5904,7 +5904,7 @@
                 }
                 const tr = document.createElement('tr');
                 tr.className = "divide-x divide-slate-800 border-b border-slate-800";
-                if (pRow.id.startsWith('other')) tr.classList.add('no-print-row');
+                if (pRow.id.startsWith('other') || pRow.type === 'break') tr.classList.add('no-print-row');
 
                 // Row Header Cell
                 if (pRow.id === 'dismissal') {
