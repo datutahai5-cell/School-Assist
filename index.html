@@ -131,6 +131,10 @@
                 appearance: none;
                 -webkit-appearance: none;
             }
+            /* 印刷時だけ、未設定などのプレースホルダーを出さない */
+            .sa-print-empty {
+                display: none !important;
+            }
             .hours-print-area {
                 display: block !important;
                 position: absolute;
@@ -5885,7 +5889,7 @@
                     innerContent += `<div class="p-1.5 rounded-lg bg-amber-50/90 text-slate-800 border border-amber-200 font-bold text-xs shadow-sm"><p class="text-[11px] font-medium leading-tight text-slate-700">${escapeHtml(note.event)}</p></div>`;
                 }
                 if (!innerContent) {
-                    innerContent = `<div class="h-full min-h-[32px] flex items-center justify-center text-slate-300 hover:text-slate-500 text-xs font-semibold">+ 追加</div>`;
+                    innerContent = `<div class="sa-print-empty h-full min-h-[32px] flex items-center justify-center text-slate-300 hover:text-slate-500 text-xs font-semibold">+ 追加</div>`;
                 }
                 td.innerHTML = innerContent;
                 td.onclick = () => openDayNoteModal(dateKey, dayLabelMap[dayIdx]);
@@ -6034,7 +6038,7 @@
                                     `;
                                 } else {
                                     innerHtml += `
-                                        <div onclick="openSpSubjectModal('${cellId}', '${g}')" class="cursor-pointer text-[10px] text-slate-400 hover:text-slate-600 border border-dashed border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 p-0.5 rounded text-center transition">
+                                        <div onclick="openSpSubjectModal('${cellId}', '${g}')" class="sa-print-empty cursor-pointer text-[10px] text-slate-400 hover:text-slate-600 border border-dashed border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 p-0.5 rounded text-center transition">
                                             [${g}] 未設定
                                         </div>
                                     `;
@@ -6079,7 +6083,7 @@
                                 `;
                             } else {
                                 td.innerHTML = `
-                                    <div onclick="openNormalSubjectModal('${cellId}')" class="cursor-pointer min-h-[64px] border-2 border-dashed border-slate-200 rounded-xl hover:bg-slate-100/80 flex items-center justify-center text-slate-400 hover:text-slate-600 transition">
+                                    <div onclick="openNormalSubjectModal('${cellId}')" class="sa-print-empty cursor-pointer min-h-[64px] border-2 border-dashed border-slate-200 rounded-xl hover:bg-slate-100/80 flex items-center justify-center text-slate-400 hover:text-slate-600 transition">
                                         <i class="fa-solid fa-plus text-base"></i>
                                     </div>
                                 `;
