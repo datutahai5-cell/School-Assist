@@ -6384,7 +6384,7 @@
                 + ((m.title || '').trim() && (m.body || '').trim() ? '<span class="block text-[11px] text-slate-600 break-words leading-snug mt-0.5">' + escapeHtml(m.body) + '</span>' : '')
                 + '<span class="block text-[10px] font-bold text-teal-700 mt-1"><i class="fa-solid fa-calendar-day"></i> ' + memoDateChipLabel(m.date) + (daysLeft > 0 ? 'まで あと' + daysLeft + '日' : '（当日）') + '</span>'
                 + '</span></span></button>'
-                + ((m.driveLink && m.driveLink.url) ? '<a href="' + escapeHtml(m.driveLink.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-500 text-white rounded-full px-2 py-1 hover:bg-emerald-600 transition shadow-sm"><i class="fa-brands fa-google-drive"></i>' + escapeHtml(m.driveLink.name || '資料') + '</a>' : '')
+                + ((m.driveLink && m.driveLink.url) ? '<a href="' + escapeHtml(m.driveLink.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="ドライブの資料を開く" class="mt-1.5 inline-flex items-center justify-center bg-emerald-500 text-white rounded-full px-3 py-1.5 hover:bg-emerald-600 transition shadow-sm"><i class="fa-brands fa-google-drive text-xs"></i></a>' : '')
                 + '</div>';
         }
         function renderSidePanelMemos() {
