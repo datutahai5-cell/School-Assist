@@ -1368,6 +1368,8 @@
                             </div>
                             <div class="border border-slate-300 rounded-xl overflow-hidden bg-slate-50 flex flex-col w-full" style="height:380px;">
                                 <iframe id="sidePreviewFrame" class="w-full hidden bg-white flex-1 min-h-0 h-full" title="週予定プレビュー"></iframe>
+                                <img id="sidePreviewImg" class="w-full hidden bg-white flex-1 min-h-0 h-full object-contain" alt="週予定">
+                                <div id="sidePreviewLoading" class="hidden p-4 text-xs text-slate-500 leading-relaxed flex-1">週予定を読み込んでいます…</div>
                                 <div id="sidePreviewEmpty" class="p-4 text-xs text-slate-500 leading-relaxed flex-1">
                                     この週の週予定はまだ登録されていません。<br>
                                     ドライブの「R8 週予定」フォルダにスキャンを入れると、毎朝7時に自動で登録されます。下の欄にリンクを貼っても表示できます。
@@ -6275,6 +6277,63 @@
             renderScheduleTable();
         }
 
+        let weekImageCapable = null;
+        let weekImageChecking = false;
+        const weekImageCache = {};
+        let weekImageFetching = '';
+        async function checkWeekImageCapable() {
+            if (weekImageCapable !== null || weekImageChecking) return;
+            const cfg = taskCalCfg();
+            if (!cfg) { weekImageCapable = false; return; }
+            weekImageChecking = true;
+            try {
+                const res = await fetch(cfg.url + '?token=' + encodeURIComponent(cfg.token || '') + '&action=cap');
+                const json = await res.json();
+                weekImageCapable = !!(json && json.imageCapable);
+            } catch (e) { weekImageCapable = false; }
+            weekImageChecking = false;
+            if (weekImageCapable && sidePanelOpen) refreshSidePanel();
+        }
+        function showSidePreviewImage(fileId, forceReload) {
+            const img = document.getElementById('sidePreviewImg');
+            const loading = document.getElementById('sidePreviewLoading');
+            const frame = document.getElementById('sidePreviewFrame');
+            const empty = document.getElementById('sidePreviewEmpty');
+            if (!img) return;
+            if (frame) { frame.removeAttribute('src'); frame.classList.add('hidden'); }
+            if (empty) empty.classList.add('hidden');
+            if (!forceReload && weekImageCache[fileId]) {
+                img.src = weekImageCache[fileId];
+                img.classList.remove('hidden');
+                if (loading) loading.classList.add('hidden');
+                return;
+            }
+            img.classList.add('hidden');
+            if (loading) loading.classList.remove('hidden');
+            if (weekImageFetching === fileId && !forceReload) return;
+            const cfg = taskCalCfg();
+            if (!cfg) return;
+            weekImageFetching = fileId;
+            fetch(cfg.url + '?token=' + encodeURIComponent(cfg.token || '') + '&action=weekImage&fileId=' + encodeURIComponent(fileId))
+                .then(r => r.json())
+                .then(json => {
+                    weekImageFetching = '';
+                    if (json && json.ok && json.base64) {
+                        weekImageCache[fileId] = 'data:' + (json.mime || 'image/png') + ';base64,' + json.base64;
+                        const links = loadWeekScheduleLinks();
+                        if (sidePanelOpen && extractDriveFileId(links[getDateKey(currentMonday)] || '') === fileId) refreshSidePanel();
+                    } else {
+                        weekImageCapable = false;
+                        if (sidePanelOpen) refreshSidePanel();
+                    }
+                })
+                .catch(() => {
+                    weekImageFetching = '';
+                    weekImageCapable = false;
+                    if (sidePanelOpen) refreshSidePanel();
+                });
+        }
+
         function refreshSidePanel(forceReload) {
             if (!sidePanelOpen) return;
             const links = loadWeekScheduleLinks();
@@ -6296,14 +6355,24 @@
                 dayLabel.textContent = `${f.date.getMonth() + 1}月${f.date.getDate()}日（${f.day.label}）`;
             }
             const preview = drivePreviewUrl(url);
+            const img = document.getElementById('sidePreviewImg');
+            const loading = document.getElementById('sidePreviewLoading');
+            const fileId = extractDriveFileId(url);
+            if (fileId && weekImageCapable === null) checkWeekImageCapable();
             if (frame && empty) {
-                if (preview) {
+                if (preview && fileId && weekImageCapable === true) {
+                    showSidePreviewImage(fileId, forceReload);
+                } else if (preview) {
+                    if (img) img.classList.add('hidden');
+                    if (loading) loading.classList.add('hidden');
                     if (forceReload || frame.getAttribute('src') !== preview) frame.src = preview;
                     frame.classList.remove('hidden');
                     empty.classList.add('hidden');
                 } else {
                     frame.removeAttribute('src');
                     frame.classList.add('hidden');
+                    if (img) img.classList.add('hidden');
+                    if (loading) loading.classList.add('hidden');
                     empty.classList.remove('hidden');
                 }
             }
