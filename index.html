@@ -6377,12 +6377,15 @@
         function sideMemoRowHtml(m, daysLeft) {
             const st = memoNoteStyle(m);
             const label = (m.title || '').trim() || (m.body || '').split('\n')[0] || '（無題）';
-            return '<button type="button" onclick="editMemoFromSidePanel(\'' + m.id + '\')" class="w-full text-left rounded-xl px-3 py-2 shadow-sm border border-black/5 transition hover:brightness-95" style="background:' + st.color + '">'
+            return '<div class="w-full rounded-xl px-3 py-2 shadow-sm border border-black/5 transition hover:brightness-95" style="background:' + st.color + '">'
+                + '<button type="button" onclick="editMemoFromSidePanel(\'' + m.id + '\')" class="w-full text-left block">'
                 + '<span class="flex items-start gap-1.5"><i class="fa-solid fa-pen-to-square text-teal-600 text-[11px] mt-0.5 shrink-0"></i><span class="flex-1 min-w-0">'
                 + '<span class="block text-xs font-bold text-slate-800 break-words leading-snug">' + escapeHtml(label) + '</span>'
                 + ((m.title || '').trim() && (m.body || '').trim() ? '<span class="block text-[11px] text-slate-600 break-words leading-snug mt-0.5">' + escapeHtml(m.body) + '</span>' : '')
-                + '<span class="block text-[10px] font-bold text-teal-700 mt-1"><i class="fa-solid fa-calendar-day"></i> ' + memoDateChipLabel(m.date) + (daysLeft > 0 ? 'まで あと' + daysLeft + '日' : '（当日）') + ((m.driveLink && m.driveLink.url) ? ' <i class="fa-brands fa-google-drive text-emerald-600"></i>' : '') + '</span>'
-                + '</span></span></button>';
+                + '<span class="block text-[10px] font-bold text-teal-700 mt-1"><i class="fa-solid fa-calendar-day"></i> ' + memoDateChipLabel(m.date) + (daysLeft > 0 ? 'まで あと' + daysLeft + '日' : '（当日）') + '</span>'
+                + '</span></span></button>'
+                + ((m.driveLink && m.driveLink.url) ? '<a href="' + escapeHtml(m.driveLink.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-500 text-white rounded-full px-2 py-1 hover:bg-emerald-600 transition shadow-sm"><i class="fa-brands fa-google-drive"></i>' + escapeHtml(m.driveLink.name || '資料') + '</a>' : '')
+                + '</div>';
         }
         function renderSidePanelMemos() {
             const sec = document.getElementById('sideMemoSection');
