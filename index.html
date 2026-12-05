@@ -63,6 +63,12 @@
             -webkit-text-orientation: upright;
             letter-spacing: 0.2em;
         }
+        /* コマ入れ替えモードで選択中のマス */
+        .sa-swap-selected {
+            outline: 3px solid #f59e0b !important;
+            outline-offset: -3px;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+        }
 
         /* 週予定サイドパネルの三角タブ */
         #sidePanelTab {
@@ -1281,6 +1287,7 @@
                         <button type="button" onclick="closeWeekMenu(); showUnitsView()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-violet-50"><i class="fa-solid fa-book-open text-violet-600 w-5 text-center"></i>単元計画</button>
                         <button type="button" id="toggleWeekendBtn" onclick="closeWeekMenu(); toggleWeekendDisplay()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-emerald-50"><i class="fa-solid fa-calendar-week text-emerald-600 w-5 text-center"></i><span id="weekendToggleText">土日を表示</span></button>
                         <button type="button" id="hwToggleBtn" onclick="closeWeekMenu(); toggleHandwritingMode()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-amber-50"><i class="fa-solid fa-pen text-amber-600 w-5 text-center"></i>手書き</button>
+                        <button type="button" id="swapToggleBtn" onclick="closeWeekMenu(); toggleSwapMode()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-amber-50"><i class="fa-solid fa-arrow-right-arrow-left text-amber-600 w-5 text-center"></i>コマの入れ替え</button>
                         <button type="button" id="clearBtn" onclick="closeWeekMenu(); clearCurrentWeekSchedule()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-red-600 transition text-left touch-target hover:bg-red-50"><i class="fa-solid fa-trash text-red-500 w-5 text-center"></i>クリア</button>
                         <button type="button" onclick="closeWeekMenu(); window.print()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-slate-100"><i class="fa-solid fa-print text-slate-500 w-5 text-center"></i>印刷/PDF</button>
                     </div>
@@ -1292,6 +1299,12 @@
                 <i class="fa-solid fa-box-archive text-amber-600 text-base"></i>
                 <span id="archiveViewBannerText">アーカイブを閲覧中です</span>
                 <span class="text-[11px] font-semibold text-amber-800 ml-auto">ホームへ戻ると今年度の表示に戻ります</span>
+            </div>
+
+            <div id="swapModeBanner" class="hidden no-print bg-amber-50 border-2 border-amber-400 rounded-2xl p-3 text-xs sm:text-sm text-amber-900 font-bold flex items-center gap-2">
+                <i class="fa-solid fa-arrow-right-arrow-left text-amber-600 text-base"></i>
+                <span id="swapModeText">入れ替えモード：1つ目のマスをタップしてください</span>
+                <button type="button" onclick="toggleSwapMode(false)" class="ml-auto bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shrink-0">終了</button>
             </div>
 
             <main class="w-full relative">
@@ -4802,6 +4815,124 @@
             else showToast('「' + firstTitle + '」から後ろを1時間分ずらしました');
         }
 
+        // ===== コマの入れ替え =====
+        let swapMode = false;
+        let swapFirst = null; // {weekKey, dayKey, pId, grade}
+
+        function toggleSwapMode(force) {
+            const next = typeof force === 'boolean' ? force : !swapMode;
+            if (next && !swapMode) {
+                const banner = document.getElementById('archiveViewBanner');
+                if (banner && !banner.classList.contains('hidden')) { showToast('アーカイブ表示中は入れ替えできません'); return; }
+                if (handwritingMode) setHandwritingMode(false);
+            }
+            swapMode = next;
+            if (!swapMode) swapFirst = null;
+            updateSwapBanner();
+            markSwapSelection();
+        }
+
+        function updateSwapBanner() {
+            const banner = document.getElementById('swapModeBanner');
+            const text = document.getElementById('swapModeText');
+            const btn = document.getElementById('swapToggleBtn');
+            if (banner) banner.classList.toggle('hidden', !swapMode);
+            if (text) text.textContent = swapFirst ? '入れ替えモード：2つ目のマスをタップしてください（同じマスでもう一度タップすると解除）' : '入れ替えモード：1つ目のマスをタップしてください';
+            if (btn) {
+                btn.style.background = swapMode ? '#fcd34d' : '';
+                btn.style.color = swapMode ? '#1e293b' : '';
+            }
+        }
+
+        function swapCellKey(dayKey, pId, grade) { return dayKey + '|' + pId + '|' + (grade || ''); }
+
+        function markSwapSelection() {
+            document.querySelectorAll('.sa-swap-selected').forEach(el => el.classList.remove('sa-swap-selected'));
+            if (!swapMode || !swapFirst) return;
+            if (swapFirst.weekKey !== getWeekKey(currentMonday)) return;
+            const el = document.querySelector('[data-cell-key="' + swapCellKey(swapFirst.dayKey, swapFirst.pId, swapFirst.grade) + '"]');
+            if (el) el.classList.add('sa-swap-selected');
+        }
+
+        function handleSwapCellTap(cellId, grade) {
+            const parts = cellId.split('_');
+            const dayKey = parts[0], pId = parts[1];
+            const g = grade || '';
+            const weekKey = getWeekKey(currentMonday);
+            if (swapFirst && swapFirst.weekKey === weekKey && swapFirst.dayKey === dayKey && swapFirst.pId === pId && swapFirst.grade === g) {
+                swapFirst = null;
+                updateSwapBanner();
+                markSwapSelection();
+                return;
+            }
+            if (!swapFirst || swapFirst.weekKey !== weekKey) {
+                swapFirst = { weekKey: weekKey, dayKey: dayKey, pId: pId, grade: g };
+                updateSwapBanner();
+                markSwapSelection();
+                return;
+            }
+            const first = swapFirst;
+            swapFirst = null;
+            doSwapCells(first, { dayKey: dayKey, pId: pId, grade: g });
+            updateSwapBanner();
+            markSwapSelection();
+        }
+
+        function doSwapCells(a, b) {
+            const isSp = checkIsSpecialSupportMode();
+            const data = loadCurrentWeekData();
+            const getCell = (dayKey, pId, grade) => {
+                const dayObj = data[dayKey] || {};
+                if (isSp) {
+                    const slot = dayObj[pId] || {};
+                    return slot[grade];
+                }
+                return dayObj[pId];
+            };
+            const cellA = getCell(a.dayKey, a.pId, a.grade);
+            const cellB = getCell(b.dayKey, b.pId, b.grade);
+            if (isSp) {
+                if ((cellA && cellA.special) || (cellB && cellB.special)) { showToast('特別の予定は入れ替えできません'); return; }
+            } else {
+                const ranged = c => c && c.special && c.rangeStart && c.rangeEnd && c.rangeStart !== c.rangeEnd;
+                if (ranged(cellA) || ranged(cellB)) { showToast('範囲のある特別の予定は入れ替えできません'); return; }
+            }
+            const setCell = (dayKey, pId, grade, val) => {
+                if (!data[dayKey]) data[dayKey] = {};
+                if (isSp) {
+                    if (!data[dayKey][pId] || typeof data[dayKey][pId] !== 'object') data[dayKey][pId] = {};
+                    if (val === undefined) delete data[dayKey][pId][grade];
+                    else data[dayKey][pId][grade] = val;
+                } else {
+                    if (val === undefined) delete data[dayKey][pId];
+                    else data[dayKey][pId] = val;
+                }
+            };
+            const newA = cellB ? JSON.parse(JSON.stringify(cellB)) : undefined;
+            const newB = cellA ? JSON.parse(JSON.stringify(cellA)) : undefined;
+            if (!isSp) {
+                // 1コマだけの特別の予定は、範囲の開始・終了を移動先のコマに合わせる
+                if (newA && newA.special) { if (newA.rangeStart === b.pId) newA.rangeStart = a.pId; if (newA.rangeEnd === b.pId) newA.rangeEnd = a.pId; }
+                if (newB && newB.special) { if (newB.rangeStart === a.pId) newB.rangeStart = b.pId; if (newB.rangeEnd === a.pId) newB.rangeEnd = b.pId; }
+            }
+            setCell(a.dayKey, a.pId, a.grade, newA);
+            setCell(b.dayKey, b.pId, b.grade, newB);
+            // 単元の印も中身と一緒に動かす
+            const keyA = swapCellKey(a.dayKey, a.pId, a.grade);
+            const keyB = swapCellKey(b.dayKey, b.pId, b.grade);
+            if (data.unitFills) {
+                const mA = data.unitFills[keyA];
+                const mB = data.unitFills[keyB];
+                delete data.unitFills[keyA];
+                delete data.unitFills[keyB];
+                if (mB !== undefined) data.unitFills[keyA] = mB;
+                if (mA !== undefined) data.unitFills[keyB] = mA;
+            }
+            localStorage.setItem(getScheduleStorageKey(), JSON.stringify(data));
+            renderScheduleTable();
+            showToast('コマを入れ替えました');
+        }
+
         // ===== 週案への手書き =====
         let handwritingMode = false;
         let hwDrawing = false;
@@ -4849,6 +4980,7 @@
                 const banner = document.getElementById('archiveViewBanner');
                 if (banner && !banner.classList.contains('hidden')) { showToast('アーカイブ表示中は手書きできません'); return; }
                 if (sidePanelOpen && !sidePanelPrintRestore) { showToast('パネルを閉じると手書きできます'); return; }
+                if (swapMode) toggleSwapMode(false);
             }
             setHandwritingMode(!handwritingMode);
         }
@@ -6015,14 +6147,14 @@
                                     const endIdx = gData.rangeEnd ? SUBJECT_SLOT_IDS.indexOf(gData.rangeEnd) : thisIdx;
                                     if (startIdx < thisIdx && thisIdx <= endIdx) {
                                         innerHtml += `
-                                            <div onclick="openSpSubjectModal('${cellId}', '${g}')" class="cursor-pointer text-[10px] p-1 rounded-lg border border-dashed bg-violet-100 text-violet-800 border-violet-300 flex items-center justify-between hover:brightness-95 transition">
+                                            <div data-cell-key="${day.key}|${pRow.id}|${g}" onclick="openSpSubjectModal('${cellId}', '${g}')" class="cursor-pointer text-[10px] p-1 rounded-lg border border-dashed bg-violet-100 text-violet-800 border-violet-300 flex items-center justify-between hover:brightness-95 transition">
                                                 <span class="font-bold shrink-0"><i class="fa-solid fa-star text-violet-400 mr-0.5"></i>[${g}] ${escapeHtml(gData.specialText)}（続き）</span>
                                             </div>
                                         `;
                                     } else {
                                         const rangeLabel = (gData.rangeStart && gData.rangeEnd && gData.rangeEnd !== gData.rangeStart) ? `（${specialShortLabel(gData.rangeStart)}〜${specialShortLabel(gData.rangeEnd)}）` : '';
                                         innerHtml += `
-                                            <div onclick="openSpSubjectModal('${cellId}', '${g}')" class="cursor-pointer text-[11px] p-1 rounded-lg border bg-violet-100 text-violet-950 border-violet-400 flex items-center justify-between shadow-sm hover:brightness-95 transition">
+                                            <div data-cell-key="${day.key}|${pRow.id}|${g}" onclick="openSpSubjectModal('${cellId}', '${g}')" class="cursor-pointer text-[11px] p-1 rounded-lg border bg-violet-100 text-violet-950 border-violet-400 flex items-center justify-between shadow-sm hover:brightness-95 transition">
                                                 <span class="font-extrabold shrink-0"><i class="fa-solid fa-star text-violet-500 mr-0.5"></i>[${g}] ${escapeHtml(gData.specialText)}${rangeLabel}</span>
                                                 <span class="text-[9px] font-bold text-violet-600 ml-1 shrink-0">特別</span>
                                             </div>
@@ -6031,14 +6163,14 @@
                                 } else if (gData.subject) {
                                     const colorClass = getSubjectColorClass(gData.subject);
                                     innerHtml += `
-                                        <div onclick="openSpSubjectModal('${cellId}', '${g}')" class="cursor-pointer text-[11px] p-1 rounded-lg border ${colorClass} flex items-center justify-between shadow-sm hover:brightness-95 transition">
+                                        <div data-cell-key="${day.key}|${pRow.id}|${g}" onclick="openSpSubjectModal('${cellId}', '${g}')" class="cursor-pointer text-[11px] p-1 rounded-lg border ${colorClass} flex items-center justify-between shadow-sm hover:brightness-95 transition">
                                             <span class="font-extrabold shrink-0">[${g}] ${escapeHtml(gData.subject)}</span>
                                             <span class="text-[10px] font-bold opacity-80 ml-1 shrink-0">${gData.hours}時</span>
                                         </div>
                                     `;
                                 } else {
                                     innerHtml += `
-                                        <div onclick="openSpSubjectModal('${cellId}', '${g}')" class="sa-print-empty cursor-pointer text-[10px] text-slate-400 hover:text-slate-600 border border-dashed border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 p-0.5 rounded text-center transition">
+                                        <div data-cell-key="${day.key}|${pRow.id}|${g}" onclick="openSpSubjectModal('${cellId}', '${g}')" class="sa-print-empty cursor-pointer text-[10px] text-slate-400 hover:text-slate-600 border border-dashed border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 p-0.5 rounded text-center transition">
                                             [${g}] 未設定
                                         </div>
                                     `;
@@ -6053,7 +6185,7 @@
                                 td.style.backgroundColor = '#ede9fe';
                                 const spRangeLabel = (cellObj.rangeStart && cellObj.rangeEnd && cellObj.rangeEnd !== cellObj.rangeStart) ? `<div class="text-[10px] font-bold text-violet-600 mt-0.5">${specialShortLabel(cellObj.rangeStart)}〜${specialShortLabel(cellObj.rangeEnd)}</div>` : '';
                                 td.innerHTML = `
-                                    <div onclick="openNormalSubjectModal('${cellId}')" class="cursor-pointer p-2 rounded-xl border bg-violet-100 border-violet-400 text-violet-950 min-h-[64px] ${spSpan > 1 ? 'h-full' : ''} flex flex-col ${spSpan > 1 ? 'justify-center' : 'justify-between'} shadow-sm hover:scale-[1.01] transition-transform">
+                                    <div data-cell-key="${day.key}|${pRow.id}|" onclick="openNormalSubjectModal('${cellId}')" class="cursor-pointer p-2 rounded-xl border bg-violet-100 border-violet-400 text-violet-950 min-h-[64px] ${spSpan > 1 ? 'h-full' : ''} flex flex-col ${spSpan > 1 ? 'justify-center' : 'justify-between'} shadow-sm hover:scale-[1.01] transition-transform">
                                         <div class="flex justify-between items-center font-bold">
                                             <span class="text-sm sm:text-base"><i class="fa-solid fa-star text-violet-500 mr-1"></i>${escapeHtml(cellObj.specialText)}</span>
                                             <span class="text-[10px] bg-white/80 px-1.5 py-0.5 rounded-md border border-violet-300 font-extrabold text-violet-700">特別</span>
@@ -6065,7 +6197,7 @@
                             } else if (cellObj.subject) {
                                 const colorClass = getSubjectColorClass(cellObj.subject);
                                 td.innerHTML = `
-                                    <div onclick="openNormalSubjectModal('${cellId}')" class="cursor-pointer p-2 rounded-xl border ${colorClass} min-h-[64px] flex flex-col justify-between shadow-sm hover:scale-[1.01] transition-transform">
+                                    <div data-cell-key="${day.key}|${pRow.id}|" onclick="openNormalSubjectModal('${cellId}')" class="cursor-pointer p-2 rounded-xl border ${colorClass} min-h-[64px] flex flex-col justify-between shadow-sm hover:scale-[1.01] transition-transform">
                                         <div class="flex justify-between items-center font-bold">
                                             <span class="text-sm sm:text-base">${escapeHtml(cellObj.subject)}</span>
                                             <span class="text-xs bg-white/80 px-1.5 py-0.5 rounded-md border border-black/10 font-extrabold">${cellObj.hours}時</span>
@@ -6076,14 +6208,14 @@
                                 `;
                             } else if (cellObj.content) {
                                 td.innerHTML = `
-                                    <div onclick="openNormalSubjectModal('${cellId}')" class="cursor-pointer p-2 rounded-xl border bg-amber-50/80 border-amber-200 min-h-[64px] shadow-sm hover:scale-[1.01] transition-transform">
+                                    <div data-cell-key="${day.key}|${pRow.id}|" onclick="openNormalSubjectModal('${cellId}')" class="cursor-pointer p-2 rounded-xl border bg-amber-50/80 border-amber-200 min-h-[64px] shadow-sm hover:scale-[1.01] transition-transform">
                                         <p class="text-xs text-slate-700 line-clamp-3 leading-tight">${escapeHtml(cellObj.content)}</p>
                                         ${cellObj.note ? `<p class="text-[11px] text-rose-600 mt-0.5 line-clamp-2 leading-tight">※${escapeHtml(cellObj.note)}</p>` : ''}
                                     </div>
                                 `;
                             } else {
                                 td.innerHTML = `
-                                    <div onclick="openNormalSubjectModal('${cellId}')" class="sa-print-empty cursor-pointer min-h-[64px] border-2 border-dashed border-slate-200 rounded-xl hover:bg-slate-100/80 flex items-center justify-center text-slate-400 hover:text-slate-600 transition">
+                                    <div data-cell-key="${day.key}|${pRow.id}|" onclick="openNormalSubjectModal('${cellId}')" class="sa-print-empty cursor-pointer min-h-[64px] border-2 border-dashed border-slate-200 rounded-xl hover:bg-slate-100/80 flex items-center justify-center text-slate-400 hover:text-slate-600 transition">
                                         <i class="fa-solid fa-plus text-base"></i>
                                     </div>
                                 `;
@@ -6098,6 +6230,7 @@
             });
 
             if (sidePanelOpen) refreshSidePanel();
+            markSwapSelection();
         }
 
         function loadCurrentWeekData() {
@@ -6568,6 +6701,7 @@
         }
 
         function openNormalSubjectModal(cellId) {
+            if (swapMode) { handleSwapCellTap(cellId, ''); return; }
             activeNormalCellId = cellId;
             const [dayKey, pId] = cellId.split('_');
             const data = loadCurrentWeekData();
@@ -6775,6 +6909,7 @@
         }
 
         function openSpSubjectModal(cellId, grade) {
+            if (swapMode) { handleSwapCellTap(cellId, grade); return; }
             activeSpCellId = cellId;
             const [dayKey, pId] = cellId.split('_');
             const data = loadCurrentWeekData();
