@@ -209,6 +209,10 @@
             #scheduleTable textarea {
                 height: auto !important;
             }
+            /* 印刷時だけ、長休み・昼休みなどの入力欄のうすい案内文字（プレースホルダー）を出さない。入力した内容はそのまま印刷され、空欄は空白になる */
+            #scheduleTable textarea::placeholder, #scheduleTable input::placeholder {
+                color: transparent !important;
+            }
             #weekFooter {
                 display: none !important;
             }
@@ -6354,7 +6358,7 @@
                 }
                 const tr = document.createElement('tr');
                 tr.className = "divide-x divide-slate-800 border-b border-slate-800";
-                if (pRow.id.startsWith('other') || pRow.type === 'break') tr.classList.add('no-print-row');
+                if (pRow.id.startsWith('other')) tr.classList.add('no-print-row');
 
                 // Row Header Cell
                 if (pRow.id === 'dismissal') {
