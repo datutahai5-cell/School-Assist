@@ -1185,19 +1185,18 @@
                 <input id="memoTitleInput" type="text" placeholder="タイトル（任意）" class="w-full text-lg font-bold text-slate-800 placeholder-slate-300 border-0 border-b-2 border-transparent focus:border-teal-300 focus:outline-none px-1 py-2 bg-transparent">
                 <textarea id="memoBodyInput" rows="10" placeholder="メモを書く" class="w-full text-sm sm:text-base text-slate-700 placeholder-slate-300 border-0 focus:outline-none px-1 py-1 bg-transparent resize-y"></textarea>
                 <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <label class="text-xs font-bold text-slate-500 flex items-center gap-1.5"><i class="fa-solid fa-calendar-day text-teal-500"></i>日付（任意）</label>
-                    <input id="memoDateInput" type="date" class="text-sm font-bold text-slate-700 border-2 border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-teal-300 bg-white">
-                    <button type="button" onclick="clearMemoDate()" class="text-[11px] font-bold text-slate-400 hover:text-slate-600 underline">外す</button>
-                    <span class="text-[11px] text-slate-400 font-bold">付けると、その日と前の5日間、週案パネル（タスクの下）に出ます</span>
+                    <label class="text-xs font-bold text-slate-500 flex items-center gap-1.5"><i class="fa-solid fa-calendar-day text-teal-500"></i>期間（任意）</label>
+                    <button type="button" onclick="openMemoCalModal()" class="flex items-center gap-2 text-sm font-bold text-slate-700 border-2 border-slate-200 rounded-xl px-3 py-1.5 hover:border-teal-300 hover:bg-teal-50/50 focus:outline-none focus:border-teal-300 bg-white transition"><i class="fa-solid fa-calendar-days text-teal-500"></i><span id="memoDateBtnLabel">日付を選ぶ</span></button>
+                    <button type="button" onclick="clearMemoDates()" class="text-[11px] font-bold text-slate-400 hover:text-slate-600 underline">外す</button>
+                    <span class="text-[11px] text-slate-400 font-bold">付けると、開始日の5日前から終了日まで、週案パネル（タスクの下）に出ます</span>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 pt-1">
+                <div class="pt-1">
                     <label class="text-xs font-bold text-slate-500 flex items-center gap-1.5"><i class="fa-brands fa-google-drive text-teal-500"></i>資料（任意）</label>
-                    <input id="memoDriveUrlInput" type="url" placeholder="Googleドライブのリンク（https://…）" class="flex-1 min-w-[12rem] text-sm text-slate-700 border-2 border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-teal-300 bg-white">
-                    <button type="button" onclick="clearMemoDrive()" class="text-[11px] font-bold text-slate-400 hover:text-slate-600 underline">リンクを外す</button>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <input id="memoDriveNameInput" type="text" placeholder="資料の名前（任意：例 印刷するプリント）" class="flex-1 min-w-[12rem] text-sm text-slate-700 border-2 border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-teal-300 bg-white">
-                    <span class="text-[11px] text-slate-400 font-bold">ドライブでファイルを開いて「リンクをコピー」したURLを貼ってください</span>
+                    <div id="memoDriveRows" class="mt-1.5 space-y-1.5"></div>
+                    <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                        <button type="button" onclick="addMemoDriveRow()" class="text-[11px] font-bold text-teal-600 hover:text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg px-2 py-1 transition">＋ 資料を追加</button>
+                        <span class="text-[11px] text-slate-400 font-bold">ドライブでファイルを開いて「リンクをコピー」したURLを貼ってください</span>
+                    </div>
                 </div>
                 <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
                     <button id="memoSubmitBtn" onclick="submitMemoForm()" class="bg-teal-500 hover:bg-teal-600 text-white font-bold rounded-xl px-5 py-2.5 text-sm shadow transition touch-target">
@@ -2127,6 +2126,35 @@
                 <button id="annualClearBtn" onclick="clearAnnualLink()" class="px-3 bg-white border-2 border-slate-200 hover:bg-slate-50 text-slate-500 py-2.5 rounded-xl font-bold text-xs hidden">消す</button>
             </div>
             <button onclick="closeModal('annual-modal')" class="w-full bg-white border-2 border-slate-200 hover:bg-slate-50 text-slate-600 py-2.5 rounded-xl font-bold text-xs">閉じる</button>
+        </div>
+    </div>
+
+    <div id="memo-cal-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
+        <div class="bg-white rounded-2xl w-full max-w-xs p-4 shadow-2xl space-y-2.5">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <h3 class="font-bold text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-calendar-days text-teal-600"></i>
+                    期間を選ぶ
+                </h3>
+                <button onclick="closeModal('memo-cal-modal')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="flex items-center justify-between">
+                <button type="button" onclick="shiftMemoCalMonth(-1)" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                <span id="memoCalTitle" class="font-bold text-slate-800 text-sm"></span>
+                <button type="button" onclick="shiftMemoCalMonth(1)" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+            </div>
+            <div id="memoCalSelected" class="text-center text-xs font-bold text-teal-700 min-h-[1rem]"></div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
+                <span class="text-red-400">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="text-sky-500">土</span>
+            </div>
+            <div id="memoCalGrid" class="grid grid-cols-7 gap-1"></div>
+            <p class="text-[11px] text-slate-400 font-bold leading-snug">開始日→終了日の順にタップします。1日だけなら、同じ日をタップするか、そのまま決定してください。</p>
+            <div class="flex gap-2">
+                <button type="button" onclick="clearMemoCal()" class="px-3 bg-white border-2 border-slate-200 hover:bg-slate-50 text-slate-500 py-2.5 rounded-xl font-bold text-xs">クリア</button>
+                <button type="button" onclick="confirmMemoCal()" class="flex-1 bg-teal-500 hover:bg-teal-600 text-white py-2.5 rounded-xl font-bold text-xs">決定</button>
+            </div>
         </div>
     </div>
 
@@ -4152,7 +4180,7 @@
                 + (m.body ? (m.title ? '<div class="text-sm text-slate-700 whitespace-pre-wrap break-words leading-relaxed mt-1">' + escapeHtml(m.body) + '</div>' : '<div class="font-bold text-slate-800 whitespace-pre-wrap break-words handwriting-title text-lg leading-snug">' + escapeHtml(m.body) + '</div>') : '')
                 + memoDriveChipHtml(m)
                 + '<div class="flex items-center justify-between mt-3">'
-                 + '<span class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-500">' + memoDateLabel(m.updatedAt) + '</span>' + (m.date ? '<span class="text-[11px] font-bold text-teal-700 bg-white/70 rounded-md px-1.5 py-0.5"><i class="fa-solid fa-calendar-day"></i> ' + memoDateChipLabel(m.date) + '</span>' : '') + '</span>'
+                 + '<span class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-500">' + memoDateLabel(m.updatedAt) + '</span>' + (m.date ? '<span class="text-[11px] font-bold text-teal-700 bg-white/70 rounded-md px-1.5 py-0.5"><i class="fa-solid fa-calendar-day"></i> ' + memoRangeChipLabel(m) + '</span>' : '') + '</span>'
                 + '<span class="flex gap-1.5">'
                 + '<button type="button" onclick="toggleMemoPin(\'' + m.id + '\')" title="' + (m.pinned ? 'ピン留めを外す' : 'ピン留めする') + '" class="w-7 h-7 flex items-center justify-center rounded-lg ' + (m.pinned ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-white/60 hover:bg-white text-slate-400 hover:text-red-500') + ' text-xs transition shadow-sm"><i class="fa-solid fa-thumbtack"></i></button>'
                 + '<button type="button" onclick="editMemo(\'' + m.id + '\')" title="編集" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white/60 hover:bg-white text-slate-600 text-xs transition shadow-sm"><i class="fa-solid fa-pen"></i></button>'
@@ -4169,7 +4197,7 @@
                 + (m.body ? (m.title ? '<div class="text-sm text-slate-700 whitespace-pre-wrap break-words leading-relaxed mt-1">' + escapeHtml(m.body) + '</div>' : '<div class="font-bold text-slate-800 whitespace-pre-wrap break-words handwriting-title text-lg leading-snug">' + escapeHtml(m.body) + '</div>') : '')
                 + memoDriveChipHtml(m)
                 + '<div class="flex items-center justify-between mt-3">'
-                 + '<span class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-500">' + memoDateLabel(m.updatedAt) + '</span>' + (m.date ? '<span class="text-[11px] font-bold text-teal-700 bg-white/70 rounded-md px-1.5 py-0.5"><i class="fa-solid fa-calendar-day"></i> ' + memoDateChipLabel(m.date) + '</span>' : '') + '</span>'
+                 + '<span class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-500">' + memoDateLabel(m.updatedAt) + '</span>' + (m.date ? '<span class="text-[11px] font-bold text-teal-700 bg-white/70 rounded-md px-1.5 py-0.5"><i class="fa-solid fa-calendar-day"></i> ' + memoRangeChipLabel(m) + '</span>' : '') + '</span>'
                 + '<span class="flex gap-1.5">'
                 + '<button type="button" onclick="toggleMemoPin(\'' + m.id + '\')" title="ピン留めする" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white/60 hover:bg-white text-slate-400 hover:text-red-500 text-xs transition shadow-sm"><i class="fa-solid fa-thumbtack"></i></button>'
                 + '<button type="button" onclick="editMemo(\'' + m.id + '\')" title="編集" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white/60 hover:bg-white text-slate-600 text-xs transition shadow-sm"><i class="fa-solid fa-pen"></i></button>'
@@ -4183,20 +4211,115 @@
             const d = new Date(parts[0], parts[1] - 1, parts[2]);
             return (d.getMonth() + 1) + '/' + d.getDate() + '（' + ['日', '月', '火', '水', '木', '金', '土'][d.getDay()] + '）';
         }
-        function clearMemoDate() {
-            const el = document.getElementById('memoDateInput');
-            if (el) el.value = '';
+        // メモの資料は複数件（driveLinks）。旧形式の driveLink（1件）も読み出せるようにする
+        function memoDriveLinks(m) {
+            const arr = [];
+            if (m && Array.isArray(m.driveLinks)) m.driveLinks.forEach(l => { if (l && l.url) arr.push({ url: l.url, name: l.name || '' }); });
+            if (!arr.length && m && m.driveLink && m.driveLink.url) arr.push({ url: m.driveLink.url, name: m.driveLink.name || '' });
+            return arr;
         }
-        function clearMemoDrive() {
-            const u = document.getElementById('memoDriveUrlInput');
-            if (u) u.value = '';
-            const n = document.getElementById('memoDriveNameInput');
-            if (n) n.value = '';
+        // メモの期間：開始は date、終了は dateEnd（なければ date と同じ）
+        function memoStartKey(m) { return (m && m.date) || ''; }
+        function memoEndKey(m) { return (m && (m.dateEnd || m.date)) || ''; }
+        function memoRangeChipLabel(m) {
+            const s = memoStartKey(m), e = memoEndKey(m);
+            if (!s) return '';
+            if (!e || e === s) return memoDateChipLabel(s);
+            return memoDateChipLabel(s) + '〜' + memoDateChipLabel(e);
         }
         function memoDriveChipHtml(m) {
-            if (!m.driveLink || !m.driveLink.url) return '';
-            return '<div class="mt-2"><a href="' + escapeHtml(m.driveLink.url) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-bold bg-white/70 hover:bg-white text-emerald-700 rounded-md px-2 py-1 transition shadow-sm"><i class="fa-brands fa-google-drive"></i>' + escapeHtml(m.driveLink.name || 'ドライブの資料') + '</a></div>';
+            const links = memoDriveLinks(m);
+            if (!links.length) return '';
+            return '<div class="mt-2 flex flex-wrap gap-1.5">' + links.map(l => '<a href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-bold bg-white/70 hover:bg-white text-emerald-700 rounded-md px-2 py-1 transition shadow-sm"><i class="fa-brands fa-google-drive"></i>' + escapeHtml(l.name || 'ドライブの資料') + '</a>').join('') + '</div>';
         }
+        // ===== メモフォーム：資料の複数行 =====
+        function memoDriveRowHtml(link) {
+            return '<div class="memo-drive-row flex items-center gap-1.5">'
+                + '<input type="text" class="memo-drive-name w-28 sm:w-40 shrink-0 text-xs text-slate-700 border-2 border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:border-teal-300 bg-white" placeholder="名前（任意）" value="' + escapeHtml(link ? (link.name || '') : '') + '">'
+                + '<input type="url" class="memo-drive-url flex-1 min-w-0 text-xs text-slate-700 border-2 border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:border-teal-300 bg-white" placeholder="Googleドライブのリンク（https://…）" value="' + escapeHtml(link ? (link.url || '') : '') + '">'
+                + '<button type="button" onclick="removeMemoDriveRow(this)" title="この資料を外す" class="w-7 h-7 shrink-0 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs transition"><i class="fa-solid fa-xmark"></i></button>'
+                + '</div>';
+        }
+        function renderMemoDriveRows(links) {
+            const box = document.getElementById('memoDriveRows');
+            if (!box) return;
+            const list = (links && links.length) ? links : [null];
+            box.innerHTML = list.map(memoDriveRowHtml).join('');
+        }
+        function addMemoDriveRow() {
+            const box = document.getElementById('memoDriveRows');
+            if (box) box.insertAdjacentHTML('beforeend', memoDriveRowHtml(null));
+        }
+        function removeMemoDriveRow(btn) {
+            const row = btn.closest('.memo-drive-row');
+            if (row) row.remove();
+            const box = document.getElementById('memoDriveRows');
+            if (box && !box.children.length) addMemoDriveRow();
+        }
+        function collectMemoDriveLinks() {
+            const out = [];
+            document.querySelectorAll('#memoDriveRows .memo-drive-row').forEach(r => {
+                const u = r.querySelector('.memo-drive-url').value.trim();
+                const n = r.querySelector('.memo-drive-name').value.trim();
+                if (u) out.push({ url: u, name: n });
+            });
+            return out;
+        }
+        // ===== メモフォーム：期間カレンダー =====
+        let memoFormStart = '';
+        let memoFormEnd = '';
+        let memoCalCursor = null;
+        let memoCalPicking = 0;
+        function memoKeyOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+        function parseMemoKey(k) { const p = String(k || '').split('-').map(Number); return (p.length === 3 && p[0]) ? new Date(p[0], p[1] - 1, p[2]) : null; }
+        function refreshMemoDateBtn() {
+            const label = document.getElementById('memoDateBtnLabel');
+            if (!label) return;
+            if (!memoFormStart) label.textContent = '日付を選ぶ';
+            else if (!memoFormEnd || memoFormEnd === memoFormStart) label.textContent = memoDateChipLabel(memoFormStart);
+            else label.textContent = memoDateChipLabel(memoFormStart) + '〜' + memoDateChipLabel(memoFormEnd);
+        }
+        function clearMemoDates() { memoFormStart = ''; memoFormEnd = ''; refreshMemoDateBtn(); }
+        function openMemoCalModal() {
+            const base = parseMemoKey(memoFormStart) || new Date();
+            memoCalCursor = new Date(base.getFullYear(), base.getMonth(), 1);
+            memoCalPicking = 0;
+            renderMemoCal();
+            openModal('memo-cal-modal');
+        }
+        function shiftMemoCalMonth(n) { if (memoCalCursor) { memoCalCursor.setMonth(memoCalCursor.getMonth() + n); renderMemoCal(); } }
+        function renderMemoCal() {
+            const title = document.getElementById('memoCalTitle');
+            const sel = document.getElementById('memoCalSelected');
+            const grid = document.getElementById('memoCalGrid');
+            if (!title || !grid || !memoCalCursor) return;
+            title.textContent = memoCalCursor.getFullYear() + '年' + (memoCalCursor.getMonth() + 1) + '月';
+            if (sel) sel.textContent = !memoFormStart ? '開始日を選んでください' : ((memoFormEnd && memoFormEnd !== memoFormStart) ? memoDateChipLabel(memoFormStart) + ' 〜 ' + memoDateChipLabel(memoFormEnd) : memoDateChipLabel(memoFormStart) + (memoCalPicking ? '（終了日を選んでください）' : ''));
+            const y = memoCalCursor.getFullYear(), mo = memoCalCursor.getMonth();
+            const firstDow = new Date(y, mo, 1).getDay();
+            const days = new Date(y, mo + 1, 0).getDate();
+            const todayKey = memoKeyOf(new Date());
+            let html = '';
+            for (let i = 0; i < firstDow; i++) html += '<span></span>';
+            for (let d = 1; d <= days; d++) {
+                const key = memoKeyOf(new Date(y, mo, d));
+                let cls = 'bg-slate-50 hover:bg-teal-50 text-slate-700';
+                if (memoFormStart && key === memoFormStart) cls = 'bg-teal-500 text-white font-bold';
+                else if (memoFormEnd && key === memoFormEnd) cls = 'bg-teal-500 text-white font-bold';
+                else if (memoFormStart && memoFormEnd && key > memoFormStart && key < memoFormEnd) cls = 'bg-teal-100 text-teal-800';
+                if (key === todayKey) cls += ' ring-1 ring-teal-400';
+                html += '<button type="button" onclick="tapMemoCalDay(\'' + key + '\')" class="h-8 rounded-lg text-xs transition ' + cls + '">' + d + '</button>';
+            }
+            grid.innerHTML = html;
+        }
+        function tapMemoCalDay(key) {
+            if (memoCalPicking === 0 || !memoFormStart) { memoFormStart = key; memoFormEnd = key; memoCalPicking = 1; }
+            else if (key < memoFormStart) { memoFormEnd = memoFormStart; memoFormStart = key; memoCalPicking = 0; }
+            else { memoFormEnd = key; memoCalPicking = 0; }
+            renderMemoCal();
+        }
+        function clearMemoCal() { memoFormStart = ''; memoFormEnd = ''; memoCalPicking = 0; renderMemoCal(); refreshMemoDateBtn(); }
+        function confirmMemoCal() { refreshMemoDateBtn(); closeModal('memo-cal-modal'); }
         function closeMemoFormToList() {
             if (memoFormReturnToDetail) { memoFormReturnToDetail = false; showDetailView(); }
             else showMemosView();
@@ -4207,9 +4330,10 @@
             if (titleEl) titleEl.value = '';
             const bodyEl = document.getElementById('memoBodyInput');
             if (bodyEl) bodyEl.value = '';
-            const dateEl = document.getElementById('memoDateInput');
-            if (dateEl) dateEl.value = '';
-            clearMemoDrive();
+            memoFormStart = '';
+            memoFormEnd = '';
+            refreshMemoDateBtn();
+            renderMemoDriveRows([]);
             const formTitle = document.getElementById('memoFormTitle');
             if (formTitle) formTitle.innerHTML = '<i class="fa-solid fa-plus text-teal-500"></i> メモを追加';
             const submitBtn = document.getElementById('memoSubmitBtn');
@@ -4230,21 +4354,18 @@
             const title = document.getElementById('memoTitleInput').value.trim();
             const body = document.getElementById('memoBodyInput').value.trim();
             if (!title && !body) { showToast('メモの内容を入力してください'); return; }
-            const dateEl = document.getElementById('memoDateInput');
-            const date = dateEl ? (dateEl.value || '') : '';
-            const driveUrlEl = document.getElementById('memoDriveUrlInput');
-            const driveNameEl = document.getElementById('memoDriveNameInput');
-            const driveUrl = driveUrlEl ? driveUrlEl.value.trim() : '';
-            const driveName = driveNameEl ? driveNameEl.value.trim() : '';
-            if (driveUrl && !/^https?:\/\//i.test(driveUrl)) { showToast('ドライブのリンクは https:// から始まるURLを入力してください'); return; }
-            const driveLink = driveUrl ? { url: driveUrl, name: driveName } : null;
+            const date = memoFormStart || '';
+            const dateEnd = (memoFormEnd && memoFormEnd !== memoFormStart) ? memoFormEnd : '';
+            const driveLinks = collectMemoDriveLinks();
+            for (const l of driveLinks) { if (!/^https?:\/\//i.test(l.url)) { showToast('ドライブのリンクは https:// から始まるURLを入力してください'); return; } }
+            const driveLink = driveLinks.length ? driveLinks[0] : null;
             const now = Date.now();
             let wasEdit = false;
             if (memoEditId) {
                 const m = schoolMemos.find(x => x.id === memoEditId);
-                if (m) { m.title = title; m.body = body; m.date = date; m.driveLink = driveLink; m.updatedAt = now; wasEdit = true; }
+                if (m) { m.title = title; m.body = body; m.date = date; m.dateEnd = dateEnd; m.driveLink = driveLink; m.driveLinks = driveLinks; m.updatedAt = now; wasEdit = true; }
             } else {
-                schoolMemos.push({ id: 'm' + now.toString(36) + Math.random().toString(36).slice(2, 5), title: title, body: body, date: date, driveLink: driveLink, createdAt: now, updatedAt: now });
+                schoolMemos.push({ id: 'm' + now.toString(36) + Math.random().toString(36).slice(2, 5), title: title, body: body, date: date, dateEnd: dateEnd, driveLink: driveLink, driveLinks: driveLinks, createdAt: now, updatedAt: now });
             }
             saveMemos();
             resetMemoForm();
@@ -4257,12 +4378,10 @@
             memoEditId = id;
             document.getElementById('memoTitleInput').value = m.title || '';
             document.getElementById('memoBodyInput').value = m.body || '';
-            const dateEl = document.getElementById('memoDateInput');
-            if (dateEl) dateEl.value = m.date || '';
-            const driveUrlEl = document.getElementById('memoDriveUrlInput');
-            if (driveUrlEl) driveUrlEl.value = m.driveLink ? (m.driveLink.url || '') : '';
-            const driveNameEl = document.getElementById('memoDriveNameInput');
-            if (driveNameEl) driveNameEl.value = m.driveLink ? (m.driveLink.name || '') : '';
+            memoFormStart = m.date || '';
+            memoFormEnd = memoEndKey(m);
+            refreshMemoDateBtn();
+            renderMemoDriveRows(memoDriveLinks(m));
             const formTitle = document.getElementById('memoFormTitle');
             if (formTitle) formTitle.innerHTML = '<i class="fa-solid fa-pen text-teal-500"></i> メモを編集';
             const submitBtn = document.getElementById('memoSubmitBtn');
@@ -6765,17 +6884,18 @@
             return html + '</div>';
         }
 
-        function sideMemoRowHtml(m, daysLeft) {
+        function sideMemoRowHtml(m, statusText) {
             const st = memoNoteStyle(m);
             const label = (m.title || '').trim() || (m.body || '').split('\n')[0] || '（無題）';
+            const links = memoDriveLinks(m);
             return '<div class="w-full rounded-xl px-3 py-2 shadow-sm border border-black/5 transition hover:brightness-95" style="background:' + st.color + '">'
                 + '<button type="button" onclick="editMemoFromSidePanel(\'' + m.id + '\')" class="w-full text-left block">'
                 + '<span class="flex items-start gap-1.5"><i class="fa-solid fa-pen-to-square text-teal-600 text-[11px] mt-0.5 shrink-0"></i><span class="flex-1 min-w-0">'
                 + '<span class="block text-xs font-bold text-slate-800 break-words leading-snug">' + escapeHtml(label) + '</span>'
                 + ((m.title || '').trim() && (m.body || '').trim() ? '<span class="block text-[11px] text-slate-600 break-words leading-snug mt-0.5">' + escapeHtml(m.body) + '</span>' : '')
-                + '<span class="block text-[10px] font-bold text-teal-700 mt-1"><i class="fa-solid fa-calendar-day"></i> ' + memoDateChipLabel(m.date) + (daysLeft > 0 ? 'まで あと' + daysLeft + '日' : '（当日）') + '</span>'
+                + '<span class="block text-[10px] font-bold text-teal-700 mt-1"><i class="fa-solid fa-calendar-day"></i> ' + memoRangeChipLabel(m) + statusText + '</span>'
                 + '</span></span></button>'
-                + ((m.driveLink && m.driveLink.url) ? '<a href="' + escapeHtml(m.driveLink.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="ドライブの資料を開く" class="mt-1.5 inline-flex items-center justify-center bg-emerald-500 text-white rounded-full px-3 py-1.5 hover:bg-emerald-600 transition shadow-sm"><i class="fa-brands fa-google-drive text-xs"></i></a>' : '')
+                + (links.length ? '<span class="flex flex-wrap gap-1.5 mt-1.5">' + links.map(l => '<a href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="ドライブの資料を開く" class="inline-flex items-center justify-center bg-emerald-500 text-white rounded-full px-3 py-1.5 hover:bg-emerald-600 transition shadow-sm"><i class="fa-brands fa-google-drive text-xs"></i></a>').join('') + '</span>' : '')
                 + '</div>';
         }
         function renderSidePanelMemos() {
@@ -6785,14 +6905,22 @@
             const f = sidePanelFocusDate();
             const focus = new Date(f.date.getFullYear(), f.date.getMonth(), f.date.getDate());
             const items = schoolMemos.map(m => {
-                if (!m.date) return null;
-                const p = String(m.date).split('-').map(Number);
-                if (p.length !== 3 || !p[0]) return null;
-                const diff = Math.round((new Date(p[0], p[1] - 1, p[2]) - focus) / 86400000);
-                return (diff >= 0 && diff <= 5) ? { m: m, diff: diff } : null;
+                const s = memoStartKey(m), e = memoEndKey(m);
+                if (!s) return null;
+                const sd = parseMemoKey(s), ed = parseMemoKey(e);
+                if (!sd || !ed) return null;
+                const untilStart = Math.round((sd - focus) / 86400000);
+                const untilEnd = Math.round((ed - focus) / 86400000);
+                if (!(untilStart <= 5 && untilEnd >= 0)) return null;
+                let status;
+                if (untilStart > 0) status = 'まで あと' + untilStart + '日';
+                else if (s === e) status = '（当日）';
+                else if (untilEnd === 0) status = '（最終日）';
+                else status = '（期間中）';
+                return { m: m, status: status };
             }).filter(Boolean).sort((a, b) => (a.m.date < b.m.date ? -1 : a.m.date > b.m.date ? 1 : (a.m.createdAt || 0) - (b.m.createdAt || 0)));
             sec.classList.toggle('hidden', !items.length);
-            list.innerHTML = items.map(x => sideMemoRowHtml(x.m, x.diff)).join('');
+            list.innerHTML = items.map(x => sideMemoRowHtml(x.m, x.status)).join('');
         }
         function editMemoFromSidePanel(id) {
             memoReturnView = 'detail';
@@ -8033,16 +8161,22 @@
             let memoHtml = '';
             try {
                 loadMemos();
-                const near = (schoolMemos || []).filter(m => m && m.date && homeDaysDiff(todayKey, m.date) >= 0 && homeDaysDiff(todayKey, m.date) <= 5)
+                const near = (schoolMemos || []).filter(m => m && m.date && homeDaysDiff(todayKey, memoStartKey(m)) <= 5 && homeDaysDiff(todayKey, memoEndKey(m)) >= 0)
                     .sort((a, b) => a.date === b.date ? (a.createdAt || 0) - (b.createdAt || 0) : (a.date < b.date ? -1 : 1));
                 if (near.length) {
                     memoHtml = near.slice(0, 3).map(m => {
-                        const d = homeDaysDiff(todayKey, m.date);
+                        const s = memoStartKey(m), e = memoEndKey(m);
+                        const d = homeDaysDiff(todayKey, s);
                         const st = memoNoteStyle(m);
                         const label = (m.title || '').trim() || (m.body || '').trim().split('\n')[0] || '（無題）';
+                        let when;
+                        if (s === e) when = homeDayLabel(s) + 'まで' + (d === 0 ? '（当日）' : ' あと' + d + '日');
+                        else if (d > 0) when = memoRangeChipLabel(m) + ' 開始まで あと' + d + '日';
+                        else if (homeDaysDiff(todayKey, e) === 0) when = memoRangeChipLabel(m) + '（最終日）';
+                        else when = memoRangeChipLabel(m) + '（期間中）';
                         return '<div class="rounded-[10px] px-3 py-2 mb-1.5" style="background:' + st.color + '">' +
                             '<div class="text-[15px] font-bold text-slate-800 leading-snug">' + escapeHtml(label) + '</div>' +
-                            '<div class="text-[11px] font-semibold text-slate-600 mt-0.5">' + homeDayLabel(m.date) + 'まで' + (d === 0 ? '（当日）' : ' あと' + d + '日') + '</div></div>';
+                            '<div class="text-[11px] font-semibold text-slate-600 mt-0.5">' + when + '</div></div>';
                     }).join('');
                 }
             } catch (e) {}
