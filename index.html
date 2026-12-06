@@ -1345,9 +1345,10 @@
                     <!-- Footer: 持ち物＆連絡 / 今週の一言 -->
                     <div id="weekFooter" class="flex w-full border-2 border-t-0 border-slate-800 text-xs md:text-sm bg-white">
                         <div class="footer-label bg-slate-100" style="width:6%;">持ち物＆連絡</div>
-                        <div class="border-l border-slate-800 footer-cell" style="width:43%;">
+                        <div class="border-l border-slate-800 footer-cell relative" style="width:43%;">
                             <textarea id="bringNotesInput" rows="4" onkeydown="bringNotesKeydown(event)" oninput="bringNotesInput(event)" placeholder="・持ち物や連絡事項を入力" class="w-full h-full resize-none focus:outline-none focus:bg-amber-50/50 bg-transparent p-2 leading-relaxed block"></textarea>
                             <div id="bringNotesPrint" class="footer-print-text"></div>
+                            <button type="button" onclick="openItemSuggestModal()" class="no-print absolute bottom-1 right-1 text-[10px] font-bold bg-amber-500 hover:bg-amber-600 text-white rounded-full px-2 py-1 shadow transition z-10"><i class="fa-solid fa-bag-shopping"></i> 持ち物候補</button>
                         </div>
                         <div class="footer-label bg-slate-100 border-l border-slate-800" style="width:6%;">今週の一言</div>
                         <div class="border-l border-slate-800 p-1 footer-cell" style="width:45%;">
@@ -2031,6 +2032,35 @@
 
     <!-- Confirm Archive Modal -->
     <!-- Modal: Theme Color -->
+    <!-- 持ち物候補モーダル -->
+    <div id="item-suggest-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="flex items-center gap-2 px-5 py-3.5 bg-amber-500 text-white">
+                <h3 class="font-black text-lg flex items-center gap-2"><i class="fa-solid fa-bag-shopping"></i>持ち物候補</h3>
+                <span class="text-xs font-bold bg-white/25 rounded-full px-2 py-0.5">この週の時間割から</span>
+                <button type="button" onclick="toggleItemMapEditor()" class="ml-auto text-xs font-bold bg-white/20 hover:bg-white/30 rounded-lg px-2.5 py-1.5 transition"><i class="fa-solid fa-pen"></i> 対応表を編集</button>
+                <button type="button" onclick="closeModal('item-suggest-modal')" class="w-8 h-8 flex items-center justify-center rounded-lg bg-white/20 hover:bg-white/30 transition font-bold shrink-0">✕</button>
+            </div>
+            <div class="p-4 overflow-y-auto">
+                <div id="itemSuggestBody"></div>
+                <div id="itemMapEditor" class="hidden mt-4 border-t-2 border-dashed border-slate-200 pt-3">
+                    <p class="text-xs font-bold text-slate-500 mb-2">教科ごとの持ち物（「、」で区切って入力。空にすると候補から外れます）</p>
+                    <div id="itemMapRows" class="space-y-2"></div>
+                    <div class="flex items-center gap-2 mt-3">
+                        <select id="itemMapAddSubject" class="border-2 border-slate-300 rounded-lg px-2 py-1.5 text-sm font-bold"></select>
+                        <button type="button" onclick="addItemMapRow()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg px-2.5 py-2 transition">＋ 教科を追加</button>
+                        <button type="button" onclick="saveItemMapEditor()" class="ml-auto text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white rounded-lg px-4 py-2 transition">対応表を保存</button>
+                    </div>
+                </div>
+            </div>
+            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center gap-2">
+                <span class="text-[11px] text-slate-400 font-bold">チップをタップで あり／なし を切り替え</span>
+                <button type="button" onclick="closeModal('item-suggest-modal')" class="ml-auto font-bold text-slate-500 px-3 py-2">キャンセル</button>
+                <button type="button" onclick="applyItemSuggestions()" class="font-bold bg-amber-500 hover:bg-amber-600 text-white rounded-xl px-4 py-2 shadow transition">選んだ持ち物を追記</button>
+            </div>
+        </div>
+    </div>
+
     <div id="theme-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
         <div class="bg-white rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-3">
             <div class="flex justify-between items-center border-b border-slate-100 pb-2">
@@ -5539,8 +5569,13 @@
                     const oninput = (f.key === 'homework')
                         ? 'renrakuHwManual[\'' + t.id + '\']=true; saveRenrakuEntry()'
                         : 'saveRenrakuEntry()';
+                    let chips = '';
+                    if (f.key === 'mochimono') {
+                        const cands = itemCandidatesForDate(dateKey, t.label);
+                        if (cands.length) chips = '<div class="flex flex-wrap gap-1 mt-1.5">' + cands.map(it => '<button type="button" data-item="' + renrakuEsc(it) + '" onclick="addRenrakuItem(\'' + t.id + '\', this)" class="text-[11px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 rounded-full px-2 py-0.5 transition">＋ ' + renrakuEsc(it) + '</button>').join('') + '</div>';
+                    }
                     html += '<div><label class="block text-sm font-bold text-slate-600 mb-1">' + f.label + '</label>' +
-                        '<textarea id="rk-' + t.id + '-' + f.key + '" rows="2" placeholder="' + f.ph + '" oninput="' + oninput + '" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-800 focus:outline-none focus:border-orange-400">' + renrakuEsc(v) + '</textarea></div>';
+                        '<textarea id="rk-' + t.id + '-' + f.key + '" rows="2" placeholder="' + f.ph + '" oninput="' + oninput + '" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-800 focus:outline-none focus:border-orange-400">' + renrakuEsc(v) + '</textarea>' + chips + '</div>';
                 });
                 html += '</div>';
                 section.innerHTML = html;
@@ -6703,6 +6738,144 @@
             fitTextareaFont(e.target);
             saveCurrentWeekData();
             syncFooterPrintText();
+        }
+
+        // ===== 持ち物候補（教科→持ち物の対応表から自動で候補を出す） =====
+        const SUBJECT_ITEMS_KEY = 'edu_subject_items';
+        const DEFAULT_SUBJECT_ITEMS = { '体育': ['体操服', '赤白帽', '汗ふきタオル'], '音楽': ['リコーダー', '歌集'], '図工': ['道具箱', 'クレヨン'], '書写': ['習字セット'] };
+        let subjectItemsMap = null;
+        function loadSubjectItems() {
+            if (subjectItemsMap) return subjectItemsMap;
+            try { const o = JSON.parse(localStorage.getItem(SUBJECT_ITEMS_KEY) || 'null'); if (o && typeof o === 'object' && !Array.isArray(o)) { subjectItemsMap = o; return o; } } catch (e) {}
+            subjectItemsMap = JSON.parse(JSON.stringify(DEFAULT_SUBJECT_ITEMS));
+            return subjectItemsMap;
+        }
+        function saveSubjectItems() { try { localStorage.setItem(SUBJECT_ITEMS_KEY, JSON.stringify(subjectItemsMap || {})); } catch (e) {} }
+        function subjectsForDateKey(dateKey, gradeLabel) {
+            try {
+                const d = new Date(dateKey + 'T00:00:00');
+                const monday = getMonday(d);
+                const raw = localStorage.getItem(getScheduleStorageKeyForDate(monday));
+                if (!raw) return [];
+                const wk = JSON.parse(raw);
+                const dayKey = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][(d.getDay() + 6) % 7];
+                const day = wk && wk[dayKey];
+                if (!day) return [];
+                const isSp = checkIsSpecialSupportMode();
+                let grades = [null];
+                if (isSp) {
+                    const all = [...activeSpGrades].sort();
+                    if (gradeLabel) {
+                        const norm = s => String(s).replace(/生/g, '');
+                        const hit = all.filter(g => norm(g) === norm(gradeLabel));
+                        grades = hit.length ? hit : all;
+                    } else grades = all;
+                }
+                const out = []; const seen = new Set();
+                ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].forEach(pid => {
+                    grades.forEach(g => {
+                        const c0 = day[pid]; if (!c0) return;
+                        const c = isSp ? c0[g] : c0;
+                        if (!c || c.special) return;
+                        const s = c.subject;
+                        if (s && !seen.has(s)) { seen.add(s); out.push(s); }
+                    });
+                });
+                return out;
+            } catch (e) { return []; }
+        }
+        function itemCandidatesForDate(dateKey, gradeLabel) {
+            const map = loadSubjectItems();
+            const out = []; const seen = new Set();
+            subjectsForDateKey(dateKey, gradeLabel).forEach(s => {
+                (map[s] || []).forEach(it => { if (it && !seen.has(it)) { seen.add(it); out.push(it); } });
+            });
+            return out;
+        }
+        function addRenrakuItem(targetId, btn) {
+            const item = btn.getAttribute('data-item');
+            const ta = document.getElementById('rk-' + targetId + '-mochimono');
+            if (!ta || !item) return;
+            const lines = ta.value.split('\n').map(s => s.trim()).filter(Boolean);
+            if (lines.includes(item)) { showToast('すでに入っています'); return; }
+            lines.push(item);
+            ta.value = lines.join('\n');
+            saveRenrakuEntry();
+            showToast('持ち物に「' + item + '」を追加しました');
+        }
+        function openItemSuggestModal() { renderItemSuggest(); openModal('item-suggest-modal'); }
+        function renderItemSuggest() {
+            const body = document.getElementById('itemSuggestBody');
+            if (!body) return;
+            const dayKeys = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const labels = ['月', '火', '水', '木', '金', '土', '日'];
+            let html = ''; let any = false;
+            dayKeys.forEach((dk, i) => {
+                const d = new Date(currentMonday); d.setDate(d.getDate() + i);
+                const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                const cands = itemCandidatesForDate(key, null);
+                if (!cands.length) return;
+                any = true;
+                html += '<div class="mb-3"><div class="text-sm font-black text-slate-600 mb-1.5">' + labels[i] + '曜（' + (d.getMonth() + 1) + '/' + d.getDate() + '）</div><div class="flex flex-wrap gap-1.5">' +
+                    cands.map(it => '<button type="button" data-day="' + labels[i] + '" data-item="' + escapeHtml(it) + '" onclick="toggleItemSuggestChip(this)" class="sa-item-chip text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-full px-2.5 py-1 transition">' + escapeHtml(it) + '</button>').join('') + '</div></div>';
+            });
+            body.innerHTML = any ? html : '<p class="font-bold text-slate-400">この週の時間割からは、持ち物の候補がありませんでした。対応表に教科を足すと出てきます。</p>';
+        }
+        function toggleItemSuggestChip(btn) { btn.classList.toggle('sa-item-off'); btn.classList.toggle('opacity-40'); btn.classList.toggle('line-through'); }
+        function applyItemSuggestions() {
+            const chips = document.querySelectorAll('#itemSuggestBody .sa-item-chip:not(.sa-item-off)');
+            const byDay = {}; const order = [];
+            chips.forEach(ch => {
+                const day = ch.getAttribute('data-day'); const item = ch.getAttribute('data-item');
+                if (!byDay[day]) { byDay[day] = []; order.push(day); }
+                if (!byDay[day].includes(item)) byDay[day].push(item);
+            });
+            if (!order.length) { showToast('選ばれている持ち物がありません'); return; }
+            const lines = order.map(day => '（' + day + '）' + byDay[day].join('、'));
+            const ta = document.getElementById('bringNotesInput');
+            if (!ta) return;
+            const existing = ta.value.split('\n').map(s => s.trim().replace(/^・/, '')).filter(Boolean);
+            const added = lines.filter(l => !existing.includes(l));
+            if (!added.length) { showToast('すでに持ち物欄に入っています'); closeModal('item-suggest-modal'); return; }
+            const base = ta.value.replace(/\s+$/, '');
+            ta.value = (base ? base + '\n' : '') + added.map(l => '・' + l).join('\n');
+            bringNotesInput({ target: ta });
+            closeModal('item-suggest-modal');
+            showToast('持ち物を追記しました');
+        }
+        function toggleItemMapEditor() {
+            const ed = document.getElementById('itemMapEditor');
+            if (!ed) return;
+            ed.classList.toggle('hidden');
+            if (!ed.classList.contains('hidden')) renderItemMapEditor();
+        }
+        function renderItemMapEditor() {
+            const map = loadSubjectItems();
+            const rows = document.getElementById('itemMapRows');
+            const names = Object.keys(map);
+            rows.innerHTML = names.length ? names.map(s => '<div class="flex items-center gap-2"><span class="w-14 shrink-0 text-sm font-black text-slate-600">' + escapeHtml(s) + '</span><input type="text" data-subject="' + escapeHtml(s) + '" value="' + escapeHtml((map[s] || []).join('、')) + '" class="flex-1 border-2 border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold" placeholder="例：体操服、赤白帽"></div>').join('') : '<p class="text-xs font-bold text-slate-400">まだ登録がありません。下から教科を追加してください。</p>';
+            const sel = document.getElementById('itemMapAddSubject');
+            if (sel) sel.innerHTML = SUBJECTS.filter(s => s.name && !names.includes(s.name)).map(s => '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + '</option>').join('');
+        }
+        function addItemMapRow() {
+            const sel = document.getElementById('itemMapAddSubject');
+            if (!sel || !sel.value) return;
+            const map = loadSubjectItems();
+            if (!map[sel.value]) map[sel.value] = [];
+            renderItemMapEditor();
+            const inp = document.querySelector('#itemMapRows input[data-subject="' + sel.value + '"]');
+            if (inp) inp.focus();
+        }
+        function saveItemMapEditor() {
+            const next = {};
+            document.querySelectorAll('#itemMapRows input[data-subject]').forEach(inp => {
+                const items = inp.value.split(/[、,，]/).map(s => s.trim()).filter(Boolean);
+                if (items.length) next[inp.getAttribute('data-subject')] = [...new Set(items)];
+            });
+            subjectItemsMap = next;
+            saveSubjectItems();
+            renderItemSuggest();
+            showToast('対応表を保存しました');
         }
 
         function clearCurrentWeekSchedule() {
