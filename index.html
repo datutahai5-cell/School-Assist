@@ -686,21 +686,21 @@
                     <i class="fa-solid fa-book-open text-emerald-600"></i>
                     School Assist
                 </h1>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="showTasksView()" class="bg-indigo-500 hover:bg-indigo-600 text-white rounded-2xl px-4 py-2.5 font-bold text-sm sm:text-base flex items-center gap-2 shadow-sm transition touch-target">
+                <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+                    <button type="button" onclick="showTasksView()" class="bg-indigo-500 hover:bg-indigo-600 text-white rounded-2xl px-2 sm:px-4 py-2.5 font-bold text-[13px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 shadow-sm transition touch-target">
                         <i class="fa-solid fa-list-check text-lg"></i>
                         <span>タスク</span>
                     </button>
-                    <button type="button" onclick="showMemosView()" class="bg-teal-500 hover:bg-teal-600 text-white rounded-2xl px-4 py-2.5 font-bold text-sm sm:text-base flex items-center gap-2 shadow-sm transition touch-target">
+                    <button type="button" onclick="showMemosView()" class="bg-teal-500 hover:bg-teal-600 text-white rounded-2xl px-2 sm:px-4 py-2.5 font-bold text-[13px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 shadow-sm transition touch-target">
                         <i class="fa-solid fa-pen-to-square text-lg"></i>
                         <span>メモ</span>
                     </button>
-                    <button type="button" onclick="showUnitsView()" class="bg-violet-500 hover:bg-violet-600 text-white rounded-2xl px-4 py-2.5 font-bold text-sm sm:text-base flex items-center gap-2 shadow-sm transition touch-target">
+                    <button type="button" onclick="showUnitsView()" class="bg-violet-500 hover:bg-violet-600 text-white rounded-2xl px-2 sm:px-4 py-2.5 font-bold text-[13px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 shadow-sm transition touch-target">
                         <i class="fa-solid fa-book-open text-lg"></i>
                         <span>単元計画</span>
                     </button>
                     <div class="relative">
-                    <button id="saMenuBtn" type="button" onclick="toggleSaMenu(event)" class="bg-white hover:bg-slate-50 border-2 border-slate-300 text-slate-700 rounded-2xl px-4 py-2.5 font-bold text-sm sm:text-base flex items-center gap-2 shadow-sm transition touch-target">
+                    <button id="saMenuBtn" type="button" onclick="toggleSaMenu(event)" class="bg-white hover:bg-slate-50 border-2 border-slate-300 text-slate-700 rounded-2xl px-2 sm:px-4 py-2.5 font-bold text-[13px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 shadow-sm transition touch-target">
                             <i class="fa-solid fa-bars text-lg"></i>
                             <span>メニュー</span>
                         </button>
@@ -721,12 +721,12 @@
             <!-- Today's Summary Section -->
             <section id="homeTodaySection" class="col-span-12 lg:col-span-5">
                 <div class="h-full border-2 border-emerald-600 rounded-3xl bg-white shadow-[4px_4px_0px_#1e293b] overflow-hidden">
-                    <div class="flex items-center gap-x-3 px-5 sm:px-6 h-[60px] border-b border-slate-200">
-                        <h2 class="text-xl sm:text-2xl font-bold text-emerald-700 flex items-center gap-2"><i class="fa-solid fa-sun"></i>今日のまとめ</h2>
-                        <span id="homeTodayDate" class="text-sm font-semibold text-slate-500"></span>
-                        <div class="flex items-center gap-1 ml-auto">
+                    <div class="flex items-center gap-x-2 sm:gap-x-3 px-5 sm:px-6 h-[60px] border-b border-slate-200">
+                        <h2 class="text-lg sm:text-2xl font-bold text-emerald-700 flex items-center gap-2 whitespace-nowrap shrink-0"><i class="fa-solid fa-sun"></i>今日のまとめ</h2>
+                        <span id="homeTodayDate" class="text-xs sm:text-sm font-semibold text-slate-500 whitespace-nowrap"></span>
+                        <div class="flex items-center gap-1 ml-auto shrink-0">
                             <button type="button" onclick="shiftHomeToday(-1)" title="前の日" class="w-8 h-8 flex items-center justify-center rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition"><i class="fa-solid fa-chevron-left text-xs"></i></button>
-                            <button type="button" id="homeTodayResetBtn" onclick="resetHomeToday()" title="今日に戻る" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-full px-2 py-1 transition">今日</button>
+                            <button type="button" id="homeTodayResetBtn" onclick="resetHomeToday()" title="今日に戻る" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-full px-2 py-1 transition whitespace-nowrap">今日</button>
                             <button type="button" onclick="shiftHomeToday(1)" title="次の日" class="w-8 h-8 flex items-center justify-center rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition"><i class="fa-solid fa-chevron-right text-xs"></i></button>
                         </div>
                     </div>
