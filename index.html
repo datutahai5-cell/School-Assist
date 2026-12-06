@@ -712,6 +712,10 @@
                             <button type="button" onclick="closeSaMenu(); openTimetableSettingsModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-orange-50"><i class="fa-solid fa-calendar-days text-orange-600 w-5 text-center"></i>時間割作成</button>
                             <button type="button" onclick="closeSaMenu(); requestArchiveCurrentYear()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-amber-50"><i class="fa-solid fa-box-archive text-amber-600 w-5 text-center"></i>アーカイブ</button>
                             <button type="button" onclick="closeSaMenu(); openThemeModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-lime-50"><i class="fa-solid fa-palette text-lime-600 w-5 text-center"></i>テーマカラー</button>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="closeSaMenu(); openDutyLink()" class="flex-1 flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-sky-50"><i class="fa-solid fa-users text-sky-600 w-5 text-center"></i>校務分掌</button>
+                                <button type="button" onclick="closeSaMenu(); openDutyModal()" title="校務分掌のリンク設定" class="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition"><i class="fa-solid fa-gear"></i></button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2078,6 +2082,28 @@
         </div>
     </div>
 
+    <div id="duty-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-3">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <h3 class="font-bold text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-users text-sky-600"></i>
+                    校務分掌
+                </h3>
+                <button onclick="closeModal('duty-modal')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-snug">ドライブにある校務分掌ファイルのリンクを登録すると、メニューの「校務分掌」からボタン一つで開けます。登録したリンクは他の端末にも同期されます。ドライブでファイルを開き、アドレスや共有リンクをコピーして貼ってください。</p>
+            <input id="dutyLinkInput" type="url" placeholder="https://drive.google.com/..." class="w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-sky-300">
+            <button id="dutyOpenBtn" onclick="openDutyLinkFromModal()" class="w-full bg-sky-500 hover:bg-sky-600 text-white py-2.5 rounded-xl font-bold text-xs hidden"><i class="fa-solid fa-arrow-up-right-from-square"></i> 校務分掌を開く</button>
+            <div class="flex gap-2">
+                <button onclick="saveDutyLink()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white py-2.5 rounded-xl font-bold text-xs">保存する</button>
+                <button id="dutyClearBtn" onclick="clearDutyLink()" class="px-3 bg-white border-2 border-slate-200 hover:bg-slate-50 text-slate-500 py-2.5 rounded-xl font-bold text-xs hidden">消す</button>
+            </div>
+            <button onclick="closeModal('duty-modal')" class="w-full bg-white border-2 border-slate-200 hover:bg-slate-50 text-slate-600 py-2.5 rounded-xl font-bold text-xs">閉じる</button>
+        </div>
+    </div>
+
     <div id="confirmArchiveModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
         <div class="bg-white rounded-2xl shadow-2xl border-2 border-slate-800 w-full max-w-sm p-5 space-y-4 text-center">
             <div class="mx-auto w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 text-xl font-bold">
@@ -2371,6 +2397,49 @@
         function openThemeModal() {
             renderThemeChoices();
             openModal('theme-modal');
+        }
+        // 校務分掌: edu_duty_link にドライブのリンクを保存し、他の端末にも同期される
+        const DUTY_LINK_KEY = 'edu_duty_link';
+        function loadDutyLink() {
+            try { return (localStorage.getItem(DUTY_LINK_KEY) || '').trim(); } catch (e) { return ''; }
+        }
+        function openDutyLink() {
+            const url = loadDutyLink();
+            if (url) { window.open(url, '_blank'); }
+            else { openDutyModal(); showToast('先に校務分掌のリンクを登録してください'); }
+        }
+        function openDutyModal() {
+            const input = document.getElementById('dutyLinkInput');
+            if (input) input.value = loadDutyLink();
+            refreshDutyModalButtons();
+            openModal('duty-modal');
+        }
+        function refreshDutyModalButtons() {
+            const has = !!loadDutyLink();
+            const openBtn = document.getElementById('dutyOpenBtn');
+            const clearBtn = document.getElementById('dutyClearBtn');
+            if (openBtn) openBtn.classList.toggle('hidden', !has);
+            if (clearBtn) clearBtn.classList.toggle('hidden', !has);
+        }
+        function saveDutyLink() {
+            const input = document.getElementById('dutyLinkInput');
+            const v = input ? input.value.trim() : '';
+            if (v && !/^https?:\/\//i.test(v)) { showToast('URLを貼ってください'); return; }
+            try { localStorage.setItem(DUTY_LINK_KEY, v); } catch (e) {}
+            refreshDutyModalButtons();
+            showToast(v ? '校務分掌のリンクを保存しました' : '校務分掌のリンクを消しました');
+            if (v) closeModal('duty-modal');
+        }
+        function clearDutyLink() {
+            try { localStorage.setItem(DUTY_LINK_KEY, ''); } catch (e) {}
+            const input = document.getElementById('dutyLinkInput');
+            if (input) input.value = '';
+            refreshDutyModalButtons();
+            showToast('校務分掌のリンクを消しました');
+        }
+        function openDutyLinkFromModal() {
+            const url = loadDutyLink();
+            if (url) { closeModal('duty-modal'); window.open(url, '_blank'); }
         }
         function renderThemeChoices() {
             const grid = document.getElementById('themeChoiceGrid');
