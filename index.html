@@ -4011,7 +4011,7 @@
                 return '<div class="memo-note relative break-inside-avoid w-full rounded-lg shadow-md px-4 pt-5 pb-3.5 mb-4" style="background:' + st.color + '; --rot:' + st.rot + 'deg;">'
                 + (m.pinned ? '<span class="absolute top-1.5 right-2 text-red-500 text-sm drop-shadow-sm" title="ピン留め中"><i class="fa-solid fa-thumbtack"></i></span>' : '')
                 + (m.title ? '<div class="font-bold text-slate-800 break-words handwriting-title text-lg leading-snug">' + escapeHtml(m.title) + '</div>' : '')
-                + (m.body ? '<div class="text-sm text-slate-700 whitespace-pre-wrap break-words leading-relaxed mt-1">' + escapeHtml(m.body) + '</div>' : '')
+                + (m.body ? (m.title ? '<div class="text-sm text-slate-700 whitespace-pre-wrap break-words leading-relaxed mt-1">' + escapeHtml(m.body) + '</div>' : '<div class="font-bold text-slate-800 whitespace-pre-wrap break-words handwriting-title text-lg leading-snug">' + escapeHtml(m.body) + '</div>') : '')
                 + memoDriveChipHtml(m)
                 + '<div class="flex items-center justify-between mt-3">'
                  + '<span class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-500">' + memoDateLabel(m.updatedAt) + '</span>' + (m.date ? '<span class="text-[11px] font-bold text-teal-700 bg-white/70 rounded-md px-1.5 py-0.5"><i class="fa-solid fa-calendar-day"></i> ' + memoDateChipLabel(m.date) + '</span>' : '') + '</span>'
@@ -4028,7 +4028,7 @@
                 const st = memoNoteStyle(m);
                 return '<div class="memo-note relative break-inside-avoid w-full rounded-lg shadow-md px-4 pt-5 pb-3.5 mb-4" style="background:' + st.color + '; --rot:' + st.rot + 'deg;">'
                 + (m.title ? '<div class="font-bold text-slate-800 break-words handwriting-title text-lg leading-snug">' + escapeHtml(m.title) + '</div>' : '')
-                + (m.body ? '<div class="text-sm text-slate-700 whitespace-pre-wrap break-words leading-relaxed mt-1">' + escapeHtml(m.body) + '</div>' : '')
+                + (m.body ? (m.title ? '<div class="text-sm text-slate-700 whitespace-pre-wrap break-words leading-relaxed mt-1">' + escapeHtml(m.body) + '</div>' : '<div class="font-bold text-slate-800 whitespace-pre-wrap break-words handwriting-title text-lg leading-snug">' + escapeHtml(m.body) + '</div>') : '')
                 + memoDriveChipHtml(m)
                 + '<div class="flex items-center justify-between mt-3">'
                  + '<span class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-500">' + memoDateLabel(m.updatedAt) + '</span>' + (m.date ? '<span class="text-[11px] font-bold text-teal-700 bg-white/70 rounded-md px-1.5 py-0.5"><i class="fa-solid fa-calendar-day"></i> ' + memoDateChipLabel(m.date) + '</span>' : '') + '</span>'
