@@ -8215,9 +8215,9 @@
             if (memoHtml) {
                 html += '<div class="' + (secN++ ? 'mt-3 pt-3 border-t border-slate-100' : '') + '">' +
                     '<div class="cursor-pointer" onclick="showMemosView()">' + secLabel('fa-solid fa-thumbtack text-emerald-600', '近づいているメモ') + memoHtml + '</div>' +
-                    '<div class="cursor-pointer mt-3" onclick="showRenrakuSettings()">' + renInner + '</div></div>';
+                    '<div class="cursor-pointer mt-3" onclick="openRenrakuForDate(\'' + todayKey + '\')">' + renInner + '</div></div>';
             } else {
-                html += '<div class="cursor-pointer' + (secN++ ? ' mt-3 pt-3 border-t border-slate-100' : '') + '" onclick="showRenrakuSettings()">' + renInner + '</div>';
+                html += '<div class="cursor-pointer' + (secN++ ? ' mt-3 pt-3 border-t border-slate-100' : '') + '" onclick="openRenrakuForDate(\'' + todayKey + '\')">' + renInner + '</div>';
             }
 
             body.innerHTML = html;
