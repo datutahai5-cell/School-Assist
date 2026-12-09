@@ -4772,7 +4772,12 @@
         function deleteUnit(id) {
             const u = unitPlans.find(x => x.id === id);
             if (!u) return;
-            if (!confirm('「' + u.name + '」を削除しますか。週案に入れた内容はそのまま残ります。')) return;
+            const poured = !!(u.lastPoured && u.lastPoured.from);
+            const msg = poured
+                ? '「' + u.name + '」を削除しますか。週案に入れた内容（単元・特記事項メモ）も一緒に消えます。'
+                : '「' + u.name + '」を削除しますか。';
+            if (!confirm(msg)) return;
+            clearUnitFills(u);
             unitPlans = unitPlans.filter(x => x.id !== id);
             saveUnitPlans();
             renderUnits();
