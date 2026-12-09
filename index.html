@@ -4674,6 +4674,7 @@
                 const stsDone = sts.filter(r => r.status === 'done').length;
                 const stsToday = sts.findIndex(r => r.status === 'today');
                 const stsNext = sts.findIndex(r => r.status !== 'done');
+                const inProgress = total > 0 && sts.some(r => r.status !== 'none') && stsDone < total;
                 let progHtml = '';
                 if (total) {
                     const pct = Math.round(stsDone / total * 100);
@@ -4692,7 +4693,7 @@
                         + '<div class="text-[11px] font-bold text-violet-600 shrink-0">' + nowText + '</div></div>'
                         + '</div>';
                 }
-                return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">'
+                return '<div class="rounded-2xl shadow-sm border p-4 ' + (inProgress ? getSubjectColorClass(u.subject) : 'bg-white border-slate-200') + '">'
                 + '<div class="flex items-start justify-between gap-3 flex-wrap">'
                 + '<div class="min-w-0 flex-1 basis-48">'
                 + '<div class="flex flex-wrap items-center gap-1.5">'
