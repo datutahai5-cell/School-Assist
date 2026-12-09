@@ -4700,7 +4700,7 @@
             const isSp = checkIsSpecialSupportMode();
             unitFormSp = isSp ? [...activeSpGrades].sort() : null;
             const gradeSel = document.getElementById('unitGradeSelect');
-            if (gradeSel) gradeSel.innerHTML = unitGradeOptions(isSp ? activeSpGrades[0] : currentGrade, unitFormSp);
+            if (gradeSel) gradeSel.innerHTML = unitGradeOptions(isSp ? (unitsViewGrade || activeSpGrades[0]) : currentGrade, unitFormSp);
             const gradeField = document.getElementById('unitGradeField');
             if (gradeField) gradeField.classList.toggle('hidden', !isSp);
             const termSel = document.getElementById('unitTermSelect');
@@ -4708,7 +4708,7 @@
             const ctxNote = document.getElementById('unitContextNote');
             if (ctxNote) ctxNote.textContent = isSp ? '特別支援学級モード：週案（特支）のこの学年に入ります' : '通常級モード：選んだ学年の週案に入ります';
             const subjSel = document.getElementById('unitSubjectSelect');
-            if (subjSel) subjSel.innerHTML = unitSubjectOptions('');
+            if (subjSel) subjSel.innerHTML = unitSubjectOptions(unitsViewSubject || '');
             addUnitLessonRow();
             document.getElementById('view-units').classList.add('hidden');
             document.getElementById('view-unit-form').classList.remove('hidden');
@@ -5389,42 +5389,37 @@
             }
             html += '</div>';
             if (groupList.length) {
-                html += '<div class="grid md:grid-cols-2 gap-3">' + groupList.map(g => {
+                html += '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">' + groupList.map(g => {
                     const wd = g.finishDate ? ['日', '月', '火', '水', '木', '金', '土'][unitParseDateKey(g.finishDate).getDay()] : '';
-                    let status;
-                    if (!g.termEnd) status = '<span class="text-sm font-bold text-slate-400">「設定」から学期末の日付を入れると見込みが出ます</span>';
-                    else if (g.totalRemain <= 0) status = '<span class="text-base font-bold text-emerald-600">この学期の分は全部終わっています</span>';
-                    else if (g.shortage > 0) status = '<span class="text-base font-bold text-rose-600">学期末までに ' + pacingFmtHours(g.shortage) + '時間 足りない</span>';
-                    else status = '<span class="text-base font-bold text-emerald-600">' + unitShortDate(g.finishDate) + '（' + wd + '）に終わる見込み</span>' + (g.surplus >= 1 ? '<span class="text-xs font-bold text-slate-400">（' + pacingFmtHours(g.surplus) + '時間の余裕）</span>' : '');
-                    const rows = g.units.map(x => {
-                        const pct = x.std > 0 ? Math.min(100, Math.round(x.delivered / x.std * 100)) : 0;
-                        let tail = '';
-                        if (g.termEnd && x.remain > 0) {
-                            if (x.leftover > 0) tail = '<div class="text-[11px] font-bold text-rose-500 mt-0.5">学期末までに終わらない</div>';
-                            else if (x.finish) tail = '<div class="text-[11px] font-bold text-slate-400 mt-0.5">終わる見込み：' + unitShortDate(x.finish) + '</div>';
-                        }
-                        return '<div class="py-1.5 border-t border-slate-100">'
-                            + '<div class="flex items-center justify-between gap-2">'
-                            + '<span class="text-xs font-bold text-slate-700 truncate">' + escapeHtml(x.unit.name) + '</span>'
-                            + '<span class="text-[11px] font-bold text-slate-500 shrink-0">消化 ' + pacingFmtHours(x.delivered) + ' / ' + pacingFmtHours(x.std) + '時間' + (x.stdSet ? '' : '（回数で計算）') + '</span></div>'
-                            + '<div class="h-1.5 bg-slate-100 rounded-full mt-1 overflow-hidden"><div class="h-full rounded-full ' + (x.leftover > 0 ? 'bg-rose-400' : 'bg-violet-400') + '" style="width:' + pct + '%"></div></div>'
-                            + tail
-                            + '</div>';
-                    }).join('');
-                    return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">'
-                        + '<div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">'
-                        + '<span class="text-sm font-bold rounded-full px-3 py-1 border-2 ' + getSubjectColorClass(g.subject) + '">' + escapeHtml(g.subject) + '</span>'
-                        + (g.ctx.sp ? '<span class="text-[11px] font-bold text-slate-400">特支 ' + escapeHtml(g.ctx.grade) + '</span>' : '')
-                        + '<span class="ml-auto flex items-center gap-1.5 text-[11px] font-bold text-slate-500">週 <input type="number" min="0" step="0.5" value="' + g.weekly + '" data-ctx="' + escapeHtml(pacingCtxKey(g.ctx)) + '" data-subject="' + escapeHtml(g.subject) + '" data-term="' + g.term + '" onchange="setPacingWeeklyInput(this)" class="w-16 border border-slate-300 rounded-lg px-2 py-1 font-bold text-slate-700"> 時間' + (g.weeklyCustom ? '' : '<span class="text-slate-300">（時間割から）</span>') + '</span>'
+                    const pct = g.totalStd > 0 ? Math.min(100, Math.round(g.totalDelivered / g.totalStd * 100)) : 0;
+                    let big, bigSub = '', sub, color;
+                    if (!g.termEnd) { big = '―'; sub = '学期末を設定すると見込みが出ます'; color = 'text-slate-300'; }
+                    else if (g.totalRemain <= 0) { big = '終了'; sub = 'この学期の分は全部終わっています'; color = 'text-emerald-600'; }
+                    else if (g.shortage > 0) { big = pacingFmtHours(g.shortage) + '時間'; bigSub = '不足'; sub = '学期末（' + unitShortDate(g.termEnd) + '）までに終わらない'; color = 'text-rose-600'; }
+                    else { big = unitShortDate(g.finishDate); bigSub = 'ごろ'; sub = '（' + wd + '）に終わる見込み' + (g.surplus >= 1 ? '・' + pacingFmtHours(g.surplus) + '時間の余裕' : ''); color = 'text-emerald-600'; }
+                    return '<div onclick="tapPacingTile(\'' + (g.ctx.sp ? g.ctx.grade : '') + '\', \'' + g.subject + '\')" class="bg-white rounded-2xl shadow-sm border-2 border-slate-200 hover:border-violet-400 cursor-pointer p-3 transition">'
+                        + '<div class="flex items-center justify-between gap-1">'
+                        + '<span class="text-sm font-bold text-slate-800">' + escapeHtml(g.subject) + '</span>'
+                        + (g.ctx.sp ? '<span class="text-[10px] font-bold text-slate-400">' + escapeHtml(g.ctx.grade) + '</span>' : '')
                         + '</div>'
-                        + '<div class="mt-2 flex flex-wrap items-baseline gap-x-2">' + status + '</div>'
-                        + '<div class="text-[11px] font-bold text-slate-400 mt-0.5">残り ' + pacingFmtHours(g.totalRemain) + '時間（全' + pacingFmtHours(g.totalStd) + '時間・消化' + pacingFmtHours(g.totalDelivered) + '時間）</div>'
-                        + rows
+                        + '<div class="mt-1 ' + color + '"><span class="text-2xl font-black">' + big + '</span>' + (bigSub ? '<span class="text-xs font-bold"> ' + bigSub + '</span>' : '') + '</div>'
+                        + '<div class="text-[11px] font-bold text-slate-400 leading-snug">' + sub + '</div>'
+                        + '<div class="text-[11px] font-bold text-slate-400 mt-1">残り ' + pacingFmtHours(g.totalRemain) + '時間（全' + pacingFmtHours(g.totalStd) + '・消化' + pacingFmtHours(g.totalDelivered) + '）</div>'
+                        + '<div class="h-1.5 bg-slate-100 rounded-full mt-1.5 overflow-hidden"><div class="h-full rounded-full ' + (g.shortage > 0 ? 'bg-rose-400' : 'bg-violet-400') + '" style="width:' + pct + '%"></div></div>'
+                        + '<div class="flex items-center gap-1 mt-2 text-[10px] font-bold text-slate-400" onclick="event.stopPropagation()">週 <input type="number" min="0" step="0.5" value="' + g.weekly + '" data-ctx="' + escapeHtml(pacingCtxKey(g.ctx)) + '" data-subject="' + escapeHtml(g.subject) + '" data-term="' + g.term + '" onchange="setPacingWeeklyInput(this)" class="w-14 border border-slate-300 rounded-lg px-1.5 py-0.5 font-bold text-slate-700"> 時間' + (g.weeklyCustom ? '' : '<span class="text-slate-300">（時間割から）</span>') + '</div>'
                         + '</div>';
                 }).join('') + '</div>';
             }
             html += '</div>';
             wrap.innerHTML = html;
+        }
+
+        function tapPacingTile(grade, subject) {
+            if (grade) unitsViewGrade = grade;
+            unitsViewSubject = subject;
+            renderUnits();
+            const list = document.getElementById('unitList');
+            if (list && list.scrollIntoView) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         // ===== コマの入れ替え =====
