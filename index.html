@@ -1122,6 +1122,9 @@
                     <button type="button" onclick="openUnitForm()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 rounded-xl px-3 py-2 font-bold text-xs sm:text-sm transition touch-target">
                         <i class="fa-solid fa-plus"></i> 追加
                     </button>
+                    <button type="button" onclick="openUnitSettings()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 rounded-xl px-3 py-2 font-bold text-xs sm:text-sm transition touch-target">
+                        <i class="fa-solid fa-gear"></i> 設定
+                    </button>
                     <span id="unitSummary" class="text-xs sm:text-sm font-bold bg-white/15 rounded-xl px-3 py-2">0件</span>
                 </div>
             </header>
@@ -1933,6 +1936,40 @@
             <p id="unitPickerDesc" class="text-xs sm:text-sm font-bold text-slate-500"></p>
             <div id="unitPickerList" class="space-y-2"></div>
             <button onclick="closeModal('unit-picker-modal')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-bold text-xs">キャンセル</button>
+        </div>
+    </div>
+
+    <!-- Modal: Unit Settings （学期末の日付） -->
+    <div id="unit-settings-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-[60]">
+        <div class="bg-white rounded-2xl border-2 border-slate-800 max-w-lg w-full p-4 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-slate-800 flex items-center gap-2 text-base sm:text-lg">
+                    <i class="fa-solid fa-gear text-violet-600"></i>
+                    <span>単元計画の設定</span>
+                </h3>
+                <button onclick="closeModal('unit-settings-modal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div>
+                <p class="text-xs sm:text-sm font-bold text-slate-600">学期末の日付（<span id="unitSettingsFyLabel"></span>）</p>
+                <p class="text-[11px] font-bold text-slate-400 mt-0.5">ペース予測の「いつ終わるか」の計算に使います。入れた時点で保存されます。</p>
+                <div class="space-y-2 mt-2">
+                    <label class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                        <span class="text-sm font-bold text-slate-700">1学期末</span>
+                        <input type="date" id="termEndInput1" data-term="1" onchange="setPacingTermEndInput(this)" class="border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-700 bg-white">
+                    </label>
+                    <label class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                        <span class="text-sm font-bold text-slate-700">2学期末</span>
+                        <input type="date" id="termEndInput2" data-term="2" onchange="setPacingTermEndInput(this)" class="border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-700 bg-white">
+                    </label>
+                    <label class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                        <span class="text-sm font-bold text-slate-700">3学期末</span>
+                        <input type="date" id="termEndInput3" data-term="3" onchange="setPacingTermEndInput(this)" class="border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-700 bg-white">
+                    </label>
+                </div>
+            </div>
+            <button onclick="closeModal('unit-settings-modal')" class="w-full bg-violet-500 hover:bg-violet-600 text-white py-2.5 rounded-xl font-bold text-xs">閉じる</button>
         </div>
     </div>
 
@@ -5166,6 +5203,16 @@
             }
             return total;
         }
+        function openUnitSettings() {
+            const fy = saFiscalYearOf(new Date());
+            const label = document.getElementById('unitSettingsFyLabel');
+            if (label) label.textContent = (typeof currentYearName === 'string' && currentYearName) ? currentYearName : (fy + '年度');
+            [1, 2, 3].forEach(t => {
+                const el = document.getElementById('termEndInput' + t);
+                if (el) { el.setAttribute('data-fy', String(fy)); el.setAttribute('data-term', String(t)); el.value = pacingTermEnd(fy, t); }
+            });
+            openModal('unit-settings-modal');
+        }
         function setPacingTermEndInput(el) {
             const st = loadPacingSettings();
             if (!st.termEnd) st.termEnd = {};
@@ -5333,19 +5380,19 @@
                 + '<div class="bg-white rounded-2xl shadow-sm border border-violet-200 p-4">'
                 + '<div class="flex flex-wrap items-center justify-between gap-2">'
                 + '<h3 class="font-bold text-slate-800"><i class="fa-solid fa-gauge-high text-violet-500 mr-1.5"></i>ペース予測（' + term + '学期）</h3>'
-                + '<label class="flex items-center gap-2 text-xs font-bold text-slate-500">学期末の日付 <input type="date" value="' + escapeHtml(termEnd) + '" data-fy="' + fy + '" data-term="' + term + '" onchange="setPacingTermEndInput(this)" class="border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-700"></label>'
+                + (termEnd ? '<span class="text-xs font-bold text-slate-400">学期末：' + unitShortDate(termEnd) + '</span>' : '<span class="text-xs font-bold text-slate-400">学期末は「設定」から入れられます</span>')
                 + '</div>';
             if (!groupList.length) {
                 html += '<p class="text-xs font-bold text-slate-400 py-2">この学期の単元が入ると、ここに教科ごとの終了見込みが出ます。</p>';
             } else if (!termEnd) {
-                html += '<p class="text-xs font-bold text-amber-600 py-1">学期末の日付を入れると、下の教科ごとの窓に「いつ終わるか」「足りるか」が分かります。週案に合わせて自動で計算し直します。</p>';
+                html += '<p class="text-xs font-bold text-amber-600 py-1">右上の「設定」から学期末の日付を入れると、下の教科ごとの窓に「いつ終わるか」「足りるか」が分かります。週案に合わせて自動で計算し直します。</p>';
             }
             html += '</div>';
             if (groupList.length) {
                 html += '<div class="grid md:grid-cols-2 gap-3">' + groupList.map(g => {
                     const wd = g.finishDate ? ['日', '月', '火', '水', '木', '金', '土'][unitParseDateKey(g.finishDate).getDay()] : '';
                     let status;
-                    if (!g.termEnd) status = '<span class="text-sm font-bold text-slate-400">学期末の日付を入れると見込みが出ます</span>';
+                    if (!g.termEnd) status = '<span class="text-sm font-bold text-slate-400">「設定」から学期末の日付を入れると見込みが出ます</span>';
                     else if (g.totalRemain <= 0) status = '<span class="text-base font-bold text-emerald-600">この学期の分は全部終わっています</span>';
                     else if (g.shortage > 0) status = '<span class="text-base font-bold text-rose-600">学期末までに ' + pacingFmtHours(g.shortage) + '時間 足りない</span>';
                     else status = '<span class="text-base font-bold text-emerald-600">' + unitShortDate(g.finishDate) + '（' + wd + '）に終わる見込み</span>' + (g.surplus >= 1 ? '<span class="text-xs font-bold text-slate-400">（' + pacingFmtHours(g.surplus) + '時間の余裕）</span>' : '');
