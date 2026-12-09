@@ -5381,6 +5381,7 @@
                     + '<div class="text-xs font-bold text-slate-500">' + escapeHtml(g.subject) + (g.ctx.sp ? '<span class="text-slate-400">（' + escapeHtml(g.ctx.grade) + '）</span>' : '') + '</div>'
                     + '<div class="mt-1 text-center ' + color + '"><span class="text-[26px] leading-tight font-black">' + big + '</span>' + (bigSub ? '<span class="text-sm font-bold"> ' + bigSub + '</span>' : '') + '</div>'
                     + (sub ? '<div class="text-center text-[11px] font-bold ' + subColor + '">' + sub + '</div>' : '')
+                    + (g.termEnd ? '<div class="text-center text-[11px] font-bold text-slate-400 mt-0.5">学期末 ' + unitShortDate(g.termEnd) + '</div>' : '')
                     + '</div>';
             }).join('') + '</div>';
             wrap.innerHTML = html;
