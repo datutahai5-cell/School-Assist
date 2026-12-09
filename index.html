@@ -6979,8 +6979,21 @@
                             const cellObj = dayData[pRow.id] || {};
                             let innerHtml = `<div class="min-h-[68px] space-y-1 p-1">`;
 
-                            activeSpGrades.forEach(g => {
-                                const gData = cellObj[g] || { subject: '', hours: 1, content: '' };
+                            const spRenderItems = [];
+                            const spRendered = new Set();
+                            activeSpGrades.forEach(g0 => {
+                                if (spRendered.has(g0)) return;
+                                const d0 = cellObj[g0] || { subject: '', hours: 1, content: '' };
+                                const grp = spMergedSpecialGrades(cellObj, activeSpGrades, d0);
+                                if (grp) {
+                                    grp.forEach(x => spRendered.add(x));
+                                    spRenderItems.push({ g: g0, gData: d0, gLabel: mergedGradeLabel(grp) });
+                                } else {
+                                    spRendered.add(g0);
+                                    spRenderItems.push({ g: g0, gData: d0, gLabel: g0 });
+                                }
+                            });
+                            spRenderItems.forEach(({ g, gData, gLabel }) => {
                                 if (gData.special && gData.specialText) {
                                     const thisIdx = SUBJECT_SLOT_IDS.indexOf(pRow.id);
                                     const startIdx = gData.rangeStart ? SUBJECT_SLOT_IDS.indexOf(gData.rangeStart) : thisIdx;
@@ -6988,14 +7001,14 @@
                                     if (startIdx < thisIdx && thisIdx <= endIdx) {
                                         innerHtml += `
                                             <div data-cell-key="${day.key}|${pRow.id}|${g}" onclick="openSpSubjectModal('${cellId}', '${g}')" class="cursor-pointer text-[10px] p-1 rounded-lg border border-dashed bg-violet-100 text-violet-800 border-violet-300 flex items-center justify-between hover:brightness-95 transition">
-                                                <span class="font-bold shrink-0"><i class="fa-solid fa-star text-violet-400 mr-0.5"></i>[${g}] ${escapeHtml(gData.specialText)}（続き）</span>
+                                                <span class="font-bold shrink-0"><i class="fa-solid fa-star text-violet-400 mr-0.5"></i>[${gLabel}] ${escapeHtml(gData.specialText)}（続き）</span>
                                             </div>
                                         `;
                                     } else {
                                         const rangeLabel = (gData.rangeStart && gData.rangeEnd && gData.rangeEnd !== gData.rangeStart) ? `（${specialShortLabel(gData.rangeStart)}〜${specialShortLabel(gData.rangeEnd)}）` : '';
                                         innerHtml += `
                                             <div data-cell-key="${day.key}|${pRow.id}|${g}" onclick="openSpSubjectModal('${cellId}', '${g}')" class="cursor-pointer text-[11px] p-1 rounded-lg border bg-violet-100 text-violet-950 border-violet-400 flex items-center justify-between shadow-sm hover:brightness-95 transition">
-                                                <span class="font-extrabold shrink-0"><i class="fa-solid fa-star text-violet-500 mr-0.5"></i>[${g}] ${escapeHtml(gData.specialText)}${rangeLabel}</span>
+                                                <span class="font-extrabold shrink-0"><i class="fa-solid fa-star text-violet-500 mr-0.5"></i>[${gLabel}] ${escapeHtml(gData.specialText)}${rangeLabel}</span>
                                                 <span class="text-[9px] font-bold text-violet-600 ml-1 shrink-0">特別</span>
                                             </div>
                                         `;
@@ -7754,6 +7767,18 @@
         }
 
         // 特別の予定: 範囲指定の共通ヘルパー
+        function mergedGradeLabel(gs) {
+            if (gs.length && gs.every(x => /年生$/.test(x))) return gs.map(x => x.replace(/年生$/, '')).join('・') + '年生';
+            return gs.join('・');
+        }
+        function spMergedSpecialGrades(cellObj, grades, gData) {
+            if (!gData || !gData.special || !gData.specialText) return null;
+            const group = (grades || []).filter(g2 => {
+                const d2 = (cellObj || {})[g2] || {};
+                return d2.special && d2.specialText === gData.specialText && (d2.rangeStart || '') === (gData.rangeStart || '') && (d2.rangeEnd || '') === (gData.rangeEnd || '');
+            });
+            return group.length > 1 ? group : null;
+        }
         function specialShortLabel(id) {
             if (!id) return '';
             if (id.startsWith('other')) return 'その他' + id.slice(5);
@@ -7991,6 +8016,13 @@
             if (!data[dayKey]) data[dayKey] = {};
             if (!data[dayKey][pId]) data[dayKey][pId] = {};
 
+            // 結合表示されていた学年（同じ特別が入っている学年）は、保存時にまとめて反映する
+            const mergedKeyOf = c => (c && c.special && c.specialText) ? (c.specialText + '|' + (c.rangeStart || '') + '|' + (c.rangeEnd || '')) : '';
+            const oldTargetCell = data[dayKey][pId][activeSpTargetGrade] || null;
+            const oldMergedKey = mergedKeyOf(oldTargetCell);
+            const mergedPartners = oldMergedKey ? activeSpGrades.filter(g => g !== activeSpTargetGrade && mergedKeyOf(data[dayKey][pId][g]) === oldMergedKey) : [];
+            let savedSpecialRange = null;
+
             const contentVal = document.getElementById('spContentInput')?.value || '';
 
             const isSpecial = !!document.getElementById('spSpecialCheck')?.checked;
@@ -8008,6 +8040,7 @@
 
             if (isSpecial) {
                 const range = readSpecialRange(document.getElementById('spSpecialFrom'), document.getElementById('spSpecialTo'));
+                savedSpecialRange = range;
                 if (!range) {
                     showToast('範囲は「1〜6時間目」または「その他1〜5」の中で指定してください');
                     return;
@@ -8045,6 +8078,33 @@
                     data[dayKey][id][activeSpTargetGrade] = cellsBySlot[id];
                 }
             });
+
+            if (mergedPartners.length) {
+                const slotSet = new Set();
+                const addRangeSlots = (rs, re2) => {
+                    let a = SUBJECT_SLOT_IDS.indexOf(rs || pId);
+                    let b = SUBJECT_SLOT_IDS.indexOf(re2 || pId);
+                    if (a < 0) a = SUBJECT_SLOT_IDS.indexOf(pId);
+                    if (b < 0) b = a;
+                    for (let i = Math.min(a, b); i <= Math.max(a, b); i++) slotSet.add(SUBJECT_SLOT_IDS[i]);
+                };
+                addRangeSlots(oldTargetCell.rangeStart, oldTargetCell.rangeEnd);
+                if (savedSpecialRange) addRangeSlots(savedSpecialRange.startId, savedSpecialRange.endId);
+                else slotSet.add(pId);
+                mergedPartners.forEach(g2 => {
+                    slotSet.forEach(slotId => {
+                        const targetNew = cellsBySlot[slotId];
+                        if (targetNew === undefined) return;
+                        const partnerOld = (data[dayKey][slotId] || {})[g2];
+                        const partnerWasMerged = mergedKeyOf(partnerOld) === oldMergedKey;
+                        const partnerEmpty = !partnerOld || (!partnerOld.subject && !partnerOld.special);
+                        if (partnerWasMerged || partnerEmpty) {
+                            if (!data[dayKey][slotId]) data[dayKey][slotId] = {};
+                            data[dayKey][slotId][g2] = JSON.parse(JSON.stringify(targetNew));
+                        }
+                    });
+                });
+            }
 
             localStorage.setItem(getScheduleStorageKey(), JSON.stringify(data));
             closeModal('sp-subject-modal');
