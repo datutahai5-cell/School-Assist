@@ -1127,6 +1127,7 @@
             </header>
 
             <div id="unitSubjectPicker"></div>
+            <div id="unitPacing"></div>
             <div id="unitList" class="space-y-3"></div>
         </div>
 
@@ -1163,6 +1164,11 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-500 mb-1">単元名</label>
                     <input type="text" id="unitNameInput" oninput="onUnitNameInput()" placeholder="例：ごんぎつね" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">標準時数（この単元の合計時間・任意）</label>
+                    <input type="number" id="unitStdHoursInput" min="0" step="0.5" placeholder="例：12" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-700">
+                    <p class="text-[11px] font-bold text-slate-400 mt-1">年間指導計画の配当時数を入れると、ペース予測（進捗と終了見込み）に使います。空欄のときは回の数（1回＝1時間）で計算します。</p>
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-2">
@@ -4569,6 +4575,7 @@
             const term = unitViewTerm();
             let shown = unitPlans.filter(u => unitTermOf(u) === term);
             if (isSp && unitsViewGrade) shown = shown.filter(u => u.grade === unitsViewGrade);
+            const pacingUnits = shown.slice();
             const subjectNames = SUBJECTS.filter(s => s.name).map(s => s.name).filter(n => shown.some(u => u.subject === n));
             if (unitsViewSubject) shown = shown.filter(u => u.subject === unitsViewSubject);
             shown = shown.slice().sort((a, b) => (a.grade < b.grade ? -1 : a.grade > b.grade ? 1 : (a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : (a.createdAt || 0) - (b.createdAt || 0))));
@@ -4595,6 +4602,7 @@
                 }
                 picker.innerHTML = bar;
             }
+            renderUnitPacing(pacingUnits, term);
             if (!shown.length) {
                 list.innerHTML = '<p class="font-bold text-slate-400 text-center py-8">この条件の単元はまだありません。右上の「追加」から作れます。</p>';
                 return;
@@ -4616,7 +4624,7 @@
                 + '<span class="text-[11px] font-bold bg-slate-100 text-slate-600 rounded-full px-2 py-0.5">' + escapeHtml(u.subject) + '</span>'
                 + '</div>'
                 + '<div class="font-bold text-slate-800 text-lg leading-snug break-words mt-1">' + escapeHtml(u.name) + '</div>'
-                + '<div class="text-xs font-bold text-slate-500">全' + total + '回' + (doneCount ? '（済み' + doneCount + '）' : '') + '</div>'
+                + '<div class="text-xs font-bold text-slate-500">全' + total + '回' + (doneCount ? '（済み' + doneCount + '）' : '') + (u.stdHours ? '・標準' + pacingFmtHours(u.stdHours) + '時間' : '') + '</div>'
                 + poured
                 + '</div>'
                 + '<div class="flex gap-1.5 shrink-0">'
@@ -4644,6 +4652,7 @@
             unitEditId = null;
             unitFormLessons = [];
             const nameEl = document.getElementById('unitNameInput'); if (nameEl) nameEl.value = '';
+            const stdEl = document.getElementById('unitStdHoursInput'); if (stdEl) stdEl.value = '';
             const formTitle = document.getElementById('unitFormTitle');
             if (formTitle) formTitle.innerHTML = '<i class="fa-solid fa-plus text-white"></i> 単元を追加';
             const submitBtn = document.getElementById('unitSubmitBtn');
@@ -4684,6 +4693,7 @@
             const termSel = document.getElementById('unitTermSelect');
             if (termSel) termSel.value = String(unitTermOf(u));
             const nameEl = document.getElementById('unitNameInput'); if (nameEl) nameEl.value = u.name || '';
+            const stdEl = document.getElementById('unitStdHoursInput'); if (stdEl) stdEl.value = u.stdHours ? String(u.stdHours) : '';
             unitFormLessons = (u.lessons || []).map((l, i) => ({ id: l.id, title: l.title || '', memo: l.memo || '', done: !!l.done, auto: l.auto === true || l.title === u.name + unitCircled(i + 1) || l.title === u.name + '終' }));
             const formTitle = document.getElementById('unitFormTitle');
             if (formTitle) formTitle.innerHTML = '<i class="fa-solid fa-pen text-white"></i> 単元を編集';
@@ -4750,11 +4760,14 @@
             const term = (termSel && parseInt(termSel.value, 10)) || unitViewTerm();
             refreshUnitAutoTitles();
             const lessons = unitFormLessons.filter(l => (l.title || '').trim() || (l.memo || '').trim()).map(l => ({ id: l.id, title: (l.title || '').trim(), memo: (l.memo || '').trim(), done: !!l.done, auto: !!l.auto }));
+            const stdEl = document.getElementById('unitStdHoursInput');
+            const stdVal = stdEl ? parseFloat(stdEl.value) : NaN;
+            const stdHours = (isFinite(stdVal) && stdVal > 0) ? stdVal : null;
             if (unitEditId) {
                 const u = unitPlans.find(x => x.id === unitEditId);
-                if (u) { u.name = name; u.grade = grade; u.subject = subject; u.term = term; u.lessons = lessons; }
+                if (u) { u.name = name; u.grade = grade; u.subject = subject; u.term = term; u.lessons = lessons; u.stdHours = stdHours; }
             } else {
-                unitPlans.push({ id: 'unit' + Date.now() + Math.floor(Math.random() * 10000), name: name, grade: grade, subject: subject, fy: fy, term: term, sp: unitFormSp ? unitFormSp.slice() : null, lessons: lessons, lastPoured: null, createdAt: Date.now() });
+                unitPlans.push({ id: 'unit' + Date.now() + Math.floor(Math.random() * 10000), name: name, grade: grade, subject: subject, fy: fy, term: term, sp: unitFormSp ? unitFormSp.slice() : null, lessons: lessons, stdHours: stdHours, lastPoured: null, createdAt: Date.now() });
             }
             saveUnitPlans();
             cancelUnitEdit();
@@ -5112,6 +5125,255 @@
             if (!idx) showToast('ずらす先が見つかりませんでした');
             else if (idx < movingLessons.length) showToast('「' + firstTitle + '」から後ろをずらしました（' + (movingLessons.length - idx) + '回分は入りきりませんでした）');
             else showToast('「' + firstTitle + '」から後ろを1時間分ずらしました');
+        }
+
+        // ===== ペース予測（単元の進み具合と終了見込み） =====
+        const PACING_KEY = 'edu_pacing_settings';
+        function loadPacingSettings() {
+            try { const v = JSON.parse(localStorage.getItem(PACING_KEY) || '{}'); return (v && typeof v === 'object') ? v : {}; } catch (e) { return {}; }
+        }
+        function savePacingSettings(v) { try { localStorage.setItem(PACING_KEY, JSON.stringify(v)); } catch (e) {} }
+        function pacingFmtHours(h) {
+            const r = Math.round((Number(h) || 0) * 10) / 10;
+            return (r % 1 === 0) ? String(Math.round(r)) : String(r);
+        }
+        function pacingCtxOf(u) { return { grade: u.grade, sp: u.sp ? u.sp.slice() : null }; }
+        function pacingCtxKey(ctx) { return ctx.sp ? ('sp:' + ctx.sp.join('_') + ':' + ctx.grade) : ('n:' + ctx.grade); }
+        function pacingPseudoUnit(ctx) { return { grade: ctx.grade, sp: ctx.sp ? ctx.sp.slice() : null }; }
+        function pacingTermEnd(fy, term) {
+            const st = loadPacingSettings();
+            return (st.termEnd && st.termEnd[fy + '|' + term]) || '';
+        }
+        function pacingWeeklyHours(ctx, subject, term) {
+            const st = loadPacingSettings();
+            const k = pacingCtxKey(ctx) + '|' + subject + '|' + term;
+            if (st.weeklyHours && typeof st.weeklyHours[k] === 'number') return st.weeklyHours[k];
+            return pacingTemplateWeeklyHours(ctx, subject);
+        }
+        function pacingWeeklyIsCustom(ctx, subject, term) {
+            const st = loadPacingSettings();
+            return !!(st.weeklyHours && typeof st.weeklyHours[pacingCtxKey(ctx) + '|' + subject + '|' + term] === 'number');
+        }
+        function pacingTemplateWeeklyHours(ctx, subject) {
+            const pu = pacingPseudoUnit(ctx);
+            const tpl = unitTemplate(pu);
+            if (!tpl) return 0;
+            let total = 0;
+            for (let di = 0; di < 5; di++) {
+                for (let pi = 1; pi <= 6; pi++) {
+                    if (unitTplSubject(pu, tpl, ALL_DAYS[di].key, 'p' + pi) === subject) total += 1;
+                }
+            }
+            return total;
+        }
+        function setPacingTermEndInput(el) {
+            const st = loadPacingSettings();
+            if (!st.termEnd) st.termEnd = {};
+            const k = el.getAttribute('data-fy') + '|' + el.getAttribute('data-term');
+            if (el.value) st.termEnd[k] = el.value; else delete st.termEnd[k];
+            savePacingSettings(st);
+            renderUnits();
+        }
+        function setPacingWeeklyInput(el) {
+            const st = loadPacingSettings();
+            if (!st.weeklyHours) st.weeklyHours = {};
+            const k = el.getAttribute('data-ctx') + '|' + el.getAttribute('data-subject') + '|' + el.getAttribute('data-term');
+            const v = parseFloat(el.value);
+            if (isFinite(v) && v >= 0) st.weeklyHours[k] = v; else delete st.weeklyHours[k];
+            savePacingSettings(st);
+            renderUnits();
+        }
+        function pacingCellHours(cell) {
+            const h = Number(cell && cell.hours);
+            return (isFinite(h) && h > 0) ? h : 1;
+        }
+        // 単元ごとに、週案へ実際に入った時数から消化（過去）と予定（今日以降）を数える
+        function pacingUnitHours(u, todayKey) {
+            let delivered = 0, scheduled = 0;
+            const filledLessonIds = {};
+            if (u.lastPoured && u.lastPoured.from) {
+                const fills = collectUnitFills(u);
+                const cache = {};
+                fills.forEach(f => {
+                    if (!(f.weekKey in cache)) { try { cache[f.weekKey] = JSON.parse(localStorage.getItem(f.weekKey) || 'null'); } catch (e) { cache[f.weekKey] = null; } }
+                    const week = cache[f.weekKey];
+                    const cell = week ? unitGetCell(week, u, f.dayKey, f.pId) : null;
+                    const h = cell ? pacingCellHours(cell) : 1;
+                    if (f.lessonId) filledLessonIds[f.lessonId] = true;
+                    if (f.dateKey < todayKey) delivered += h; else scheduled += h;
+                });
+            }
+            (u.lessons || []).forEach(l => { if (l.done && !filledLessonIds[l.id]) delivered += 1; });
+            return { delivered: delivered, scheduled: scheduled };
+        }
+        // 今日から学期末まで、その教科の授業ができる時数を日ごとに並べる。
+        // 週案がある週は実際のマス（行事・祝日・特別は除く）、ない週は時間割の曜日パターン×週当たり時数で見積もる
+        function pacingCapacityStream(ctx, subject, termEndKey, todayKey, weeklyHours) {
+            const pu = pacingPseudoUnit(ctx);
+            const tpl = unitTemplate(pu);
+            const periodIds = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+            const out = [];
+            const startMonday = getMonday(unitParseDateKey(todayKey));
+            const endDate = unitParseDateKey(termEndKey);
+            const weekCache = {};
+            for (let w = 0; w < 80; w++) {
+                const monday = new Date(startMonday); monday.setDate(startMonday.getDate() + w * 7);
+                if (monday > endDate) break;
+                const wkKey = unitWeekStorageKey(pu, monday);
+                if (!(wkKey in weekCache)) { try { weekCache[wkKey] = JSON.parse(localStorage.getItem(wkKey) || 'null'); } catch (e) { weekCache[wkKey] = null; } }
+                const week = weekCache[wkKey];
+                const dayEntries = [];
+                for (let di = 0; di < 5; di++) {
+                    const date = new Date(monday); date.setDate(monday.getDate() + di);
+                    const dateKey = getDateKey(date);
+                    if (dateKey < todayKey || date > endDate) continue;
+                    if (getHolidayName(dateKey)) continue;
+                    const dayKey = ALL_DAYS[di].key;
+                    let hours = 0;
+                    if (week) {
+                        for (let pi = 0; pi < 6; pi++) {
+                            const cell = unitGetCell(week, pu, dayKey, periodIds[pi]);
+                            const subj = cell ? (cell.subject || '') : unitTplSubject(pu, tpl, dayKey, periodIds[pi]);
+                            if (subj !== subject) continue;
+                            if (cell && cell.special) continue;
+                            hours += cell ? pacingCellHours(cell) : 1;
+                        }
+                    } else {
+                        for (let pi = 0; pi < 6; pi++) {
+                            if (unitTplSubject(pu, tpl, dayKey, periodIds[pi]) === subject) hours += 1;
+                        }
+                    }
+                    if (hours > 0) dayEntries.push({ dateKey: dateKey, hours: hours });
+                }
+                if (!week) {
+                    let sum = dayEntries.reduce((a, e) => a + e.hours, 0);
+                    if (sum > weeklyHours) {
+                        let excess = sum - weeklyHours;
+                        for (let i = dayEntries.length - 1; i >= 0 && excess > 0; i--) {
+                            const cut = Math.min(dayEntries[i].hours, excess);
+                            dayEntries[i].hours -= cut; excess -= cut;
+                        }
+                    } else if (sum < weeklyHours) {
+                        const add = weeklyHours - sum;
+                        if (dayEntries.length) dayEntries[dayEntries.length - 1].hours += add;
+                        else {
+                            for (let di = 4; di >= 0; di--) {
+                                const date = new Date(monday); date.setDate(monday.getDate() + di);
+                                const dateKey = getDateKey(date);
+                                if (dateKey < todayKey || date > endDate) continue;
+                                if (getHolidayName(dateKey)) continue;
+                                dayEntries.push({ dateKey: dateKey, hours: add });
+                                break;
+                            }
+                        }
+                    }
+                    for (let i = dayEntries.length - 1; i >= 0; i--) { if (dayEntries[i].hours <= 0) dayEntries.splice(i, 1); }
+                }
+                dayEntries.forEach(e => out.push(e));
+            }
+            out.sort((a, b) => (a.dateKey < b.dateKey ? -1 : (a.dateKey > b.dateKey ? 1 : 0)));
+            return out;
+        }
+        function pacingComputeGroup(ctx, subject, groupUnits, term, todayKey) {
+            const fy = saFiscalYearOf(new Date());
+            const termEnd = pacingTermEnd(fy, term);
+            const weekly = pacingWeeklyHours(ctx, subject, term);
+            const units = groupUnits.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)).map(u => {
+                const stdSet = (typeof u.stdHours === 'number' && u.stdHours > 0);
+                const std = stdSet ? u.stdHours : (u.lessons || []).length;
+                const h = pacingUnitHours(u, todayKey);
+                return { unit: u, std: std, stdSet: stdSet, delivered: h.delivered, scheduled: h.scheduled, remain: Math.max(0, Math.round((std - h.delivered) * 100) / 100), finish: '', leftover: 0 };
+            });
+            let shortage = 0, surplus = 0, finishDate = '';
+            if (termEnd && units.length) {
+                const stream = pacingCapacityStream(ctx, subject, termEnd, todayKey, weekly);
+                let ptr = 0, carry = 0;
+                units.forEach(x => {
+                    let need = x.remain;
+                    while (need > 0.0001 && ptr < stream.length) {
+                        if (carry <= 0) carry = stream[ptr].hours;
+                        const use = Math.min(carry, need);
+                        carry -= use; need -= use;
+                        if (need <= 0.0001) x.finish = stream[ptr].dateKey;
+                        if (carry <= 0.0001) { carry = 0; ptr++; }
+                    }
+                    if (need > 0.0001) { x.leftover = Math.round(need * 100) / 100; shortage += x.leftover; }
+                });
+                shortage = Math.round(shortage * 100) / 100;
+                if (!shortage) {
+                    surplus = carry;
+                    const from = (carry > 0) ? ptr + 1 : ptr;
+                    for (let i = from; i < stream.length; i++) surplus += stream[i].hours;
+                    surplus = Math.round(surplus * 100) / 100;
+                    const last = units[units.length - 1];
+                    if (last) finishDate = last.finish;
+                }
+            }
+            return { ctx: ctx, subject: subject, term: term, termEnd: termEnd, weekly: weekly, weeklyCustom: pacingWeeklyIsCustom(ctx, subject, term), units: units, shortage: shortage, surplus: surplus, finishDate: finishDate,
+                totalStd: units.reduce((a, x) => a + x.std, 0), totalDelivered: units.reduce((a, x) => a + x.delivered, 0), totalRemain: units.reduce((a, x) => a + x.remain, 0) };
+        }
+        function renderUnitPacing(pacingUnits, term) {
+            const wrap = document.getElementById('unitPacing');
+            if (!wrap) return;
+            const fy = saFiscalYearOf(new Date());
+            const termEnd = pacingTermEnd(fy, term);
+            const todayKey = getDateKey(new Date());
+            const groups = {};
+            const order = [];
+            (pacingUnits || []).forEach(u => {
+                const ctx = pacingCtxOf(u);
+                const k = pacingCtxKey(ctx) + '|' + u.subject;
+                if (!groups[k]) { groups[k] = { ctx: ctx, subject: u.subject, units: [] }; order.push(k); }
+                groups[k].units.push(u);
+            });
+            const subjOrder = n => { const i = SUBJECTS.findIndex(x => x.name === n); return i < 0 ? 99 : i; };
+            const groupList = order.map(k => pacingComputeGroup(groups[k].ctx, groups[k].subject, groups[k].units, term, todayKey))
+                .sort((a, b) => (a.ctx.grade < b.ctx.grade ? -1 : (a.ctx.grade > b.ctx.grade ? 1 : subjOrder(a.subject) - subjOrder(b.subject))));
+            let html = '<div class="bg-white rounded-2xl shadow-sm border border-violet-200 p-4">'
+                + '<div class="flex flex-wrap items-center justify-between gap-2">'
+                + '<h3 class="font-bold text-slate-800"><i class="fa-solid fa-gauge-high text-violet-500 mr-1.5"></i>ペース予測（' + term + '学期）</h3>'
+                + '<label class="flex items-center gap-2 text-xs font-bold text-slate-500">学期末の日付 <input type="date" value="' + escapeHtml(termEnd) + '" data-fy="' + fy + '" data-term="' + term + '" onchange="setPacingTermEndInput(this)" class="border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-700"></label>'
+                + '</div>';
+            if (!groupList.length) {
+                html += '<p class="text-xs font-bold text-slate-400 py-2">この学期の単元が入ると、ここに教科ごとの終了見込みが出ます。</p>';
+            } else if (!termEnd) {
+                html += '<p class="text-xs font-bold text-amber-600 py-1">学期末の日付を入れると、教科ごとに「いつ終わるか」「足りるか」が分かります。週案に合わせて自動で計算し直します。</p>';
+            }
+            html += groupList.map(g => {
+                const wd = g.finishDate ? ['日', '月', '火', '水', '木', '金', '土'][unitParseDateKey(g.finishDate).getDay()] : '';
+                let status;
+                if (!g.termEnd) status = '<span class="text-xs font-bold text-slate-400">学期末を入れると見込みが出ます</span>';
+                else if (g.totalRemain <= 0) status = '<span class="text-sm font-bold text-emerald-600">この学期の分は全部終わっています</span>';
+                else if (g.shortage > 0) status = '<span class="text-sm font-bold text-rose-600">学期末までに ' + pacingFmtHours(g.shortage) + '時間 足りない</span>';
+                else status = '<span class="text-sm font-bold text-emerald-600">' + unitShortDate(g.finishDate) + '（' + wd + '）に終わる見込み</span>' + (g.surplus >= 1 ? '<span class="text-xs font-bold text-slate-400">（' + pacingFmtHours(g.surplus) + '時間の余裕）</span>' : '');
+                const rows = g.units.map(x => {
+                    const pct = x.std > 0 ? Math.min(100, Math.round(x.delivered / x.std * 100)) : 0;
+                    let tail = '';
+                    if (g.termEnd && x.remain > 0) {
+                        if (x.leftover > 0) tail = '<div class="text-[11px] font-bold text-rose-500 mt-0.5">学期末までに終わらない</div>';
+                        else if (x.finish) tail = '<div class="text-[11px] font-bold text-slate-400 mt-0.5">終わる見込み：' + unitShortDate(x.finish) + '</div>';
+                    }
+                    return '<div class="py-1.5 border-t border-slate-100">'
+                        + '<div class="flex items-center justify-between gap-2">'
+                        + '<span class="text-xs font-bold text-slate-700 truncate">' + escapeHtml(x.unit.name) + '</span>'
+                        + '<span class="text-[11px] font-bold text-slate-500 shrink-0">消化 ' + pacingFmtHours(x.delivered) + ' / ' + pacingFmtHours(x.std) + '時間' + (x.stdSet ? '' : '（回数で計算）') + '</span></div>'
+                        + '<div class="h-1.5 bg-slate-100 rounded-full mt-1 overflow-hidden"><div class="h-full rounded-full ' + (x.leftover > 0 ? 'bg-rose-400' : 'bg-violet-400') + '" style="width:' + pct + '%"></div></div>'
+                        + tail
+                        + '</div>';
+                }).join('');
+                return '<div class="border-t border-slate-100 py-2.5">'
+                    + '<div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">'
+                    + '<span class="text-xs font-bold rounded-full px-2.5 py-1 border-2 ' + getSubjectColorClass(g.subject) + '">' + escapeHtml(g.subject) + '</span>'
+                    + (g.ctx.sp ? '<span class="text-[11px] font-bold text-slate-400">特支 ' + escapeHtml(g.ctx.grade) + '</span>' : '')
+                    + status
+                    + '<span class="ml-auto flex items-center gap-1.5 text-[11px] font-bold text-slate-500">週 <input type="number" min="0" step="0.5" value="' + g.weekly + '" data-ctx="' + escapeHtml(pacingCtxKey(g.ctx)) + '" data-subject="' + escapeHtml(g.subject) + '" data-term="' + g.term + '" onchange="setPacingWeeklyInput(this)" class="w-16 border border-slate-300 rounded-lg px-2 py-1 font-bold text-slate-700"> 時間' + (g.weeklyCustom ? '' : '<span class="text-slate-300">（時間割から）</span>') + '</span>'
+                    + '</div>'
+                    + '<div class="text-[11px] font-bold text-slate-400 mt-0.5">残り ' + pacingFmtHours(g.totalRemain) + '時間（全' + pacingFmtHours(g.totalStd) + '時間・消化' + pacingFmtHours(g.totalDelivered) + '時間）</div>'
+                    + rows
+                    + '</div>';
+            }).join('');
+            html += '</div>';
+            wrap.innerHTML = html;
         }
 
         // ===== コマの入れ替え =====
