@@ -2088,7 +2088,24 @@
     </div>
 
     <!-- Confirm Archive Modal -->
-    <!-- Modal: Theme Color -->
+        <!-- Modal: Unit View （単元の閲覧） -->
+    <div id="unit-view-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-[60]">
+        <div class="bg-white rounded-2xl border-2 border-slate-800 max-w-lg w-full p-4 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-slate-800 flex items-center gap-2 text-base sm:text-lg">
+                    <i class="fa-solid fa-book-open text-violet-600"></i>
+                    <span>単元を見る</span>
+                </h3>
+                <button onclick="closeModal('unit-view-modal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div id="unitViewBody"></div>
+            <button onclick="closeModal('unit-view-modal')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm rounded-xl px-3 py-2.5 transition">閉じる</button>
+        </div>
+    </div>
+
+<!-- Modal: Theme Color -->
     <!-- 持ち物候補モーダル -->
     <div id="item-suggest-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
@@ -4658,10 +4675,71 @@
                 + poured
                 + '</div>'
                 + '<div class="flex gap-1.5 shrink-0">'
+                + '<button type="button" onclick="openUnitView(\'' + u.id + '\')" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl px-3 py-2 transition touch-target">閲覧</button>'
                 + '<button type="button" onclick="editUnit(\'' + u.id + '\')" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl px-3 py-2 transition touch-target">編集</button>'
                 + '<button type="button" onclick="deleteUnit(\'' + u.id + '\')" class="bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-500 text-xs font-bold rounded-xl px-3 py-2 transition touch-target">削除</button>'
                 + '</div></div></div>';
             }).join('');
+        }
+        function unitLessonStatuses(u) {
+            const todayKey = getDateKey(new Date());
+            const byLesson = {};
+            if (u.lastPoured && u.lastPoured.from) {
+                collectUnitFills(u).forEach(f => {
+                    if (!f.lessonId) return;
+                    if (!byLesson[f.lessonId] || f.dateKey < byLesson[f.lessonId]) byLesson[f.lessonId] = f.dateKey;
+                });
+            }
+            return (u.lessons || []).map(l => {
+                const dk = byLesson[l.id] || '';
+                let status = 'none';
+                if (dk) status = dk < todayKey ? 'done' : (dk === todayKey ? 'today' : 'scheduled');
+                if (l.done) status = 'done';
+                return { lesson: l, status: status, dateKey: dk };
+            });
+        }
+        function openUnitView(id) {
+            const u = unitPlans.find(x => x.id === id);
+            if (!u) return;
+            const rows = unitLessonStatuses(u);
+            const total = rows.length;
+            const doneCount = rows.filter(r => r.status === 'done').length;
+            const todayIdx = rows.findIndex(r => r.status === 'today');
+            const nextIdx = rows.findIndex(r => r.status !== 'done');
+            let nowText;
+            if (!total) nowText = '回がまだ登録されていません。';
+            else if (doneCount >= total) nowText = '全' + total + '時間、すべて終わっています。';
+            else if (todayIdx >= 0) nowText = (todayIdx + 1) + '時間目が今日の予定です（' + doneCount + '時間目まで終了）。';
+            else nowText = doneCount + '時間目まで終わっています。次は' + (nextIdx + 1) + '時間目です。';
+            const pct = total ? Math.round(doneCount / total * 100) : 0;
+            const wdName = dk => ['日', '月', '火', '水', '木', '金', '土'][unitParseDateKey(dk).getDay()];
+            const badge = r => {
+                if (r.status === 'done') return '<span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 rounded-full px-2 py-0.5 shrink-0">済み</span>';
+                if (r.status === 'today') return '<span class="text-[11px] font-bold bg-amber-100 text-amber-700 rounded-full px-2 py-0.5 shrink-0">今日 ' + unitShortDate(r.dateKey) + '</span>';
+                if (r.status === 'scheduled') return '<span class="text-[11px] font-bold bg-sky-100 text-sky-700 rounded-full px-2 py-0.5 shrink-0">予定 ' + unitShortDate(r.dateKey) + '（' + wdName(r.dateKey) + '）</span>';
+                return '<span class="text-[11px] font-bold bg-slate-100 text-slate-400 rounded-full px-2 py-0.5 shrink-0">まだ</span>';
+            };
+            const ctx = u.sp ? ('特支 ' + escapeHtml(u.grade)) : escapeHtml(u.grade);
+            let html = '<div class="flex flex-wrap items-center gap-1.5">'
+                + '<span class="text-[11px] font-bold bg-violet-100 text-violet-700 rounded-full px-2 py-0.5">' + ctx + '</span>'
+                + '<span class="text-[11px] font-bold bg-slate-100 text-slate-600 rounded-full px-2 py-0.5">' + escapeHtml(u.subject) + '</span>'
+                + '<span class="text-[11px] font-bold bg-slate-100 text-slate-600 rounded-full px-2 py-0.5">' + unitTermOf(u) + '学期</span>'
+                + '</div>'
+                + '<div class="font-bold text-slate-800 text-xl leading-snug break-words mt-1.5">' + escapeHtml(u.name) + '</div>'
+                + '<div class="bg-violet-50 border border-violet-100 rounded-2xl p-3 mt-3">'
+                + '<div class="text-sm font-bold text-slate-700">全' + total + '時間の単元' + (u.stdHours ? '（標準時数 ' + pacingFmtHours(u.stdHours) + '時間）' : '') + '</div>'
+                + '<div class="h-2.5 bg-white rounded-full mt-2 overflow-hidden"><div class="h-full bg-violet-500 rounded-full" style="width:' + pct + '%"></div></div>'
+                + '<div class="text-sm font-bold text-violet-700 mt-2">' + nowText + '</div>'
+                + '</div>'
+                + '<div class="space-y-1.5 mt-3">'
+                + rows.map((r, i) => '<div class="flex items-center gap-2.5 border border-slate-200 rounded-xl px-3 py-2 ' + (r.status === 'done' ? 'bg-slate-50' : 'bg-white') + '">'
+                    + '<span class="w-8 h-8 rounded-full ' + (r.status === 'done' ? 'bg-emerald-500' : 'bg-violet-500') + ' text-white text-xs font-bold flex items-center justify-center shrink-0">' + (i + 1) + '</span>'
+                    + '<div class="flex-1 min-w-0"><div class="text-sm font-bold ' + (r.status === 'done' ? 'text-slate-400 line-through' : 'text-slate-700') + ' break-words">' + escapeHtml(r.lesson.title || '') + '</div>'
+                    + (r.lesson.content ? '<div class="text-[11px] font-bold text-slate-400 break-words">' + escapeHtml(r.lesson.content) + '</div>' : '')
+                    + '</div>' + badge(r) + '</div>').join('')
+                + '</div>';
+            document.getElementById('unitViewBody').innerHTML = html;
+            openModal('unit-view-modal');
         }
         function deleteUnit(id) {
             const u = unitPlans.find(x => x.id === id);
