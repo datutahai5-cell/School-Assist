@@ -366,6 +366,11 @@
         .memo-note:hover { transform: rotate(0deg) scale(1.02); box-shadow: 0 12px 24px rgba(0,0,0,0.14); z-index: 2; }
         .memo-note::before { content: ''; position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(-2deg); width: 76px; height: 20px; background: rgba(255,255,255,0.55); box-shadow: 0 1px 3px rgba(0,0,0,0.10); border-radius: 2px; }
         #view-home > .grid { margin-top: 0.5rem; }
+        /* 児童用ロック */
+        body.sa-locked { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        body.sa-locked input, body.sa-locked textarea, body.sa-locked select { pointer-events: none !important; }
+        #saLockBtn .sa-lock-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: rgba(255,255,255,.35); pointer-events: none; }
+        #saLockBtn.pressing .sa-lock-fill { transition: width 2s linear; width: 100%; }
     </style>
     <style id="sa-theme-css">
         html.sa-theme-lime .bg-emerald-50{background-color:#f7fee7}
@@ -724,6 +729,7 @@
                                 <button type="button" onclick="closeSaMenu(); openAnnualLink()" class="flex-1 flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-teal-50"><i class="fa-solid fa-calendar-check text-teal-600 w-5 text-center"></i>年間行事予定</button>
                                 <button type="button" onclick="closeSaMenu(); openAnnualModal()" title="年間行事予定のリンク設定" class="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition"><i class="fa-solid fa-gear"></i></button>
                             </div>
+                            <button type="button" onclick="closeSaMenu(); saLockApp()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-rose-50"><i class="fa-solid fa-lock text-rose-600 w-5 text-center"></i>ロック</button>
                         </div>
                     </div>
                 </div>
@@ -9171,6 +9177,83 @@
             }
         });
 
+        // ===== 児童用ロック（端末ごとの設定。同期しない） =====
+        const SA_LOCK_KEY = 'sa_lock_mode';
+        let saLocked = false;
+        let saLockPressTimer = null;
+        function saLockShouldBlock(target) {
+            if (!saLocked) return false;
+            if (target && target.closest && target.closest('#saLockBtn')) return false;
+            return true;
+        }
+        function saLockBlocker(e) {
+            if (!saLockShouldBlock(e.target)) return;
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        function saLockKeyBlocker(e) {
+            if (!saLocked) return;
+            const t = e.target;
+            if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) { e.preventDefault(); e.stopPropagation(); }
+        }
+        function saUpdateRotateGuide() {
+            const g = document.getElementById('saRotateGuide');
+            if (!g) return;
+            const show = saLocked && window.innerWidth > window.innerHeight;
+            g.classList.toggle('hidden', !show);
+            g.classList.toggle('flex', show);
+        }
+        function saApplyLockUI() {
+            if (document.body) document.body.classList.toggle('sa-locked', saLocked);
+            const btn = document.getElementById('saLockBtn');
+            if (btn) { btn.classList.toggle('hidden', !saLocked); btn.classList.toggle('flex', saLocked); }
+            saUpdateRotateGuide();
+        }
+        function saTryPortrait() {
+            try {
+                const el = document.documentElement;
+                if (el && el.requestFullscreen && !document.fullscreenElement) { const pr = el.requestFullscreen(); if (pr && pr.catch) pr.catch(() => {}); }
+            } catch (e) {}
+            try {
+                if (screen.orientation && screen.orientation.lock) { const pr2 = screen.orientation.lock('portrait'); if (pr2 && pr2.catch) pr2.catch(() => {}); }
+            } catch (e) {}
+        }
+        function saLockApp() {
+            saLocked = true;
+            try { localStorage.setItem(SA_LOCK_KEY, '1'); } catch (e) {}
+            saApplyLockUI();
+            saTryPortrait();
+            showToast('ロックしました。解除は右下の鍵を2秒長押しです');
+        }
+        function saUnlockApp() {
+            saLocked = false;
+            try { localStorage.setItem(SA_LOCK_KEY, '0'); } catch (e) {}
+            saApplyLockUI();
+            try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+            try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+            showToast('ロックを解除しました');
+        }
+        function initSaLock() {
+            try { saLocked = localStorage.getItem(SA_LOCK_KEY) === '1'; } catch (e) { saLocked = false; }
+            ['click', 'dblclick', 'pointerdown', 'contextmenu'].forEach(t => window.addEventListener(t, saLockBlocker, true));
+            window.addEventListener('keydown', saLockKeyBlocker, true);
+            window.addEventListener('resize', saUpdateRotateGuide);
+            const btn = document.getElementById('saLockBtn');
+            if (btn) {
+                const start = e => {
+                    e.preventDefault();
+                    btn.classList.add('pressing');
+                    saLockPressTimer = setTimeout(() => { btn.classList.remove('pressing'); saUnlockApp(); }, 2000);
+                };
+                const cancel = () => { btn.classList.remove('pressing'); if (saLockPressTimer) { clearTimeout(saLockPressTimer); saLockPressTimer = null; } };
+                btn.addEventListener('pointerdown', start);
+                btn.addEventListener('pointerup', cancel);
+                btn.addEventListener('pointerleave', cancel);
+                btn.addEventListener('pointercancel', cancel);
+            }
+            saApplyLockUI();
+        }
+
         window.onload = function () {
             // Load archived items from localStorage
             const rawArchived = localStorage.getItem('edu_archived_years');
@@ -9185,6 +9268,7 @@
             loadTasks();
             loadCurrentYearState();
             updateHomeViewUI();
+            initSaLock();
         };
     </script>
 <script>
@@ -9354,5 +9438,15 @@
 })();
 </script>
 
+    <!-- 児童用ロック: 解除ボタンと縦向き案内 -->
+    <button type="button" id="saLockBtn" class="hidden fixed bottom-5 right-5 z-[100] w-14 h-14 rounded-full bg-slate-800/85 text-white shadow-xl overflow-hidden items-center justify-center" title="長押しでロック解除">
+        <span class="sa-lock-fill"></span>
+        <i class="fa-solid fa-lock text-xl relative"></i>
+    </button>
+    <div id="saRotateGuide" class="hidden fixed inset-0 z-[95] bg-slate-900/70 backdrop-blur-sm flex-col items-center justify-center text-white text-center p-8">
+        <i class="fa-solid fa-tablet-screen-button text-5xl mb-4"></i>
+        <p class="font-bold text-xl">iPadを縦向きにしてください</p>
+        <p class="font-bold text-sm text-white/70 mt-2">縦向きになると、そのまま見られます</p>
+    </div>
 </body>
 </html>
