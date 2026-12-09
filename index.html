@@ -6987,27 +6987,28 @@
                                 const grp = spMergedSpecialGrades(cellObj, activeSpGrades, d0);
                                 if (grp) {
                                     grp.forEach(x => spRendered.add(x));
-                                    spRenderItems.push({ g: g0, gData: d0, gLabel: mergedGradeLabel(grp) });
+                                    spRenderItems.push({ g: g0, gData: d0, gLabel: mergedGradeLabel(grp), mCount: grp.length });
                                 } else {
                                     spRendered.add(g0);
-                                    spRenderItems.push({ g: g0, gData: d0, gLabel: g0 });
+                                    spRenderItems.push({ g: g0, gData: d0, gLabel: g0, mCount: 1 });
                                 }
                             });
-                            spRenderItems.forEach(({ g, gData, gLabel }) => {
+                            spRenderItems.forEach(({ g, gData, gLabel, mCount }) => {
+                                const mStyle = mCount > 1 ? ` style="min-height: ${mCount * 30 - 4}px"` : '';
                                 if (gData.special && gData.specialText) {
                                     const thisIdx = SUBJECT_SLOT_IDS.indexOf(pRow.id);
                                     const startIdx = gData.rangeStart ? SUBJECT_SLOT_IDS.indexOf(gData.rangeStart) : thisIdx;
                                     const endIdx = gData.rangeEnd ? SUBJECT_SLOT_IDS.indexOf(gData.rangeEnd) : thisIdx;
                                     if (startIdx < thisIdx && thisIdx <= endIdx) {
                                         innerHtml += `
-                                            <div data-cell-key="${day.key}|${pRow.id}|${g}" onclick="openSpSubjectModal('${cellId}', '${g}')" class="cursor-pointer text-[10px] p-1 rounded-lg border border-dashed bg-violet-100 text-violet-800 border-violet-300 flex items-center justify-between hover:brightness-95 transition">
+                                            <div data-cell-key="${day.key}|${pRow.id}|${g}" onclick="openSpSubjectModal('${cellId}', '${g}')"${mStyle} class="cursor-pointer ${mCount > 1 ? 'text-[11px]' : 'text-[10px]'} p-1 rounded-lg border border-dashed bg-violet-100 text-violet-800 border-violet-300 flex items-center justify-between hover:brightness-95 transition">
                                                 <span class="font-bold shrink-0"><i class="fa-solid fa-star text-violet-400 mr-0.5"></i>[${gLabel}] ${escapeHtml(gData.specialText)}（続き）</span>
                                             </div>
                                         `;
                                     } else {
                                         const rangeLabel = (gData.rangeStart && gData.rangeEnd && gData.rangeEnd !== gData.rangeStart) ? `（${specialShortLabel(gData.rangeStart)}〜${specialShortLabel(gData.rangeEnd)}）` : '';
                                         innerHtml += `
-                                            <div data-cell-key="${day.key}|${pRow.id}|${g}" onclick="openSpSubjectModal('${cellId}', '${g}')" class="cursor-pointer text-[11px] p-1 rounded-lg border bg-violet-100 text-violet-950 border-violet-400 flex items-center justify-between shadow-sm hover:brightness-95 transition">
+                                            <div data-cell-key="${day.key}|${pRow.id}|${g}" onclick="openSpSubjectModal('${cellId}', '${g}')"${mStyle} class="cursor-pointer ${mCount > 1 ? 'text-xs' : 'text-[11px]'} p-1 rounded-lg border bg-violet-100 text-violet-950 border-violet-400 flex items-center justify-between shadow-sm hover:brightness-95 transition">
                                                 <span class="font-extrabold shrink-0"><i class="fa-solid fa-star text-violet-500 mr-0.5"></i>[${gLabel}] ${escapeHtml(gData.specialText)}${rangeLabel}</span>
                                                 <span class="text-[9px] font-bold text-violet-600 ml-1 shrink-0">特別</span>
                                             </div>
