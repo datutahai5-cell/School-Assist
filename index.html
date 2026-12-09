@@ -5352,6 +5352,19 @@
             return { ctx: ctx, subject: subject, term: term, termEnd: termEnd, weekly: weekly, weeklyCustom: pacingWeeklyIsCustom(ctx, subject, term), units: units, shortage: shortage, surplus: surplus, finishDate: finishDate,
                 totalStd: units.reduce((a, x) => a + x.std, 0), totalDelivered: units.reduce((a, x) => a + x.delivered, 0), totalRemain: units.reduce((a, x) => a + x.remain, 0) };
         }
+        function pacingSubjectListForCtx(ctx) {
+            const pu = pacingPseudoUnit(ctx);
+            const tpl = unitTemplate(pu);
+            const set = [];
+            const push = n => { if (n && n !== '未選択' && !set.includes(n)) set.push(n); };
+            if (tpl) {
+                for (let di = 0; di < 7; di++) {
+                    for (let pi = 1; pi <= 6; pi++) push(unitTplSubject(pu, tpl, ALL_DAYS[di].key, 'p' + pi));
+                }
+            }
+            if (!set.length) SUBJECTS.forEach(x => push(x.name));
+            return SUBJECTS.map(x => x.name).filter(n => set.includes(n));
+        }
         function renderUnitPacing(pacingUnits, term) {
             const wrap = document.getElementById('unitPacing');
             if (!wrap) return;
@@ -5367,17 +5380,40 @@
                 groups[k].units.push(u);
             });
             const subjOrder = n => { const i = SUBJECTS.findIndex(x => x.name === n); return i < 0 ? 99 : i; };
-            const groupList = order.map(k => pacingComputeGroup(groups[k].ctx, groups[k].subject, groups[k].units, term, todayKey))
-                .sort((a, b) => (a.ctx.grade < b.ctx.grade ? -1 : (a.ctx.grade > b.ctx.grade ? 1 : subjOrder(a.subject) - subjOrder(b.subject))));
+            const groupList = order.map(k => pacingComputeGroup(groups[k].ctx, groups[k].subject, groups[k].units, term, todayKey));
+            // 単元がまだない教科の窓も、あらかじめ並べる
+            const isSp = checkIsSpecialSupportMode();
+            const ctxList = [];
+            if (isSp) {
+                const grades = unitsViewGrade ? [unitsViewGrade] : [...activeSpGrades].sort();
+                grades.forEach(gr => ctxList.push({ grade: gr, sp: [...activeSpGrades].sort() }));
+            } else {
+                const gradeSet = [currentGrade];
+                (pacingUnits || []).forEach(u => { if (!u.sp && !gradeSet.includes(u.grade)) gradeSet.push(u.grade); });
+                gradeSet.forEach(gr => ctxList.push({ grade: gr, sp: null }));
+            }
+            ctxList.forEach(ctx => {
+                pacingSubjectListForCtx(ctx).forEach(subject => {
+                    const k = pacingCtxKey(ctx) + '|' + subject;
+                    if (!groups[k]) {
+                        groups[k] = { ctx: ctx, subject: subject, units: [] };
+                        groupList.push({ ctx: ctx, subject: subject, term: term, termEnd: termEnd, weekly: 0, weeklyCustom: false, units: [], shortage: 0, surplus: 0, finishDate: '', totalStd: 0, totalDelivered: 0, totalRemain: 0, empty: true });
+                    }
+                });
+            });
+            groupList.sort((a, b) => (a.ctx.grade < b.ctx.grade ? -1 : (a.ctx.grade > b.ctx.grade ? 1 : subjOrder(a.subject) - subjOrder(b.subject))));
             if (!groupList.length) { wrap.innerHTML = ''; return; }
+            const selSubject = unitsViewSubject;
             const html = '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">' + groupList.map(g => {
                 const wd = g.finishDate ? ['日', '月', '火', '水', '木', '金', '土'][unitParseDateKey(g.finishDate).getDay()] : '';
                 let big, bigSub = '', sub = '', color = 'text-slate-800', subColor = 'text-slate-400';
-                if (!g.termEnd) { big = '―'; color = 'text-slate-300'; sub = '学期末が未設定です'; }
+                if (g.empty) { big = '―'; color = 'text-slate-300'; sub = '単元がまだありません'; }
+                else if (!g.termEnd) { big = '―'; color = 'text-slate-300'; sub = '学期末が未設定です'; }
                 else if (g.totalRemain <= 0) { big = '終了'; color = 'text-emerald-600'; sub = 'この学期の分は終わっています'; }
                 else if (g.shortage > 0) { big = pacingFmtHours(g.shortage) + '時間'; bigSub = '不足'; color = 'text-rose-600'; sub = '学期末までに終わりません'; subColor = 'text-rose-400'; }
                 else { big = unitShortDate(g.finishDate); bigSub = 'ごろ'; sub = '（' + wd + '）に終わる見込み'; }
-                return '<div onclick="tapPacingTile(\'' + (g.ctx.sp ? g.ctx.grade : '') + '\', \'' + g.subject + '\')" class="bg-white rounded-2xl shadow-sm border-2 border-slate-200 hover:border-violet-400 cursor-pointer px-3 py-2.5 transition min-h-[92px]">'
+                const selected = selSubject === g.subject && (!g.ctx.sp || unitsViewGrade === g.ctx.grade);
+                return '<div onclick="tapPacingTile(\'' + (g.ctx.sp ? g.ctx.grade : '') + '\', \'' + g.subject + '\')" class="rounded-2xl shadow-sm border-2 cursor-pointer px-3 py-2.5 transition min-h-[92px] ' + (selected ? 'bg-violet-50 border-violet-500' : 'bg-white border-slate-200 hover:border-violet-400') + '">'
                     + '<div class="text-xs font-bold text-slate-500">' + escapeHtml(g.subject) + (g.ctx.sp ? '<span class="text-slate-400">（' + escapeHtml(g.ctx.grade) + '）</span>' : '') + '</div>'
                     + '<div class="mt-1 text-center ' + color + '"><span class="text-[26px] leading-tight font-black">' + big + '</span>' + (bigSub ? '<span class="text-sm font-bold"> ' + bigSub + '</span>' : '') + '</div>'
                     + (sub ? '<div class="text-center text-[11px] font-bold ' + subColor + '">' + sub + '</div>' : '')
@@ -5388,8 +5424,12 @@
         }
 
         function tapPacingTile(grade, subject) {
-            if (grade) unitsViewGrade = grade;
-            unitsViewSubject = subject;
+            if (unitsViewSubject === subject && (!grade || unitsViewGrade === grade)) {
+                unitsViewSubject = null;
+            } else {
+                if (grade) unitsViewGrade = grade;
+                unitsViewSubject = subject;
+            }
             renderUnits();
             const list = document.getElementById('unitList');
             if (list && list.scrollIntoView) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
