@@ -5348,13 +5348,20 @@
                 } else gradeWrap.innerHTML = '';
             }
             const shown = pacingSubjectListForCtx(ctx);
-            wrap.innerHTML = '<div class="text-[11px] font-bold text-slate-400 mb-1.5">' + escapeHtml(ctx.grade) + 'の教科（✓＝窓に出す）</div>'
+            wrap.innerHTML = '<div class="flex items-center justify-between mb-1.5"><span class="text-[11px] font-bold text-slate-400">' + escapeHtml(ctx.grade) + 'の教科（✓＝窓に出す）</span><button type="button" onclick="resetUnitSubjectPrefs()" class="text-[11px] font-bold text-violet-600 hover:text-violet-800">全部の教科を出す</button></div>'
                 + '<div class="flex flex-wrap gap-1.5">'
                 + SUBJECTS.filter(x => x.name && x.name !== '未選択').map(x => {
                     const on = shown.includes(x.name);
                     return '<button type="button" onclick="toggleUnitSubjectPref(\'' + x.name + '\', ' + (!on) + ')" class="text-xs font-bold rounded-full px-3 py-1.5 border transition ' + (on ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-slate-500 border-slate-300 hover:border-violet-400') + '">' + (on ? '✓ ' : '＋ ') + escapeHtml(x.name) + '</button>';
                 }).join('')
                 + '</div>';
+        }
+        function resetUnitSubjectPrefs() {
+            const ctx = unitSettingsCtx();
+            const st = loadPacingSettings();
+            if (st.subjectPrefs) { delete st.subjectPrefs[pacingCtxKey(ctx)]; savePacingSettings(st); }
+            renderUnitSubjectSettings();
+            renderUnits();
         }
         function toggleUnitSubjectPref(subject, show) {
             const ctx = unitSettingsCtx();
@@ -5592,7 +5599,7 @@
                 else if (g.shortage > 0) { big = pacingFmtHours(g.shortage) + '時間'; bigSub = '不足'; color = 'text-rose-600'; sub = '学期末までに終わりません'; subColor = 'text-rose-400'; }
                 else { big = unitShortDate(g.finishDate); bigSub = 'ごろ'; sub = '（' + wd + '）に終わる見込み'; }
                 const selected = selSubject === g.subject && (!g.ctx.sp || unitsViewGrade === g.ctx.grade);
-                return '<div onclick="tapPacingTile(\'' + (g.ctx.sp ? g.ctx.grade : '') + '\', \'' + g.subject + '\')" class="relative rounded-2xl shadow-sm border-2 cursor-pointer px-3 py-2.5 transition min-h-[92px] ' + (selected ? 'bg-violet-50 border-violet-500' : 'bg-white border-slate-200 hover:border-violet-400') + '">'
+                return '<div onclick="tapPacingTile(\'' + (g.ctx.sp ? g.ctx.grade : '') + '\', \'' + g.subject + '\')" class="relative rounded-2xl shadow-sm border-2 cursor-pointer px-3 py-2.5 transition min-h-[92px] ' + getSubjectColorClass(g.subject) + (selected ? ' ring-2 ring-violet-500 border-violet-500' : ' hover:brightness-95') + '">'
                     + '<div class="text-xs font-bold text-slate-500">' + escapeHtml(g.subject) + (g.ctx.sp ? '<span class="text-slate-400">（' + escapeHtml(g.ctx.grade) + '）</span>' : '') + '</div>'
                     + '<button type="button" onclick="toggleUnitBoxMenu(event, ' + bi + ')" class="absolute top-1.5 right-1.5 w-7 h-7 rounded-full hover:bg-slate-200/70 text-slate-400 text-base font-bold leading-none">⋯</button>'
                     + '<div id="unitBoxMenu' + bi + '" onclick="event.stopPropagation()" class="hidden absolute right-2 top-9 z-20 bg-white border border-slate-200 shadow-lg rounded-xl py-1 w-36">'
