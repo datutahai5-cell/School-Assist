@@ -1426,8 +1426,11 @@
                             </div>
                             <div class="flex-1 min-h-0 overflow-y-auto">
                                 <div id="sideTaskList" class="space-y-2"></div>
-                                <div id="sideMemoSection" class="hidden mt-4">
-                                    <h4 class="font-bold text-slate-800 text-sm mb-2"><i class="fa-solid fa-pen-to-square text-teal-500 mr-1.5"></i>メモ</h4>
+                                <div id="sideMemoSection" class="mt-4">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-pen-to-square text-teal-500 mr-1.5"></i>メモ</h4>
+                                        <button type="button" onclick="openMemoFormForSidePanelDay()" class="bg-teal-500 hover:bg-teal-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition">＋ 追加</button>
+                                    </div>
                                     <div id="sideMemoList" class="grid grid-cols-2 gap-2"></div>
                                 </div>
                             </div>
@@ -6937,13 +6940,23 @@
                 else status = '（期間中）';
                 return { m: m, status: status };
             }).filter(Boolean).sort((a, b) => (a.m.date < b.m.date ? -1 : a.m.date > b.m.date ? 1 : (a.m.createdAt || 0) - (b.m.createdAt || 0)));
-            sec.classList.toggle('hidden', !items.length);
+            list.classList.toggle('hidden', !items.length);
             list.innerHTML = items.map(x => sideMemoRowHtml(x.m, x.status)).join('');
         }
         function editMemoFromSidePanel(id) {
             memoReturnView = 'detail';
             memoFormReturnToDetail = true;
             editMemo(id);
+        }
+        function openMemoFormForSidePanelDay() {
+            memoReturnView = 'detail';
+            memoFormReturnToDetail = true;
+            openMemoForm();
+            const f = sidePanelFocusDate();
+            const key = getDateKey(f.date);
+            memoFormStart = key;
+            memoFormEnd = key;
+            refreshMemoDateBtn();
         }
 
         function renderSidePanelTasks() {
