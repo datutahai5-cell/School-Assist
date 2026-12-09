@@ -4662,6 +4662,28 @@
                 const total = (u.lessons || []).length;
                 const doneCount = (u.lessons || []).filter(l => l.done).length;
                 const ctx = u.sp ? ('特支 ' + escapeHtml(u.grade)) : escapeHtml(u.grade);
+                const sts = unitLessonStatuses(u);
+                const stsDone = sts.filter(r => r.status === 'done').length;
+                const stsToday = sts.findIndex(r => r.status === 'today');
+                const stsNext = sts.findIndex(r => r.status !== 'done');
+                let progHtml = '';
+                if (total) {
+                    const pct = Math.round(stsDone / total * 100);
+                    let nowText = '';
+                    if (stsDone >= total) nowText = 'すべて終わっています';
+                    else if (stsToday >= 0) nowText = '今日が' + (stsToday + 1) + '時間目です';
+                    else nowText = '次は' + (stsNext + 1) + '時間目です';
+                    const dots = sts.map((r, i) => {
+                        const cls = r.status === 'done' ? 'bg-emerald-500 text-white' : (r.status === 'today' ? 'bg-amber-400 text-white' : (r.status === 'scheduled' ? 'bg-sky-100 text-sky-600' : 'bg-slate-100 text-slate-400'));
+                        return '<span title="' + escapeHtml(r.lesson.title || '') + '" class="w-6 h-6 rounded-full ' + cls + ' text-[11px] font-bold inline-flex items-center justify-center">' + (i + 1) + '</span>';
+                    }).join('');
+                    progHtml = '<div class="mt-2.5 max-w-md">'
+                        + '<div class="flex items-center gap-2"><div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-violet-500 rounded-full" style="width:' + pct + '%"></div></div>'
+                        + '<span class="text-[11px] font-bold text-slate-500 shrink-0">' + stsDone + ' / ' + total + ' 時間</span></div>'
+                        + '<div class="flex flex-wrap gap-1 mt-1.5">' + dots + '</div>'
+                        + '<div class="text-[11px] font-bold text-violet-600 mt-1">' + nowText + '</div>'
+                        + '</div>';
+                }
                 let poured = '';
                 if (u.lastPoured) {
                     const fp = ['p1','p2','p3','p4','p5','p6'].indexOf(u.lastPoured.fromPeriod) + 1;
@@ -4677,6 +4699,7 @@
                 + '<div class="font-bold text-slate-800 text-lg leading-snug break-words mt-1">' + escapeHtml(u.name) + '</div>'
                 + '<div class="text-xs font-bold text-slate-500">全' + total + '回' + (doneCount ? '（済み' + doneCount + '）' : '') + (u.stdHours ? '・標準' + pacingFmtHours(u.stdHours) + '時間' : '') + '</div>'
                 + poured
+                + progHtml
                 + '</div>'
                 + '<div class="flex gap-1.5 shrink-0">'
                 + '<button type="button" onclick="openUnitView(\'' + u.id + '\')" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl px-3 py-2 transition touch-target">閲覧</button>'
