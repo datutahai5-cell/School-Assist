@@ -2115,6 +2115,17 @@
                 <label class="block text-xs font-bold text-slate-500 mb-1">Googleドライブのリンク</label>
                 <input type="url" id="dmUrlInput" placeholder="https://drive.google.com/..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-blue-400 focus:outline-none">
             </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">表示開始</label>
+                    <input type="date" id="dmStartInput" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-700 focus:ring-2 focus:ring-blue-400 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">表示終了</label>
+                    <input type="date" id="dmEndInput" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-700 focus:ring-2 focus:ring-blue-400 focus:outline-none">
+                </div>
+            </div>
+            <p class="text-[11px] font-bold text-slate-400">表示期間の間、その日のパネルに出ます。</p>
             <div class="flex gap-2 pt-1">
                 <button type="button" id="dmDeleteBtn" onclick="deleteDayMaterial()" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs px-3 py-2.5 rounded-xl border border-rose-200">削除</button>
                 <button type="button" onclick="closeModal('day-material-modal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-2.5 rounded-xl font-bold text-xs">キャンセル</button>
@@ -7496,10 +7507,13 @@
             if (!list) return;
             loadDayMaterials();
             const key = getDateKey(sidePanelFocusDate().date);
-            const items = dayMaterials.filter(m => m.date === key);
+            const items = dayMaterials.filter(m => (m.date || '') <= key && key <= (m.dateEnd || m.date || ''));
+            const md = k => { const p = (k || '').split('-'); return p.length === 3 ? (Number(p[1]) + '/' + Number(p[2])) : ''; };
             list.innerHTML = items.map(m =>
                 '<div class="flex items-center gap-1 bg-blue-50 border border-blue-200 rounded-xl pl-3 pr-1 py-1">'
-                + '<a href="' + escapeHtml(m.url || '') + '" target="_blank" rel="noopener" class="flex-1 min-w-0 flex items-center gap-2 py-1"><i class="fa-brands fa-google-drive text-blue-500 shrink-0"></i><span class="font-bold text-blue-900 text-xs truncate">' + escapeHtml(m.name || '資料') + '</span></a>'
+                + '<a href="' + escapeHtml(m.url || '') + '" target="_blank" rel="noopener" class="flex-1 min-w-0 flex items-center gap-2 py-1"><i class="fa-brands fa-google-drive text-blue-500 shrink-0"></i><span class="font-bold text-blue-900 text-xs truncate">' + escapeHtml(m.name || '資料') + '</span>'
+                + ((m.dateEnd && m.dateEnd !== m.date) ? '<span class="text-[10px] font-bold text-blue-400 shrink-0">' + md(m.date) + '〜' + md(m.dateEnd) + '</span>' : '')
+                + '</a>'
                 + '<button type="button" onclick="openDayMaterialForm(\'' + m.id + '\')" class="text-blue-400 hover:text-blue-700 text-xs font-bold px-2 py-1 shrink-0">編集</button>'
                 + '</div>'
             ).join('');
@@ -7513,6 +7527,11 @@
             const urlIn = document.getElementById('dmUrlInput');
             if (nameIn) nameIn.value = m ? (m.name || '') : '';
             if (urlIn) urlIn.value = m ? (m.url || '') : '';
+            const focusKey = getDateKey(sidePanelFocusDate().date);
+            const startIn = document.getElementById('dmStartInput');
+            const endIn = document.getElementById('dmEndInput');
+            if (startIn) startIn.value = m ? (m.date || focusKey) : focusKey;
+            if (endIn) endIn.value = m ? (m.dateEnd || m.date || focusKey) : focusKey;
             const title = document.getElementById('dmTitle');
             if (title) title.textContent = m ? '資料を編集' : '資料を追加';
             const del = document.getElementById('dmDeleteBtn');
@@ -7523,12 +7542,16 @@
             const name = (document.getElementById('dmNameInput')?.value || '').trim();
             const url = (document.getElementById('dmUrlInput')?.value || '').trim();
             if (!url) { showToast('ドライブのリンクを入力してください'); return; }
+            let start = (document.getElementById('dmStartInput')?.value || '').trim();
+            let end = (document.getElementById('dmEndInput')?.value || '').trim();
+            if (!start) start = getDateKey(sidePanelFocusDate().date);
+            if (!end || end < start) end = start;
             loadDayMaterials();
             if (dmEditId) {
                 const m = dayMaterials.find(x => x.id === dmEditId);
-                if (m) { m.name = name; m.url = url; }
+                if (m) { m.name = name; m.url = url; m.date = start; m.dateEnd = end; }
             } else {
-                dayMaterials.push({ id: 'dm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: getDateKey(sidePanelFocusDate().date), name: name, url: url, createdAt: Date.now() });
+                dayMaterials.push({ id: 'dm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: start, dateEnd: end, name: name, url: url, createdAt: Date.now() });
             }
             saveDayMaterials();
             closeModal('day-material-modal');
