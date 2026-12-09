@@ -5329,7 +5329,8 @@
             const subjOrder = n => { const i = SUBJECTS.findIndex(x => x.name === n); return i < 0 ? 99 : i; };
             const groupList = order.map(k => pacingComputeGroup(groups[k].ctx, groups[k].subject, groups[k].units, term, todayKey))
                 .sort((a, b) => (a.ctx.grade < b.ctx.grade ? -1 : (a.ctx.grade > b.ctx.grade ? 1 : subjOrder(a.subject) - subjOrder(b.subject))));
-            let html = '<div class="bg-white rounded-2xl shadow-sm border border-violet-200 p-4">'
+            let html = '<div class="space-y-3">'
+                + '<div class="bg-white rounded-2xl shadow-sm border border-violet-200 p-4">'
                 + '<div class="flex flex-wrap items-center justify-between gap-2">'
                 + '<h3 class="font-bold text-slate-800"><i class="fa-solid fa-gauge-high text-violet-500 mr-1.5"></i>ペース予測（' + term + '学期）</h3>'
                 + '<label class="flex items-center gap-2 text-xs font-bold text-slate-500">学期末の日付 <input type="date" value="' + escapeHtml(termEnd) + '" data-fy="' + fy + '" data-term="' + term + '" onchange="setPacingTermEndInput(this)" class="border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-700"></label>'
@@ -5337,41 +5338,44 @@
             if (!groupList.length) {
                 html += '<p class="text-xs font-bold text-slate-400 py-2">この学期の単元が入ると、ここに教科ごとの終了見込みが出ます。</p>';
             } else if (!termEnd) {
-                html += '<p class="text-xs font-bold text-amber-600 py-1">学期末の日付を入れると、教科ごとに「いつ終わるか」「足りるか」が分かります。週案に合わせて自動で計算し直します。</p>';
+                html += '<p class="text-xs font-bold text-amber-600 py-1">学期末の日付を入れると、下の教科ごとの窓に「いつ終わるか」「足りるか」が分かります。週案に合わせて自動で計算し直します。</p>';
             }
-            html += groupList.map(g => {
-                const wd = g.finishDate ? ['日', '月', '火', '水', '木', '金', '土'][unitParseDateKey(g.finishDate).getDay()] : '';
-                let status;
-                if (!g.termEnd) status = '<span class="text-xs font-bold text-slate-400">学期末を入れると見込みが出ます</span>';
-                else if (g.totalRemain <= 0) status = '<span class="text-sm font-bold text-emerald-600">この学期の分は全部終わっています</span>';
-                else if (g.shortage > 0) status = '<span class="text-sm font-bold text-rose-600">学期末までに ' + pacingFmtHours(g.shortage) + '時間 足りない</span>';
-                else status = '<span class="text-sm font-bold text-emerald-600">' + unitShortDate(g.finishDate) + '（' + wd + '）に終わる見込み</span>' + (g.surplus >= 1 ? '<span class="text-xs font-bold text-slate-400">（' + pacingFmtHours(g.surplus) + '時間の余裕）</span>' : '');
-                const rows = g.units.map(x => {
-                    const pct = x.std > 0 ? Math.min(100, Math.round(x.delivered / x.std * 100)) : 0;
-                    let tail = '';
-                    if (g.termEnd && x.remain > 0) {
-                        if (x.leftover > 0) tail = '<div class="text-[11px] font-bold text-rose-500 mt-0.5">学期末までに終わらない</div>';
-                        else if (x.finish) tail = '<div class="text-[11px] font-bold text-slate-400 mt-0.5">終わる見込み：' + unitShortDate(x.finish) + '</div>';
-                    }
-                    return '<div class="py-1.5 border-t border-slate-100">'
-                        + '<div class="flex items-center justify-between gap-2">'
-                        + '<span class="text-xs font-bold text-slate-700 truncate">' + escapeHtml(x.unit.name) + '</span>'
-                        + '<span class="text-[11px] font-bold text-slate-500 shrink-0">消化 ' + pacingFmtHours(x.delivered) + ' / ' + pacingFmtHours(x.std) + '時間' + (x.stdSet ? '' : '（回数で計算）') + '</span></div>'
-                        + '<div class="h-1.5 bg-slate-100 rounded-full mt-1 overflow-hidden"><div class="h-full rounded-full ' + (x.leftover > 0 ? 'bg-rose-400' : 'bg-violet-400') + '" style="width:' + pct + '%"></div></div>'
-                        + tail
+            html += '</div>';
+            if (groupList.length) {
+                html += '<div class="grid md:grid-cols-2 gap-3">' + groupList.map(g => {
+                    const wd = g.finishDate ? ['日', '月', '火', '水', '木', '金', '土'][unitParseDateKey(g.finishDate).getDay()] : '';
+                    let status;
+                    if (!g.termEnd) status = '<span class="text-sm font-bold text-slate-400">学期末の日付を入れると見込みが出ます</span>';
+                    else if (g.totalRemain <= 0) status = '<span class="text-base font-bold text-emerald-600">この学期の分は全部終わっています</span>';
+                    else if (g.shortage > 0) status = '<span class="text-base font-bold text-rose-600">学期末までに ' + pacingFmtHours(g.shortage) + '時間 足りない</span>';
+                    else status = '<span class="text-base font-bold text-emerald-600">' + unitShortDate(g.finishDate) + '（' + wd + '）に終わる見込み</span>' + (g.surplus >= 1 ? '<span class="text-xs font-bold text-slate-400">（' + pacingFmtHours(g.surplus) + '時間の余裕）</span>' : '');
+                    const rows = g.units.map(x => {
+                        const pct = x.std > 0 ? Math.min(100, Math.round(x.delivered / x.std * 100)) : 0;
+                        let tail = '';
+                        if (g.termEnd && x.remain > 0) {
+                            if (x.leftover > 0) tail = '<div class="text-[11px] font-bold text-rose-500 mt-0.5">学期末までに終わらない</div>';
+                            else if (x.finish) tail = '<div class="text-[11px] font-bold text-slate-400 mt-0.5">終わる見込み：' + unitShortDate(x.finish) + '</div>';
+                        }
+                        return '<div class="py-1.5 border-t border-slate-100">'
+                            + '<div class="flex items-center justify-between gap-2">'
+                            + '<span class="text-xs font-bold text-slate-700 truncate">' + escapeHtml(x.unit.name) + '</span>'
+                            + '<span class="text-[11px] font-bold text-slate-500 shrink-0">消化 ' + pacingFmtHours(x.delivered) + ' / ' + pacingFmtHours(x.std) + '時間' + (x.stdSet ? '' : '（回数で計算）') + '</span></div>'
+                            + '<div class="h-1.5 bg-slate-100 rounded-full mt-1 overflow-hidden"><div class="h-full rounded-full ' + (x.leftover > 0 ? 'bg-rose-400' : 'bg-violet-400') + '" style="width:' + pct + '%"></div></div>'
+                            + tail
+                            + '</div>';
+                    }).join('');
+                    return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">'
+                        + '<div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">'
+                        + '<span class="text-sm font-bold rounded-full px-3 py-1 border-2 ' + getSubjectColorClass(g.subject) + '">' + escapeHtml(g.subject) + '</span>'
+                        + (g.ctx.sp ? '<span class="text-[11px] font-bold text-slate-400">特支 ' + escapeHtml(g.ctx.grade) + '</span>' : '')
+                        + '<span class="ml-auto flex items-center gap-1.5 text-[11px] font-bold text-slate-500">週 <input type="number" min="0" step="0.5" value="' + g.weekly + '" data-ctx="' + escapeHtml(pacingCtxKey(g.ctx)) + '" data-subject="' + escapeHtml(g.subject) + '" data-term="' + g.term + '" onchange="setPacingWeeklyInput(this)" class="w-16 border border-slate-300 rounded-lg px-2 py-1 font-bold text-slate-700"> 時間' + (g.weeklyCustom ? '' : '<span class="text-slate-300">（時間割から）</span>') + '</span>'
+                        + '</div>'
+                        + '<div class="mt-2 flex flex-wrap items-baseline gap-x-2">' + status + '</div>'
+                        + '<div class="text-[11px] font-bold text-slate-400 mt-0.5">残り ' + pacingFmtHours(g.totalRemain) + '時間（全' + pacingFmtHours(g.totalStd) + '時間・消化' + pacingFmtHours(g.totalDelivered) + '時間）</div>'
+                        + rows
                         + '</div>';
-                }).join('');
-                return '<div class="border-t border-slate-100 py-2.5">'
-                    + '<div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">'
-                    + '<span class="text-xs font-bold rounded-full px-2.5 py-1 border-2 ' + getSubjectColorClass(g.subject) + '">' + escapeHtml(g.subject) + '</span>'
-                    + (g.ctx.sp ? '<span class="text-[11px] font-bold text-slate-400">特支 ' + escapeHtml(g.ctx.grade) + '</span>' : '')
-                    + status
-                    + '<span class="ml-auto flex items-center gap-1.5 text-[11px] font-bold text-slate-500">週 <input type="number" min="0" step="0.5" value="' + g.weekly + '" data-ctx="' + escapeHtml(pacingCtxKey(g.ctx)) + '" data-subject="' + escapeHtml(g.subject) + '" data-term="' + g.term + '" onchange="setPacingWeeklyInput(this)" class="w-16 border border-slate-300 rounded-lg px-2 py-1 font-bold text-slate-700"> 時間' + (g.weeklyCustom ? '' : '<span class="text-slate-300">（時間割から）</span>') + '</span>'
-                    + '</div>'
-                    + '<div class="text-[11px] font-bold text-slate-400 mt-0.5">残り ' + pacingFmtHours(g.totalRemain) + '時間（全' + pacingFmtHours(g.totalStd) + '時間・消化' + pacingFmtHours(g.totalDelivered) + '時間）</div>'
-                    + rows
-                    + '</div>';
-            }).join('');
+                }).join('') + '</div>';
+            }
             html += '</div>';
             wrap.innerHTML = html;
         }
