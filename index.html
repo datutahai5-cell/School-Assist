@@ -4650,6 +4650,10 @@
                 picker.innerHTML = bar;
             }
             renderUnitPacing(pacingUnits, term);
+            if (!unitsViewSubject) {
+                list.innerHTML = '<p class="font-bold text-slate-400 text-center py-8">上の教科の窓をタップすると、その教科の単元がここに出ます。</p>';
+                return;
+            }
             if (!shown.length) {
                 list.innerHTML = '<p class="font-bold text-slate-400 text-center py-8">この条件の単元はまだありません。右上の「追加」から作れます。</p>';
                 return;
