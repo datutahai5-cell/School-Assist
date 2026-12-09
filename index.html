@@ -1130,8 +1130,10 @@
             </header>
 
             <div id="unitSubjectPicker"></div>
-            <div id="unitPacing"></div>
-            <div id="unitList" class="space-y-3"></div>
+            <div class="lg:flex lg:gap-4 lg:items-start">
+                <div id="unitPacing" class="lg:w-60 lg:shrink-0"></div>
+                <div id="unitList" class="space-y-3 flex-1 min-w-0 mt-3 lg:mt-0"></div>
+            </div>
         </div>
 
         <!-- VIEW: UNIT FORM -->
@@ -5515,7 +5517,7 @@
             groupList.sort((a, b) => (a.ctx.grade < b.ctx.grade ? -1 : (a.ctx.grade > b.ctx.grade ? 1 : subjOrder(a.subject) - subjOrder(b.subject))));
             if (!groupList.length) { wrap.innerHTML = ''; return; }
             const selSubject = unitsViewSubject;
-            const html = '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">' + groupList.map(g => {
+            const html = '<div class="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-col gap-3">' + groupList.map(g => {
                 const wd = g.finishDate ? ['日', '月', '火', '水', '木', '金', '土'][unitParseDateKey(g.finishDate).getDay()] : '';
                 let big, bigSub = '', sub = '', color = 'text-slate-800', subColor = 'text-slate-400';
                 if (g.empty) { big = '―'; color = 'text-slate-300'; sub = '単元がまだありません'; }
