@@ -70,32 +70,7 @@
             box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
         }
 
-        /* 週予定サイドパネルの三角タブ */
-        #sidePanelTab {
-            position: absolute;
-            right: 0;
-            top: 170px;
-            width: 30px;
-            height: 110px;
-            background: #059669;
-            color: #fff;
-            font-size: 15px;
-            clip-path: polygon(0 50%, 100% 0, 100% 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            z-index: 20;
-            transition: right 0.25s ease;
-            border: none;
-            padding: 0 0 0 8px;
-        }
-        #sidePanelTab:hover { background: #10b981; }
-        #sidePanelTab.tab-open {
-            right: calc(min(1100px, 70%) + 12px);
-            clip-path: polygon(100% 50%, 0 0, 0 100%);
-            padding: 0 8px 0 0;
-        }
+        /* 週予定サイドパネル */
         #sidePanel { width: min(1100px, 70%); }
         #sidePreviewFrame { transform: scale(1.09); transform-origin: center center; }
         @media print {
@@ -188,6 +163,13 @@
             }
             #scheduleTable td > div {
                 padding: 3px !important;
+            }
+            .sa-day-date-btn {
+                background: none !important;
+                border: none !important;
+                padding: 0 !important;
+                font: inherit;
+                color: inherit;
             }
             /* 特別の予定など長い文字が枠からはみ出さないよう折り返す */
             #scheduleTable td, #scheduleTable td div, #scheduleTable td span, #scheduleTable td p {
@@ -423,8 +405,6 @@
         html.sa-theme-lime .focus\:ring-emerald-300:focus{--tw-ring-color:#bef264}
         html.sa-theme-lime .focus\:ring-emerald-400:focus{--tw-ring-color:#a3e635}
         html.sa-theme-lime .focus\:ring-emerald-500:focus{--tw-ring-color:#84cc16}
-        html.sa-theme-lime #sidePanelTab{background:#65a30d}
-        html.sa-theme-lime #sidePanelTab:hover{background:#84cc16}
         html.sa-theme-sky .bg-emerald-50{background-color:#f0f9ff}
         html.sa-theme-sky .bg-emerald-100{background-color:#e0f2fe}
         html.sa-theme-sky .bg-emerald-500{background-color:#0ea5e9}
@@ -467,8 +447,6 @@
         html.sa-theme-sky .focus\:ring-emerald-300:focus{--tw-ring-color:#7dd3fc}
         html.sa-theme-sky .focus\:ring-emerald-400:focus{--tw-ring-color:#38bdf8}
         html.sa-theme-sky .focus\:ring-emerald-500:focus{--tw-ring-color:#0ea5e9}
-        html.sa-theme-sky #sidePanelTab{background:#0284c7}
-        html.sa-theme-sky #sidePanelTab:hover{background:#0ea5e9}
         html.sa-theme-blue .bg-emerald-50{background-color:#eff6ff}
         html.sa-theme-blue .bg-emerald-100{background-color:#dbeafe}
         html.sa-theme-blue .bg-emerald-500{background-color:#3b82f6}
@@ -511,8 +489,6 @@
         html.sa-theme-blue .focus\:ring-emerald-300:focus{--tw-ring-color:#93c5fd}
         html.sa-theme-blue .focus\:ring-emerald-400:focus{--tw-ring-color:#60a5fa}
         html.sa-theme-blue .focus\:ring-emerald-500:focus{--tw-ring-color:#3b82f6}
-        html.sa-theme-blue #sidePanelTab{background:#2563eb}
-        html.sa-theme-blue #sidePanelTab:hover{background:#3b82f6}
         html.sa-theme-violet .bg-emerald-50{background-color:#f5f3ff}
         html.sa-theme-violet .bg-emerald-100{background-color:#ede9fe}
         html.sa-theme-violet .bg-emerald-500{background-color:#8b5cf6}
@@ -555,8 +531,6 @@
         html.sa-theme-violet .focus\:ring-emerald-300:focus{--tw-ring-color:#c4b5fd}
         html.sa-theme-violet .focus\:ring-emerald-400:focus{--tw-ring-color:#a78bfa}
         html.sa-theme-violet .focus\:ring-emerald-500:focus{--tw-ring-color:#8b5cf6}
-        html.sa-theme-violet #sidePanelTab{background:#7c3aed}
-        html.sa-theme-violet #sidePanelTab:hover{background:#8b5cf6}
         html.sa-theme-rose .bg-emerald-50{background-color:#fff1f2}
         html.sa-theme-rose .bg-emerald-100{background-color:#ffe4e6}
         html.sa-theme-rose .bg-emerald-500{background-color:#f43f5e}
@@ -599,8 +573,6 @@
         html.sa-theme-rose .focus\:ring-emerald-300:focus{--tw-ring-color:#fda4af}
         html.sa-theme-rose .focus\:ring-emerald-400:focus{--tw-ring-color:#fb7185}
         html.sa-theme-rose .focus\:ring-emerald-500:focus{--tw-ring-color:#f43f5e}
-        html.sa-theme-rose #sidePanelTab{background:#e11d48}
-        html.sa-theme-rose #sidePanelTab:hover{background:#f43f5e}
         html.sa-theme-orange .bg-emerald-50{background-color:#fff7ed}
         html.sa-theme-orange .bg-emerald-100{background-color:#ffedd5}
         html.sa-theme-orange .bg-emerald-500{background-color:#f97316}
@@ -643,8 +615,6 @@
         html.sa-theme-orange .focus\:ring-emerald-300:focus{--tw-ring-color:#fdba74}
         html.sa-theme-orange .focus\:ring-emerald-400:focus{--tw-ring-color:#fb923c}
         html.sa-theme-orange .focus\:ring-emerald-500:focus{--tw-ring-color:#f97316}
-        html.sa-theme-orange #sidePanelTab{background:#ea580c}
-        html.sa-theme-orange #sidePanelTab:hover{background:#f97316}
         html.sa-theme-amber .bg-emerald-50{background-color:#fffbeb}
         html.sa-theme-amber .bg-emerald-100{background-color:#fef3c7}
         html.sa-theme-amber .bg-emerald-500{background-color:#f59e0b}
@@ -687,8 +657,6 @@
         html.sa-theme-amber .focus\:ring-emerald-300:focus{--tw-ring-color:#fcd34d}
         html.sa-theme-amber .focus\:ring-emerald-400:focus{--tw-ring-color:#fbbf24}
         html.sa-theme-amber .focus\:ring-emerald-500:focus{--tw-ring-color:#f59e0b}
-        html.sa-theme-amber #sidePanelTab{background:#d97706}
-        html.sa-theme-amber #sidePanelTab:hover{background:#f59e0b}
     </style>
     <script>try{var __t=localStorage.getItem('edu_theme_color');if(__t&&__t!=='emerald'&&['lime','sky','blue','violet','rose','orange','amber'].indexOf(__t)>=0){document.documentElement.classList.add('sa-theme-'+__t);}}catch(e){}</script>
 </head>
@@ -1350,7 +1318,6 @@
             </div>
 
             <main class="w-full relative">
-                <button id="sidePanelTab" onclick="toggleSidePanel()" title="週予定・メモを開く" class="no-print"><i class="fa-solid fa-caret-left"></i></button>
                 <div id="detailMainFlex" class="flex items-stretch gap-3 w-full">
                 <div class="w-full bg-white rounded-2xl shadow-md border-2 border-slate-800 p-3 sm:p-4 print-container overflow-x-auto flex-1 min-w-0">
                     <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-200">
@@ -1419,6 +1386,7 @@
                         <button onclick="shiftSidePanelDay(-1)" class="w-8 h-8 flex items-center justify-center rounded-lg bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 font-bold" title="前の日"><i class="fa-solid fa-chevron-left text-xs"></i></button>
                         <span id="sidePanelDayLabel" class="text-xs sm:text-sm font-bold text-slate-800"></span>
                         <button onclick="shiftSidePanelDay(1)" class="w-8 h-8 flex items-center justify-center rounded-lg bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 font-bold" title="次の日"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+                        <button onclick="toggleSidePanel()" class="w-8 h-8 flex items-center justify-center rounded-lg bg-white border border-slate-300 text-slate-600 hover:bg-rose-50 hover:text-rose-600 font-bold" title="詳細を閉じる"><i class="fa-solid fa-xmark text-xs"></i></button>
                     </div>
                     <div class="flex gap-4 flex-1 min-h-0 flex-wrap">
                         <div class="flex flex-col shrink-0" style="width:min(430px,100%);">
@@ -6832,7 +6800,7 @@
                     headerHtml += `
                         <th class="p-2 text-center font-bold text-rose-900 bg-rose-100/90 border border-slate-800">
                             <div class="flex flex-col items-center justify-center">
-                                <span>${day.label} <span class="text-base md:text-lg font-bold text-rose-800">(${m}/${dateNum})</span>${renrakuBtn}</span>
+<span><button type="button" class="sa-day-date-btn cursor-pointer hover:underline" title="詳細（週予定・タスク・メモ）を開く" onclick="openSidePanelForDay('${day.key}')">${day.label} <span class="text-base md:text-lg font-bold text-rose-800">(${m}/${dateNum})</span></button>${renrakuBtn}</span>
                             </div>
                         </th>
                     `;
@@ -6842,7 +6810,7 @@
                     const bgClass = isSat ? 'bg-sky-100 text-sky-900' : (isSun ? 'bg-rose-100 text-rose-900' : 'bg-slate-100 text-slate-800');
                     headerHtml += `
                         <th class="p-2 text-center font-bold border border-slate-800 ${bgClass}">
-                            ${day.label} <span class="text-base md:text-lg font-bold">(${m}/${dateNum})</span>${renrakuBtn}
+                            <button type="button" class="sa-day-date-btn cursor-pointer hover:underline" title="詳細（週予定・タスク・メモ）を開く" onclick="openSidePanelForDay('${day.key}')">${day.label} <span class="text-base md:text-lg font-bold">(${m}/${dateNum})</span></button>${renrakuBtn}
                         </th>
                     `;
                 }
@@ -7241,7 +7209,7 @@
 
         window.addEventListener('beforeprint', () => { fitFooterFonts(); syncFooterPrintText(); });
 
-        // ===== 週予定サイドパネル（三角タブ） =====
+        // ===== 週予定サイドパネル（日付タップで開く） =====
         let sidePanelOpen = false;
         let sidePanelFocusIdx = 0;
         let sidePanelPrintRestore = false;
@@ -7303,13 +7271,22 @@
 
         function applySidePanelVisibility() {
             const panel = document.getElementById('sidePanel');
-            const tab = document.getElementById('sidePanelTab');
             if (panel) panel.classList.toggle('hidden', !sidePanelOpen);
-            if (tab) {
-                tab.classList.toggle('tab-open', sidePanelOpen);
-                tab.innerHTML = sidePanelOpen ? '<i class="fa-solid fa-caret-right"></i>' : '<i class="fa-solid fa-caret-left"></i>';
-                tab.title = sidePanelOpen ? '週予定・メモを閉じる' : '週予定・メモを開く';
+        }
+
+        // 週案の日付をタップすると、その日の詳細パネルを開く（開いている日をもう一度タップすると閉じる）
+        function openSidePanelForDay(dayKey) {
+            const base = sidePanelBaseDays();
+            const idx = base.findIndex(d => d.key === dayKey);
+            if (idx < 0) return;
+            if (sidePanelOpen && sidePanelFocusIdx === idx) {
+                sidePanelOpen = false;
+            } else {
+                sidePanelOpen = true;
+                sidePanelFocusIdx = idx;
             }
+            applySidePanelVisibility();
+            renderScheduleTable();
         }
 
         function shiftSidePanelDay(delta) {
