@@ -189,6 +189,14 @@
             #scheduleTable td > div {
                 padding: 3px !important;
             }
+            /* 特別の予定など長い文字が枠からはみ出さないよう折り返す */
+            #scheduleTable td, #scheduleTable td div, #scheduleTable td span, #scheduleTable td p {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+            #scheduleTable td .flex > * {
+                min-width: 0;
+            }
             .min-h-\[64px\] {
                 min-height: 40px !important;
             }
@@ -7054,15 +7062,15 @@
                                     const endIdx = gData.rangeEnd ? SUBJECT_SLOT_IDS.indexOf(gData.rangeEnd) : thisIdx;
                                     if (startIdx < thisIdx && thisIdx <= endIdx) {
                                         innerHtml += `
-                                            <div data-cell-key="${day.key}|${pRow.id}|${g}" onclick="openSpSubjectModal('${cellId}', '${g}')"${mStyle} class="cursor-pointer ${mCount > 1 ? 'text-[11px]' : 'text-[10px]'} p-1 rounded-lg border border-dashed bg-violet-100 text-violet-800 border-violet-300 flex items-center justify-between hover:brightness-95 transition">
-                                                <span class="font-bold shrink-0"><i class="fa-solid fa-star text-violet-400 mr-0.5"></i>[${gLabel}] ${escapeHtml(gData.specialText)}（続き）</span>
+                                            <div data-cell-key="${day.key}|${pRow.id}|${g}" onclick="openSpSubjectModal('${cellId}', '${g}')"${mStyle} class="cursor-pointer ${gData.specialText.length > 18 ? 'text-[8px]' : gData.specialText.length > 11 ? 'text-[9px]' : (mCount > 1 ? 'text-[11px]' : 'text-[10px]')} p-1 rounded-lg border border-dashed bg-violet-100 text-violet-800 border-violet-300 flex items-center justify-between hover:brightness-95 transition">
+                                                <span class="font-bold min-w-0 break-words leading-tight"><i class="fa-solid fa-star text-violet-400 mr-0.5"></i>[${gLabel}] ${escapeHtml(gData.specialText)}（続き）</span>
                                             </div>
                                         `;
                                     } else {
                                         const rangeLabel = (gData.rangeStart && gData.rangeEnd && gData.rangeEnd !== gData.rangeStart) ? `（${specialShortLabel(gData.rangeStart)}〜${specialShortLabel(gData.rangeEnd)}）` : '';
                                         innerHtml += `
-                                            <div data-cell-key="${day.key}|${pRow.id}|${g}" onclick="openSpSubjectModal('${cellId}', '${g}')"${mStyle} class="cursor-pointer ${mCount > 1 ? 'text-xs' : 'text-[11px]'} p-1 rounded-lg border bg-violet-100 text-violet-950 border-violet-400 flex items-center justify-between shadow-sm hover:brightness-95 transition">
-                                                <span class="font-extrabold shrink-0"><i class="fa-solid fa-star text-violet-500 mr-0.5"></i>[${gLabel}] ${escapeHtml(gData.specialText)}${rangeLabel}</span>
+                                            <div data-cell-key="${day.key}|${pRow.id}|${g}" onclick="openSpSubjectModal('${cellId}', '${g}')"${mStyle} class="cursor-pointer ${gData.specialText.length > 18 ? 'text-[8px]' : gData.specialText.length > 11 ? 'text-[9px]' : (mCount > 1 ? 'text-xs' : 'text-[11px]')} p-1 rounded-lg border bg-violet-100 text-violet-950 border-violet-400 flex items-center justify-between shadow-sm hover:brightness-95 transition">
+                                                <span class="font-extrabold min-w-0 break-words leading-tight"><i class="fa-solid fa-star text-violet-500 mr-0.5"></i>[${gLabel}] ${escapeHtml(gData.specialText)}${rangeLabel}</span>
                                                 <span class="text-[9px] font-bold text-violet-600 ml-1 shrink-0">特別</span>
                                             </div>
                                         `;
@@ -7094,8 +7102,8 @@
                                 td.innerHTML = `
                                     <div data-cell-key="${day.key}|${pRow.id}|" onclick="openNormalSubjectModal('${cellId}')" class="cursor-pointer p-2 rounded-xl border bg-violet-100 border-violet-400 text-violet-950 min-h-[64px] ${spSpan > 1 ? 'h-full' : ''} flex flex-col ${spSpan > 1 ? 'justify-center' : 'justify-between'} shadow-sm hover:scale-[1.01] transition-transform">
                                         <div class="flex justify-between items-center font-bold">
-                                            <span class="text-sm sm:text-base"><i class="fa-solid fa-star text-violet-500 mr-1"></i>${escapeHtml(cellObj.specialText)}</span>
-                                            <span class="text-[10px] bg-white/80 px-1.5 py-0.5 rounded-md border border-violet-300 font-extrabold text-violet-700">特別</span>
+                                            <span class="${cellObj.specialText.length > 16 ? 'text-[11px] sm:text-xs' : cellObj.specialText.length > 9 ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'} min-w-0 break-words leading-tight"><i class="fa-solid fa-star text-violet-500 mr-1"></i>${escapeHtml(cellObj.specialText)}</span>
+                                            <span class="text-[10px] bg-white/80 px-1.5 py-0.5 rounded-md border border-violet-300 font-extrabold text-violet-700 shrink-0 ml-1">特別</span>
                                         </div>
                                         ${spRangeLabel}
                                         <p class="text-xs text-violet-900/80 mt-1 line-clamp-2 leading-tight">${escapeHtml(cellObj.content || '')}</p>
