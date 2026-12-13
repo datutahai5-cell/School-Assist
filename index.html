@@ -7453,11 +7453,14 @@
             const lvl = taskPriorityLevel(t);
             const priFlag = lvl === 'high' ? '<i class="fa-solid fa-flag text-red-500 text-xs shrink-0" title="優先度：高"></i>' : (lvl === 'mid' ? '<i class="fa-solid fa-flag text-amber-500 text-xs shrink-0" title="優先度：中"></i>' : (lvl === 'low' ? '<i class="fa-solid fa-flag text-sky-500 text-xs shrink-0" title="優先度：低"></i>' : ''));
             const badge = taskDueBadgeHtml(t);
+            // 折り畳んだ状態でも期日が見えるよう、期日だけの小さなチップを出す（「あと○日」は付けない）
+            const dueChip = t.due ? '<span class="shrink-0 text-[11px] font-black rounded-md px-1.5 py-0.5" style="' + (t.done ? 'background:#f1f5f9;color:#94a3b8;' : (t.due < taskTodayStr() ? 'background:#991b1b;color:#ffffff;' : (t.due === taskTodayStr() ? 'background:#dc2626;color:#ffffff;' : 'background:#fee2e2;color:#b91c1c;'))) + '">期日 ' + escapeHtml(taskDueLabel(t)) + '</span>' : '';
             const driveBtn = (t.driveLink && t.driveLink.url) ? '<a href="' + escapeHtml(t.driveLink.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="資料を開く" class="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-500 text-white rounded-full px-2.5 py-1 hover:bg-emerald-600 transition shadow-sm"><i class="fa-brands fa-google-drive"></i>' + escapeHtml(t.driveLink.name || '資料') + '</a>' : '';
             let html = '<div class="border-2 ' + border + ' rounded-xl shadow-sm overflow-hidden">'
                 + '<div class="flex items-center gap-2 px-2.5 py-2 cursor-pointer" onclick="toggleSideTaskExpand(\'' + t.id + '\')">'
                 + '<button type="button" onclick="event.stopPropagation(); toggleTaskDone(\'' + t.id + '\')" title="' + (t.done ? '未完了に戻す' : '完了にする') + '" class="w-5 h-5 shrink-0 flex items-center justify-center rounded-md border-2 ' + (t.done ? 'bg-indigo-500 border-indigo-500 text-white' : 'bg-white border-slate-300 text-transparent hover:border-indigo-400') + ' text-[10px] transition"><i class="fa-solid fa-check"></i></button>'
                 + '<span class="flex-1 min-w-0 break-words font-bold text-sm leading-snug ' + (t.done ? 'line-through text-slate-400' : 'text-slate-800') + '">' + escapeHtml(t.title) + '</span>'
+                + dueChip
                 + priFlag
                 + (t.repeat ? '<i class="fa-solid fa-repeat text-slate-400 text-xs shrink-0" title="繰り返し"></i>' : '')
                 + driveBtn
