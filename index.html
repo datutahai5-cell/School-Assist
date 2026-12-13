@@ -7500,15 +7500,16 @@
             const links = memoDriveLinks(m);
             const bodyLine = ((m.title || '').trim() && (m.body || '').trim()) ? (m.body || '').split('\n')[0] : '';
             return '<div class="w-full rounded-lg px-2.5 py-1.5 shadow-sm border border-black/5 transition hover:brightness-95" style="background:' + st.color + '">'
-                + '<button type="button" onclick="editMemoFromSidePanel(\'' + m.id + '\')" class="w-full text-left block">'
+                + '<div class="flex items-center gap-1.5">'
+                + '<button type="button" onclick="editMemoFromSidePanel(\'' + m.id + '\')" class="flex-1 min-w-0 text-left block">'
                 + '<span class="flex items-center gap-1.5"><i class="fa-solid fa-pen-to-square text-teal-600 text-[10px] shrink-0"></i>'
                 + '<span class="flex-1 min-w-0 text-[13px] font-bold text-slate-800 truncate leading-snug">' + escapeHtml(label) + '</span>'
-                + memoDueBadgeHtml(m, focusKey)
                 + '</span>'
                 + (bodyLine ? '<span class="block text-[11px] text-slate-600 truncate leading-snug mt-0.5 pl-4">' + escapeHtml(bodyLine) + '</span>' : '')
                 + '</button>'
-                + (links.length ? '<span class="flex flex-wrap gap-1 mt-1 pl-4">' + links.map(l => '<a href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="ドライブの資料を開く" class="inline-flex items-center justify-center bg-emerald-500 text-white rounded-full w-6 h-6 hover:bg-emerald-600 transition shadow-sm"><i class="fa-brands fa-google-drive text-[10px]"></i></a>').join('') + '</span>' : '')
-                + '</div>';
+                + memoDueBadgeHtml(m, focusKey)
+                + (links.length ? links.map(l => '<a href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="ドライブの資料を開く" class="shrink-0 inline-flex items-center justify-center bg-emerald-500 text-white rounded-full w-6 h-6 hover:bg-emerald-600 transition shadow-sm"><i class="fa-brands fa-google-drive text-[10px]"></i></a>').join('') : '')
+                + '</div></div>';
         }
         const DAY_MATERIALS_KEY = 'edu_day_materials';
         let dayMaterials = [];
