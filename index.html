@@ -4332,14 +4332,10 @@
         // 期日（due）はメモに目立たせて表示する。期間（date/dateEnd）は表示期間の制御用で、メモには出さない
         function memoDueBadgeHtml(m, focusKey) {
             if (!m || !m.due) return '';
-            let suffix = '';
-            if (focusKey) {
-                const diff = Math.round((parseMemoKey(m.due) - parseMemoKey(focusKey)) / 86400000);
-                if (diff === 0) suffix = '（当日）';
-                else if (diff > 0) suffix = '（あと' + diff + '日）';
-                else suffix = '（' + (-diff) + '日過ぎ）';
-            }
-            return '<span class="inline-flex items-center gap-1 text-[11px] font-black text-white bg-rose-500 rounded-md px-1.5 py-0.5"><i class="fa-solid fa-flag"></i>期日 ' + memoDateChipLabel(m.due) + suffix + '</span>';
+            // 色はタスクの期日チップに合わせる。「あと○日」は付けない
+            const today = taskTodayStr();
+            const style = m.due < today ? 'background:#991b1b;color:#ffffff;' : (m.due === today ? 'background:#dc2626;color:#ffffff;' : 'background:#fee2e2;color:#b91c1c;');
+            return '<span class="inline-flex items-center gap-1 text-[11px] font-black rounded-md px-1.5 py-0.5" style="' + style + '"><i class="fa-solid fa-flag"></i>期日 ' + memoDateChipLabel(m.due) + '</span>';
         }
         function memoDriveChipHtml(m) {
             const links = memoDriveLinks(m);
