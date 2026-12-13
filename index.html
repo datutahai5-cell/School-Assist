@@ -6918,8 +6918,8 @@
             tbody.appendChild(morningTr);
 
             periodRows.forEach((pRow, rIdx) => {
-                // パネル表示中は「その他」以降の行を出さない（週案を大きく見せるため）
-                if (panelModeActive && (pRow.id.startsWith('other') || pRow.id === 'dismissal')) {
+                // パネル表示中は「その他」の行を出さない（週案を大きく見せるため）。下校時間は編集できるよう出す
+                if (panelModeActive && pRow.id.startsWith('other')) {
                     return;
                 }
                 const tr = document.createElement('tr');
