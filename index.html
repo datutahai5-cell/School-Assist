@@ -1950,21 +1950,33 @@
                 </button>
             </div>
             <div>
-                <p class="text-xs sm:text-sm font-bold text-slate-600">学期末の日付（<span id="unitSettingsFyLabel"></span>）</p>
+                <p class="text-xs sm:text-sm font-bold text-slate-600">学期の始まりと終わりの日付（<span id="unitSettingsFyLabel"></span>）</p>
                 <p class="text-[11px] font-bold text-slate-400 mt-0.5">ペース予測の「いつ終わるか」の計算に使います。入れた時点で保存されます。</p>
                 <div class="space-y-2 mt-2">
-                    <label class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                        <span class="text-sm font-bold text-slate-700">1学期末</span>
-                        <input type="date" id="termEndInput1" data-term="1" onchange="setPacingTermEndInput(this)" class="border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-700 bg-white">
-                    </label>
-                    <label class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                        <span class="text-sm font-bold text-slate-700">2学期末</span>
-                        <input type="date" id="termEndInput2" data-term="2" onchange="setPacingTermEndInput(this)" class="border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-700 bg-white">
-                    </label>
-                    <label class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                        <span class="text-sm font-bold text-slate-700">3学期末</span>
-                        <input type="date" id="termEndInput3" data-term="3" onchange="setPacingTermEndInput(this)" class="border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-700 bg-white">
-                    </label>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                        <span class="text-sm font-bold text-slate-700">1学期</span>
+                        <div class="flex items-center gap-1.5 mt-1.5">
+                            <input type="date" id="termStartInput1" data-term="1" onchange="setPacingTermStartInput(this)" class="flex-1 min-w-0 border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-700 bg-white">
+                            <span class="text-xs font-bold text-slate-400">〜</span>
+                            <input type="date" id="termEndInput1" data-term="1" onchange="setPacingTermEndInput(this)" class="flex-1 min-w-0 border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-700 bg-white">
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                        <span class="text-sm font-bold text-slate-700">2学期</span>
+                        <div class="flex items-center gap-1.5 mt-1.5">
+                            <input type="date" id="termStartInput2" data-term="2" onchange="setPacingTermStartInput(this)" class="flex-1 min-w-0 border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-700 bg-white">
+                            <span class="text-xs font-bold text-slate-400">〜</span>
+                            <input type="date" id="termEndInput2" data-term="2" onchange="setPacingTermEndInput(this)" class="flex-1 min-w-0 border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-700 bg-white">
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                        <span class="text-sm font-bold text-slate-700">3学期</span>
+                        <div class="flex items-center gap-1.5 mt-1.5">
+                            <input type="date" id="termStartInput3" data-term="3" onchange="setPacingTermStartInput(this)" class="flex-1 min-w-0 border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-700 bg-white">
+                            <span class="text-xs font-bold text-slate-400">〜</span>
+                            <input type="date" id="termEndInput3" data-term="3" onchange="setPacingTermEndInput(this)" class="flex-1 min-w-0 border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-700 bg-white">
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="border-t pt-3">
@@ -5334,6 +5346,10 @@
             const st = loadPacingSettings();
             return (st.termEnd && st.termEnd[fy + '|' + term]) || '';
         }
+        function pacingTermStart(fy, term) {
+            const st = loadPacingSettings();
+            return (st.termStart && st.termStart[fy + '|' + term]) || '';
+        }
         function pacingWeeklyHours(ctx, subject, term) {
             const st = loadPacingSettings();
             const k = pacingCtxKey(ctx) + '|' + subject + '|' + term;
@@ -5363,6 +5379,8 @@
             [1, 2, 3].forEach(t => {
                 const el = document.getElementById('termEndInput' + t);
                 if (el) { el.setAttribute('data-fy', String(fy)); el.setAttribute('data-term', String(t)); el.value = pacingTermEnd(fy, t); }
+                const stEl = document.getElementById('termStartInput' + t);
+                if (stEl) { stEl.setAttribute('data-fy', String(fy)); stEl.setAttribute('data-term', String(t)); stEl.value = pacingTermStart(fy, t); }
             });
             renderUnitSubjectSettings();
             openModal('unit-settings-modal');
@@ -5422,6 +5440,14 @@
             st.subjectPrefs[k] = prefs;
             savePacingSettings(st);
             renderUnitSubjectSettings();
+            renderUnits();
+        }
+        function setPacingTermStartInput(el) {
+            const st = loadPacingSettings();
+            if (!st.termStart) st.termStart = {};
+            const k = el.getAttribute('data-fy') + '|' + el.getAttribute('data-term');
+            if (el.value) st.termStart[k] = el.value; else delete st.termStart[k];
+            savePacingSettings(st);
             renderUnits();
         }
         function setPacingTermEndInput(el) {
@@ -5544,7 +5570,8 @@
             });
             let shortage = 0, surplus = 0, finishDate = '';
             if (termEnd && units.length) {
-                const stream = pacingCapacityStream(ctx, subject, termEnd, todayKey, weekly);
+                const termStart = pacingTermStart(fy, term);
+                const stream = pacingCapacityStream(ctx, subject, termEnd, (termStart && termStart > todayKey) ? termStart : todayKey, weekly);
                 let ptr = 0, carry = 0;
                 units.forEach(x => {
                     let need = x.remain;
