@@ -1014,7 +1014,7 @@
                 </div>
                 <div id="taskPanelDate" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-3">
                     <div class="flex flex-wrap gap-2">
-                        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-500">日付
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-500">期日
                             <input id="taskDueInput" type="date" onchange="refreshTaskFormUi()" class="border-2 border-slate-300 rounded-xl px-2 py-2 text-sm text-slate-800 focus:outline-none focus:border-indigo-400 bg-white">
                         </label>
                         <label class="flex items-center gap-1.5 text-xs font-bold text-slate-500">時刻
@@ -1030,7 +1030,7 @@
                                 <option value="monthly">毎月</option>
                             </select>
                         </label>
-                        <button type="button" onclick="clearTaskDue()" class="text-xs font-bold px-3 py-2 rounded-xl bg-white border-2 border-slate-300 text-slate-500 hover:text-red-500 hover:border-red-300 transition">期限を外す</button>
+                        <button type="button" onclick="clearTaskDue()" class="text-xs font-bold px-3 py-2 rounded-xl bg-white border-2 border-slate-300 text-slate-500 hover:text-red-500 hover:border-red-300 transition">期日を外す</button>
                     </div>
                 </div>
                 <div id="taskPanelPriority" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-3">
@@ -2916,12 +2916,12 @@
             if (taskViewMode === 'week') { renderTaskWeek(); return; }
             if (taskViewMode === 'gantt') { renderTaskGantt(); return; }
             const groups = [
-                { key: 'overdue', label: '期限切れ', cls: 'text-red-600', items: [] },
+                { key: 'overdue', label: '期日切れ', cls: 'text-red-600', items: [] },
                 { key: 'today', label: '今日', cls: 'text-indigo-600', items: [] },
                 { key: 'tomorrow', label: '明日', cls: 'text-slate-700', items: [] },
                 { key: 'week', label: '今週', cls: 'text-slate-700', items: [] },
                 { key: 'later', label: 'それ以降', cls: 'text-slate-700', items: [] },
-                { key: 'nodate', label: '期限なし', cls: 'text-slate-700', items: [] },
+                { key: 'nodate', label: '期日なし', cls: 'text-slate-700', items: [] },
                 { key: 'waiting', label: '開始待ち', cls: 'text-teal-600', items: [] },
                 { key: 'done', label: '完了済み', cls: 'text-slate-400', items: [] }
             ];
@@ -3141,7 +3141,7 @@
             const parts = [];
             if (due) {
                 const lbl = taskDueLabel({ due: due, dueTime: dueTime });
-                parts.push('<span class="inline-flex items-center gap-1 text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full px-2.5 py-1"><i class="fa-regular fa-calendar-days"></i>' + escapeHtml(lbl) + (repeat ? ' <i class="fa-solid fa-repeat"></i>' : '') + '<button type="button" onclick="clearTaskDue()" class="text-indigo-300 hover:text-indigo-600 ml-0.5"><i class="fa-solid fa-xmark"></i></button></span>');
+                parts.push('<span class="inline-flex items-center gap-1 text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full px-2.5 py-1"><i class="fa-regular fa-calendar-days"></i>' + escapeHtml('期日：' + lbl) + (repeat ? ' <i class="fa-solid fa-repeat"></i>' : '') + '<button type="button" onclick="clearTaskDue()" class="text-indigo-300 hover:text-indigo-600 ml-0.5"><i class="fa-solid fa-xmark"></i></button></span>');
             }
             if (start) {
                 parts.push('<span class="inline-flex items-center gap-1 text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200 rounded-full px-2.5 py-1"><i class="fa-solid fa-play"></i>開始：' + escapeHtml(taskStartLabel(start)) + '<button type="button" onclick="clearTaskStart()" class="text-teal-300 hover:text-teal-600 ml-0.5"><i class="fa-solid fa-xmark"></i></button></span>');
@@ -3174,7 +3174,7 @@
                 return '<div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">'
                 + '<button type="button" onclick="toggleTaskFormSubtask(\'' + st.id + '\')" class="w-5 h-5 shrink-0 flex items-center justify-center rounded-md border-2 ' + (st.done ? 'bg-indigo-500 border-indigo-500 text-white' : 'bg-white border-slate-300 text-transparent') + ' text-[10px] transition"><i class="fa-solid fa-check"></i></button>'
                 + titlePart
-                + '<input type="date" value="' + (st.due || '') + '" onchange="setTaskFormSubtaskDue(\'' + st.id + '\', this.value)" title="サブタスクの期限" class="shrink-0 w-[8.8rem] text-xs border border-slate-200 rounded-lg px-1.5 py-1 bg-white text-slate-600">'
+                + '<input type="date" value="' + (st.due || '') + '" onchange="setTaskFormSubtaskDue(\'' + st.id + '\', this.value)" title="サブタスクの期日" class="shrink-0 w-[8.8rem] text-xs border border-slate-200 rounded-lg px-1.5 py-1 bg-white text-slate-600">'
                 + '<button type="button" onclick="deleteTaskFormSubtask(\'' + st.id + '\')" class="text-slate-300 hover:text-red-400 text-xs px-1"><i class="fa-solid fa-xmark"></i></button>'
                 + '</div>';
             }).join('');
@@ -3271,7 +3271,7 @@
             if (!title) { showToast('タスクの内容を入力してください'); return; }
             const due = document.getElementById('taskDueInput').value || '';
             const start = document.getElementById('taskStartInput').value || '';
-            if (start && due && start > due) { showToast('開始日は期限より前にしてください'); return; }
+            if (start && due && start > due) { showToast('開始日は期日より前にしてください'); return; }
             const dueTime = document.getElementById('taskTimeInput').value || '';
             const memo = taskEditId ? ((schoolTasks.find(x => x.id === taskEditId) || {}).memo || '') : '';
             const priority = taskFormPriority;
@@ -4124,7 +4124,7 @@
             wrap.innerHTML = taskCalHeaderHtml(y, m, '')
                 + '<div class="grid grid-cols-7 gap-1.5 mb-1.5">' + wdHead + '</div>'
                 + weeksHtml
-                + '<p class="text-xs text-slate-400 mt-2">タスクをタップすると詳細が吹き出しで出ます。期間のあるタスクはバーでつなげて表示されます。サブタスクの期限も「↳」付きで表示されます。期限のないタスクはカレンダーに出ません（リスト表示で見られます）。</p>';
+                + '<p class="text-xs text-slate-400 mt-2">タスクをタップすると詳細が吹き出しで出ます。期間のあるタスクはバーでつなげて表示されます。サブタスクの期日も「↳」付きで表示されます。期日のないタスクはカレンダーに出ません（リスト表示で見られます）。</p>';
         }
         function selectTaskCalDay(key) { taskCalSelected = key; renderTasks(); }
         function shiftTaskCalMonth(n) { if (!taskCalCursor) { const t = new Date(); taskCalCursor = new Date(t.getFullYear(), t.getMonth(), 1); } taskCalCursor = new Date(taskCalCursor.getFullYear(), taskCalCursor.getMonth() + n, 1); renderTasks(); }
@@ -4138,7 +4138,7 @@
                 + '<button type="button" onclick="event.stopPropagation(); openTaskPopup(\'' + t.id + '\', event)" class="flex-1 min-w-0 text-left">'
                 + '<span class="block text-[13px] font-bold break-words ' + (t.done ? 'line-through text-slate-400' : (overdue ? 'text-red-600' : 'text-slate-700')) + '">' + escapeHtml(t.title) + '</span>'
                 + (t.dueTime ? '<span class="block text-[11px] text-slate-400">' + escapeHtml(t.dueTime) + '</span>' : '')
-                + (t.due && dayKey && dayKey !== t.due ? '<span class="block text-[11px] font-bold text-red-600"><i class="fa-regular fa-calendar-days"></i> 期限：' + escapeHtml(taskDueLabel(t)) + '</span>' : '')
+                + (t.due && dayKey && dayKey !== t.due ? '<span class="block text-[11px] font-bold text-red-600"><i class="fa-regular fa-calendar-days"></i> 期日：' + escapeHtml(taskDueLabel(t)) + '</span>' : '')
                 + (t.start && !t.done && t.start > taskTodayStr() ? '<span class="block text-[11px] text-teal-600 font-bold">' + escapeHtml(taskStartLabel(t.start)) + 'から開始</span>' : '')
                 + '</button></div>';
         }
@@ -4162,7 +4162,7 @@
             }).join('');
             const nodue = visibleTasks().filter(t => !t.due && !t.done);
             const nodueHtml = nodue.length
-                ? '<div><div class="font-bold text-slate-500 text-sm mb-1.5">期限なし</div><div class="flex flex-wrap gap-1.5">' + nodue.map(t => '<div class="w-56 max-w-full">' + taskWeekCardHtml(t, false) + '</div>').join('') + '</div></div>'
+                ? '<div><div class="font-bold text-slate-500 text-sm mb-1.5">期日なし</div><div class="flex flex-wrap gap-1.5">' + nodue.map(t => '<div class="w-56 max-w-full">' + taskWeekCardHtml(t, false) + '</div>').join('') + '</div></div>'
                 : '';
             wrap.innerHTML = '<div class="flex items-center justify-between gap-2">'
                 + '<div class="font-bold text-slate-700 text-lg">' + rangeLabel + '</div>'
@@ -4224,7 +4224,7 @@
                     }
                     const subParts = [];
                     if (t.start) subParts.push('開始 ' + taskShortDate(t.start));
-                    if (t.due) subParts.push('期限 ' + taskShortDate(t.due));
+                    if (t.due) subParts.push('期日 ' + taskShortDate(t.due));
                     return '<div class="grid border-b border-slate-100" style="grid-template-columns:10rem 1fr;">'
                         + '<div class="flex items-start gap-1.5 py-1.5 pr-2">'
                         + '<button type="button" onclick="toggleTaskDone(\'' + t.id + '\')" class="w-5 h-5 shrink-0 mt-0.5 flex items-center justify-center rounded-md border-2 ' + (t.done ? 'bg-indigo-500 border-indigo-500 text-white' : 'bg-white border-slate-300 text-transparent hover:border-indigo-400') + '">' + (t.done ? '<i class="fa-solid fa-check text-[9px]"></i>' : '') + '</button>'
@@ -4246,14 +4246,14 @@
                 + body
                 + '</div></div>'
                 + '<div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 font-bold">'
-                + '<span><span class="inline-block w-3 h-3 rounded-full align-middle" style="background:#818cf8"></span> 期間（開始〜期限）</span>'
-                + '<span><span class="inline-block w-3 h-3 rounded-full align-middle" style="background:#f87171"></span> 期限切れ</span>'
+                + '<span><span class="inline-block w-3 h-3 rounded-full align-middle" style="background:#818cf8"></span> 期間（開始〜期日）</span>'
+                + '<span><span class="inline-block w-3 h-3 rounded-full align-middle" style="background:#f87171"></span> 期日切れ</span>'
                 + '<span><span class="inline-block w-3 h-3 rounded-full align-middle" style="background:#2dd4bf"></span> 開始前・開始のみ</span>'
-                + '<span><span class="inline-block w-3 h-3 rounded-full align-middle" style="background:#fbbf24"></span> 期限のみ</span>'
+                + '<span><span class="inline-block w-3 h-3 rounded-full align-middle" style="background:#fbbf24"></span> 期日のみ</span>'
                 + '<span><span class="inline-block w-3 h-3 rounded-full align-middle" style="background:#cbd5e1"></span> 完了</span>'
                 + '<span><span class="inline-block w-0.5 h-3 bg-red-400 align-middle"></span> 今日</span>'
                 + '</div>'
-                + '<p class="text-xs text-slate-400">開始日も期限もないタスクはガントに出ません（リスト表示で見られます）。</p>';
+                + '<p class="text-xs text-slate-400">開始日も期日もないタスクはガントに出ません（リスト表示で見られます）。</p>';
         }
         function shiftTaskGantt(n) { const d = taskParseDate(taskGanttStart) || taskMondayOf(new Date()); d.setDate(d.getDate() + n); taskGanttStart = taskDateStr(d); renderTasks(); }
         function goTaskGanttToday() { const mon = taskMondayOf(new Date()); mon.setDate(mon.getDate() - 7); taskGanttStart = taskDateStr(mon); renderTasks(); }
@@ -4598,9 +4598,9 @@
                 taskTasksCapable = !!(json && json.tasksCapable);
             } catch (e) { taskCalCapable = false; taskTasksCapable = false; }
             if (status) status.textContent = taskTasksCapable
-                ? '期限のあるタスクは、Google ToDoリストの「School Assist」にも入ります（Googleカレンダーにもタスクとして表示されます）。'
+                ? '期日のあるタスクは、Google ToDoリストの「School Assist」にも入ります（Googleカレンダーにもタスクとして表示されます）。'
                 : (taskCalCapable
-                    ? '期限のあるタスクは、Googleカレンダーの「School Assist タスク」にも表示されます。完了するとカレンダーからも消えます。'
+                    ? '期日のあるタスクは、Googleカレンダーの「School Assist タスク」にも表示されます。完了するとカレンダーからも消えます。'
                     : 'ToDoリスト表示はまだ有効になっていません（Apps Scriptの更新後に使えます）。タスクの保存は今まで通りシートに行われます。');
         }
         async function taskCalSync(task, op) {
