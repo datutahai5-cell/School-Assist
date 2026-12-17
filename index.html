@@ -1050,12 +1050,11 @@
                     <p class="text-xs text-slate-400 mt-2">タグをタップすると、このタスクに付ける/外すができます。×はタグ自体の削除です。</p>
                 </div>
                 <div id="taskPanelDrive" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
-                    <input id="taskDriveUrlInput" type="url" placeholder="Googleドライブのリンク（https://…）" oninput="refreshTaskFormUi()" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-indigo-400 bg-white">
-                    <div class="flex gap-2">
-                        <input id="taskDriveNameInput" type="text" placeholder="名前（任意：例 印刷するプリント）" oninput="refreshTaskFormUi()" class="flex-1 min-w-0 border-2 border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-indigo-400 bg-white">
-                        <button type="button" onclick="clearTaskDrive()" class="text-xs font-bold px-3 py-2 rounded-xl bg-white border-2 border-slate-300 text-slate-500 hover:text-red-500 hover:border-red-300 transition shrink-0">リンクを外す</button>
+                    <div id="taskDriveRows" class="space-y-1.5"></div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="addTaskDriveRow()" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg px-2 py-1 transition">＋ 資料を追加</button>
+                        <span class="text-xs text-slate-400">ドライブでファイルを開いて「リンクをコピー」したURLを貼ってください。</span>
                     </div>
-                    <p class="text-xs text-slate-400">ドライブでファイルを開いて「リンクをコピー」したURLを貼ってください。</p>
                 </div>
                 <div>
                     <p class="text-xs font-bold text-slate-500 mb-1.5"><i class="fa-solid fa-list-ul mr-1"></i>サブタスク</p>
@@ -2855,10 +2854,11 @@
             const priFlag = lvl === 'high' ? ' <i class="fa-solid fa-flag text-red-500 text-xs" title="優先度：高"></i>' : (lvl === 'mid' ? ' <i class="fa-solid fa-flag text-amber-500 text-xs" title="優先度：中"></i>' : (lvl === 'low' ? ' <i class="fa-solid fa-flag text-sky-500 text-xs" title="優先度：低"></i>' : ''));
             let meta = '';
             const tagArr = Array.isArray(t.tags) ? t.tags : [];
-            if (tagArr.length || (t.driveLink && !slim)) {
+            const driveArr = slim ? [] : taskDriveLinks(t);
+            if (tagArr.length || driveArr.length) {
                 meta = '<div class="flex flex-wrap gap-1.5 mt-1.5">'
                     + tagArr.map(nm => '<span class="text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 rounded-full px-2 py-0.5"><i class="fa-solid fa-tag text-slate-400 mr-0.5"></i>' + escapeHtml(nm) + '</span>').join('')
-                    + (t.driveLink && !slim ? '<a href="' + escapeHtml(t.driveLink.url) + '" target="_blank" rel="noopener" class="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-2 py-0.5 hover:bg-emerald-100 transition"><i class="fa-brands fa-google-drive mr-0.5"></i>' + escapeHtml(t.driveLink.name || 'ドライブの資料') + '</a>' : '')
+                    + driveArr.map(l => '<a href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener" class="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-2 py-0.5 hover:bg-emerald-100 transition"><i class="fa-brands fa-google-drive mr-0.5"></i>' + escapeHtml(l.name || 'ドライブの資料') + '</a>').join('')
                     + '</div>';
             }
             const subArr = Array.isArray(t.subtasks) ? t.subtasks : [];
@@ -3027,9 +3027,54 @@
             const overdue = !st.done && !parentDone && st.due < taskTodayStr();
             return '<span class="text-[11px] font-bold shrink-0 ' + ((st.done || parentDone) ? 'text-slate-400' : (overdue ? 'text-red-600' : 'text-red-500')) + '">' + escapeHtml(taskStartLabel(st.due)) + 'まで</span>';
         }
+        // タスクの資料は複数件（driveLinks）。旧形式の driveLink（1件）も読み出せるようにする
+        function taskDriveLinks(t) {
+            const arr = [];
+            if (t && Array.isArray(t.driveLinks)) t.driveLinks.forEach(l => { if (l && l.url) arr.push({ url: l.url, name: l.name || '' }); });
+            if (!arr.length && t && t.driveLink && t.driveLink.url) arr.push({ url: t.driveLink.url, name: t.driveLink.name || '' });
+            return arr;
+        }
+        function taskDriveRowHtml(link) {
+            return '<div class="task-drive-row flex items-center gap-1.5">'
+                + '<input type="text" class="task-drive-name w-28 sm:w-40 shrink-0 text-xs text-slate-700 border-2 border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:border-indigo-400 bg-white" placeholder="名前（任意）" oninput="refreshTaskFormUi()" value="' + escapeHtml(link ? (link.name || '') : '') + '">'
+                + '<input type="url" class="task-drive-url flex-1 min-w-0 text-xs text-slate-700 border-2 border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:border-indigo-400 bg-white" placeholder="Googleドライブのリンク（https://…）" oninput="refreshTaskFormUi()" value="' + escapeHtml(link ? (link.url || '') : '') + '">'
+                + '<button type="button" onclick="removeTaskDriveRow(this)" title="この資料を外す" class="w-7 h-7 shrink-0 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs transition"><i class="fa-solid fa-xmark"></i></button>'
+                + '</div>';
+        }
+        function renderTaskDriveRows(links) {
+            const box = document.getElementById('taskDriveRows');
+            if (!box) return;
+            const list = (links && links.length) ? links : [null];
+            box.innerHTML = list.map(taskDriveRowHtml).join('');
+        }
+        function addTaskDriveRow() {
+            const box = document.getElementById('taskDriveRows');
+            if (box) box.insertAdjacentHTML('beforeend', taskDriveRowHtml(null));
+        }
+        function removeTaskDriveRow(btn) {
+            const row = btn.closest('.task-drive-row');
+            if (row) row.remove();
+            const box = document.getElementById('taskDriveRows');
+            if (box && !box.children.length) addTaskDriveRow();
+            refreshTaskFormUi();
+        }
+        function collectTaskDriveLinks() {
+            const out = [];
+            document.querySelectorAll('#taskDriveRows .task-drive-row').forEach(r => {
+                const u = r.querySelector('.task-drive-url').value.trim();
+                const n = r.querySelector('.task-drive-name').value.trim();
+                if (u) out.push({ url: u, name: n });
+            });
+            return out;
+        }
+        function removeTaskDriveChip(idx) {
+            const links = collectTaskDriveLinks();
+            links.splice(idx, 1);
+            renderTaskDriveRows(links);
+            refreshTaskFormUi();
+        }
         function clearTaskDrive() {
-            const u = document.getElementById('taskDriveUrlInput'); if (u) u.value = '';
-            const n = document.getElementById('taskDriveNameInput'); if (n) n.value = '';
+            renderTaskDriveRows([]);
             refreshTaskFormUi();
         }
         function toggleTaskTag(name) {
@@ -3076,10 +3121,7 @@
             const repeat = repEl2 ? repEl2.value : '';
             const startEl2 = document.getElementById('taskStartInput');
             const start = startEl2 ? startEl2.value : '';
-            const driveUrlEl = document.getElementById('taskDriveUrlInput');
-            const driveNameEl = document.getElementById('taskDriveNameInput');
-            const driveUrl = driveUrlEl ? driveUrlEl.value.trim() : '';
-            const driveName = driveNameEl ? driveNameEl.value.trim() : '';
+            const driveLinks = collectTaskDriveLinks();
             const dateBtn = document.getElementById('taskDateBtn');
             if (dateBtn) { dateBtn.style.color = (due || start) ? '#6366f1' : ''; dateBtn.style.background = (taskOpenPanel === 'date') ? '#eef2ff' : ''; }
             const priBtn = document.getElementById('taskPriBtn');
@@ -3087,7 +3129,7 @@
             const tagBtn = document.getElementById('taskTagBtn');
             if (tagBtn) { tagBtn.style.color = taskFormTags.length ? '#6366f1' : ''; tagBtn.style.background = (taskOpenPanel === 'tags') ? '#eef2ff' : ''; }
             const driveBtn = document.getElementById('taskDriveBtn');
-            if (driveBtn) { driveBtn.style.color = driveUrl ? '#059669' : ''; driveBtn.style.background = (taskOpenPanel === 'drive') ? '#eef2ff' : ''; }
+            if (driveBtn) { driveBtn.style.color = driveLinks.length ? '#059669' : ''; driveBtn.style.background = (taskOpenPanel === 'drive') ? '#eef2ff' : ''; }
             document.querySelectorAll('.task-pri-btn').forEach(b => {
                 const on = b.dataset && b.dataset.pri === taskFormPriority;
                 b.style.borderColor = on ? '#6366f1' : '#e2e8f0';
@@ -3110,9 +3152,9 @@
             taskFormTags.forEach(nm => {
                 parts.push('<span class="inline-flex items-center gap-1 text-xs font-bold bg-slate-50 text-slate-700 border border-slate-200 rounded-full px-2.5 py-1"><i class="fa-solid fa-tag text-slate-400"></i>' + escapeHtml(nm) + '<button type="button" onclick="toggleTaskTag(\'' + escapeHtml(nm) + '\')" class="text-slate-300 hover:text-slate-500 ml-0.5"><i class="fa-solid fa-xmark"></i></button></span>');
             });
-            if (driveUrl) {
-                parts.push('<span class="inline-flex items-center gap-1 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-2.5 py-1"><i class="fa-brands fa-google-drive"></i>' + escapeHtml(driveName || 'ドライブの資料') + '<button type="button" onclick="clearTaskDrive()" class="text-emerald-300 hover:text-emerald-600 ml-0.5"><i class="fa-solid fa-xmark"></i></button></span>');
-            }
+            driveLinks.forEach((l, i) => {
+                parts.push('<span class="inline-flex items-center gap-1 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-2.5 py-1"><i class="fa-brands fa-google-drive"></i>' + escapeHtml(l.name || 'ドライブの資料') + '<button type="button" onclick="removeTaskDriveChip(' + i + ')" class="text-emerald-300 hover:text-emerald-600 ml-0.5"><i class="fa-solid fa-xmark"></i></button></span>');
+            });
             chips.innerHTML = parts.join('');
             chips.classList.toggle('hidden', !parts.length);
             chips.classList.toggle('flex', !!parts.length);
@@ -3207,10 +3249,7 @@
             if (timeEl) timeEl.value = '';
             const startEl = document.getElementById('taskStartInput');
             if (startEl) startEl.value = '';
-            const driveUrlEl = document.getElementById('taskDriveUrlInput');
-            if (driveUrlEl) driveUrlEl.value = '';
-            const driveNameEl = document.getElementById('taskDriveNameInput');
-            if (driveNameEl) driveNameEl.value = '';
+            renderTaskDriveRows([]);
             taskFormPriority = 'none';
             taskFormTags = [];
             taskFormSubtasks = [];
@@ -3237,10 +3276,9 @@
             const memo = taskEditId ? ((schoolTasks.find(x => x.id === taskEditId) || {}).memo || '') : '';
             const priority = taskFormPriority;
             const tags = taskFormTags.slice();
-            const driveUrl = document.getElementById('taskDriveUrlInput').value.trim();
-            const driveName = document.getElementById('taskDriveNameInput').value.trim();
-            if (driveUrl && !/^https?:\/\//i.test(driveUrl)) { showToast('ドライブのリンクは https:// から始まるURLを入力してください'); return; }
-            const driveLink = driveUrl ? { url: driveUrl, name: driveName } : null;
+            const driveLinks = collectTaskDriveLinks();
+            for (const l of driveLinks) { if (!/^https?:\/\//i.test(l.url)) { showToast('ドライブのリンクは https:// から始まるURLを入力してください'); return; } }
+            const driveLink = driveLinks.length ? driveLinks[0] : null;
             const subtasks = taskFormSubtasks.map(x => ({ id: x.id, title: x.title, done: !!x.done, due: x.due || '' }));
             const repeat = document.getElementById('taskRepeatInput').value || '';
             let saved = null;
@@ -3248,10 +3286,10 @@
                 saved = schoolTasks.find(t => t.id === taskEditId) || null;
                 if (saved) {
                     saved.title = title; saved.due = due; saved.dueTime = dueTime; saved.start = start;
-                    saved.memo = memo; saved.priority = priority; saved.repeat = repeat; saved.tags = tags; saved.driveLink = driveLink; saved.subtasks = subtasks;
+                    saved.memo = memo; saved.priority = priority; saved.repeat = repeat; saved.tags = tags; saved.driveLink = driveLink; saved.driveLinks = driveLinks; saved.subtasks = subtasks;
                 }
             } else {
-                saved = { id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: title, due: due, dueTime: dueTime, start: start, memo: memo, priority: priority, repeat: repeat, tags: tags, driveLink: driveLink, subtasks: subtasks, done: false, doneAt: null, calEventId: null, createdAt: Date.now() };
+                saved = { id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: title, due: due, dueTime: dueTime, start: start, memo: memo, priority: priority, repeat: repeat, tags: tags, driveLink: driveLink, driveLinks: driveLinks, subtasks: subtasks, done: false, doneAt: null, calEventId: null, createdAt: Date.now() };
                 schoolTasks.push(saved);
             }
             const wasEdit = !!taskEditId;
@@ -3274,8 +3312,7 @@
             document.getElementById('taskStartInput').value = t.start || '';
             taskFormPriority = taskPriorityLevel(t);
             taskFormTags = Array.isArray(t.tags) ? t.tags.slice() : [];
-            document.getElementById('taskDriveUrlInput').value = t.driveLink ? (t.driveLink.url || '') : '';
-            document.getElementById('taskDriveNameInput').value = t.driveLink ? (t.driveLink.name || '') : '';
+            renderTaskDriveRows(taskDriveLinks(t));
             taskFormSubtaskEditingId = null;
             taskFormSubtasks = Array.isArray(t.subtasks) ? t.subtasks.map(x => ({ id: x.id, title: x.title, done: !!x.done, due: x.due || '' })) : [];
             renderTaskFormSubtasks();
@@ -3333,7 +3370,7 @@
                     } else if (t.start) {
                         nstart = t.start;
                     }
-                    spawned = { id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: t.title, due: nd, start: nstart, dueTime: t.dueTime || '', memo: t.memo || '', priority: taskPriorityLevel(t), repeat: t.repeat, tags: Array.isArray(t.tags) ? t.tags.slice() : [], driveLink: t.driveLink || null, subtasks: (Array.isArray(t.subtasks) ? t.subtasks : []).map(x => { let sd = ''; if (x.due && t.due && nd) { const dd = new Date(x.due + 'T00:00:00'); if (!isNaN(dd)) { const off = Math.round((new Date(nd + 'T00:00:00') - new Date(t.due + 'T00:00:00')) / 86400000); dd.setDate(dd.getDate() + off); sd = taskDateStr(dd); } } return { id: x.id, title: x.title, done: false, due: sd }; }), done: false, doneAt: null, calEventId: null, createdAt: Date.now() };
+                    spawned = { id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: t.title, due: nd, start: nstart, dueTime: t.dueTime || '', memo: t.memo || '', priority: taskPriorityLevel(t), repeat: t.repeat, tags: Array.isArray(t.tags) ? t.tags.slice() : [], driveLink: taskDriveLinks(t)[0] || null, driveLinks: taskDriveLinks(t), subtasks: (Array.isArray(t.subtasks) ? t.subtasks : []).map(x => { let sd = ''; if (x.due && t.due && nd) { const dd = new Date(x.due + 'T00:00:00'); if (!isNaN(dd)) { const off = Math.round((new Date(nd + 'T00:00:00') - new Date(t.due + 'T00:00:00')) / 86400000); dd.setDate(dd.getDate() + off); sd = taskDateStr(dd); } } return { id: x.id, title: x.title, done: false, due: sd }; }), done: false, doneAt: null, calEventId: null, createdAt: Date.now() };
                     schoolTasks.push(spawned);
                 }
             }
@@ -3395,7 +3432,7 @@
                 + '<button type="button" onclick="event.stopPropagation(); toggleTaskDone(\'' + t.id + '\')" class="w-5 h-5 shrink-0 flex items-center justify-center rounded-md border-2 text-[10px] transition ' + chk + '"><i class="fa-solid fa-check"></i></button>'
                 + '<span class="flex-1 min-w-0 break-words font-bold text-sm leading-snug ' + (t.done ? 'line-through text-slate-400' : 'text-slate-700') + '" title="' + escapeHtml(t.title) + '">' + escapeHtml(t.title) + '</span>'
                 + subInfo + tagChips + startInfo
-                + (t.driveLink ? '<i class="fa-brands fa-google-drive text-emerald-500 shrink-0"></i>' : '')
+                + (taskDriveLinks(t).length ? '<i class="fa-brands fa-google-drive text-emerald-500 shrink-0"></i>' : '')
                 + (t.repeat ? '<i class="fa-solid fa-repeat text-slate-300 text-xs shrink-0"></i>' : '')
                 + taskDueBadgeHtml(t)
                 + '</div>';
@@ -3420,7 +3457,8 @@
             const tagsHtml = (Array.isArray(t.tags) && t.tags.length) ? '<div class="flex flex-wrap gap-1.5">' + t.tags.map(nm => '<span class="text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 rounded-full px-2 py-0.5"><i class="fa-solid fa-tag text-slate-400 mr-0.5"></i>' + escapeHtml(nm) + '</span>').join('') + '</div>' : '';
             const startHtml = t.start ? '<div class="text-sm font-bold text-teal-600"><i class="fa-solid fa-play text-[10px]"></i> 開始：' + escapeHtml(taskStartLabel(t.start)) + '</div>' : '';
             const repeatHtml = t.repeat ? '<div class="text-sm font-bold text-slate-500"><i class="fa-solid fa-repeat"></i> 繰り返し：' + (t.repeat === 'weekly' ? '毎週' : '毎月') + '</div>' : '';
-            const driveHtml = t.driveLink ? '<a href="' + escapeHtml(t.driveLink.url) + '" target="_blank" rel="noopener" class="flex items-center gap-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-sm rounded-xl px-3 py-2.5 transition"><i class="fa-brands fa-google-drive text-lg"></i><span class="flex-1 min-w-0 truncate">' + escapeHtml(t.driveLink.name || 'ドライブの資料') + '</span><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>' : '<p class="text-sm text-slate-400">添付資料はありません</p>';
+            const driveArr = taskDriveLinks(t);
+            const driveHtml = driveArr.length ? '<div class="space-y-1.5">' + driveArr.map(l => '<a href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener" class="flex items-center gap-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-sm rounded-xl px-3 py-2.5 transition"><i class="fa-brands fa-google-drive text-lg"></i><span class="flex-1 min-w-0 truncate">' + escapeHtml(l.name || 'ドライブの資料') + '</span><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>').join('') + '</div>' : '<p class="text-sm text-slate-400">添付資料はありません</p>';
             panel.innerHTML = '<div class="bg-white border-2 border-slate-200 rounded-2xl p-4 space-y-4 lg:sticky lg:top-4 shadow-sm">'
                 + '<div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-400">タスクの詳細</span>'
                 + '<button type="button" onclick="clearTaskDetail()" class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 transition"><i class="fa-solid fa-xmark"></i></button></div>'
@@ -3470,7 +3508,8 @@
             const memoHtml = t.memo ? '<p class="text-sm text-slate-600 whitespace-pre-wrap break-words">' + escapeHtml(t.memo) + '</p>' : '';
             const startHtml = t.start ? '<span class="text-[12px] font-bold text-teal-600"><i class="fa-solid fa-play text-[9px]"></i> 開始：' + escapeHtml(taskStartLabel(t.start)) + '</span>' : '';
             const repeatHtml = t.repeat ? '<div class="text-[13px] font-bold text-slate-500"><i class="fa-solid fa-repeat"></i> 繰り返し：' + (t.repeat === 'weekly' ? '毎週' : '毎月') + '</div>' : '';
-            const driveHtml = t.driveLink ? '<a href="' + escapeHtml(t.driveLink.url) + '" target="_blank" rel="noopener" class="flex items-center gap-2 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-slate-700 font-bold text-sm rounded-xl px-3 py-2.5 transition"><i class="fa-brands fa-google-drive text-emerald-500 text-lg"></i><span class="flex-1 min-w-0 truncate">' + escapeHtml(t.driveLink.name || 'ドライブの資料') + '</span><i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i></a>' : '';
+            const driveArr = taskDriveLinks(t);
+            const driveHtml = driveArr.length ? '<div class="space-y-1.5">' + driveArr.map(l => '<a href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener" class="flex items-center gap-2 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-slate-700 font-bold text-sm rounded-xl px-3 py-2.5 transition"><i class="fa-brands fa-google-drive text-emerald-500 text-lg"></i><span class="flex-1 min-w-0 truncate">' + escapeHtml(l.name || 'ドライブの資料') + '</span><i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i></a>').join('') + '</div>' : '';
             p.innerHTML = '<div class="relative bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 space-y-3">'
                 + '<div class="task-popup-tail absolute w-3.5 h-3.5 bg-white" style="transform:rotate(45deg);"></div>'
                 + '<div class="flex items-center justify-between gap-2">'
@@ -4593,7 +4632,7 @@
                 const res = await fetch(cfg.url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ token: cfg.token || '', action: 'taskTasks', op: op, task: { id: task.id, title: task.title, due: task.due || '', dueTime: task.dueTime || '', start: task.start || '', memo: task.memo || '', priority: task.priority, repeat: task.repeat || '', tags: Array.isArray(task.tags) ? task.tags : [], driveLink: task.driveLink || null, subtasks: Array.isArray(task.subtasks) ? task.subtasks : [], done: !!task.done, gtaskId: task.gtaskId || '' } })
+                    body: JSON.stringify({ token: cfg.token || '', action: 'taskTasks', op: op, task: { id: task.id, title: task.title, due: task.due || '', dueTime: task.dueTime || '', start: task.start || '', memo: task.memo || '', priority: task.priority, repeat: task.repeat || '', tags: Array.isArray(task.tags) ? task.tags : [], driveLink: taskDriveLinks(task)[0] || null, driveLinks: taskDriveLinks(task), subtasks: Array.isArray(task.subtasks) ? task.subtasks : [], done: !!task.done, gtaskId: task.gtaskId || '' } })
                 });
                 const json = await res.json();
                 if (json && json.ok && op === 'upsert') {
@@ -7478,7 +7517,8 @@
             const badge = taskDueBadgeHtml(t);
             // 折り畳んだ状態でも期日が見えるよう、期日だけの小さなチップを出す（「あと○日」は付けない）
             const dueChip = t.due ? '<span class="shrink-0 text-[11px] font-black rounded-md px-1.5 py-0.5" style="' + (t.done ? 'background:#f1f5f9;color:#94a3b8;' : (t.due < taskTodayStr() ? 'background:#991b1b;color:#ffffff;' : (t.due === taskTodayStr() ? 'background:#dc2626;color:#ffffff;' : 'background:#fee2e2;color:#b91c1c;'))) + '">期日 ' + escapeHtml(taskDueLabel(t)) + '</span>' : '';
-            const driveBtn = (t.driveLink && t.driveLink.url) ? '<a href="' + escapeHtml(t.driveLink.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="資料を開く" class="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-500 text-white rounded-full px-2.5 py-1 hover:bg-emerald-600 transition shadow-sm"><i class="fa-brands fa-google-drive"></i>' + escapeHtml(t.driveLink.name || '資料') + '</a>' : '';
+            const driveArr = taskDriveLinks(t);
+            const driveBtn = driveArr.length ? '<a href="' + escapeHtml(driveArr[0].url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="資料を開く" class="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-500 text-white rounded-full px-2.5 py-1 hover:bg-emerald-600 transition shadow-sm"><i class="fa-brands fa-google-drive"></i>' + escapeHtml(driveArr[0].name || '資料') + (driveArr.length > 1 ? ' +' + (driveArr.length - 1) : '') + '</a>' : '';
             let html = '<div class="border-2 ' + border + ' rounded-xl shadow-sm overflow-hidden">'
                 + '<div class="flex items-center gap-2 px-2.5 py-2 cursor-pointer" onclick="toggleSideTaskExpand(\'' + t.id + '\')">'
                 + '<button type="button" onclick="event.stopPropagation(); toggleTaskDone(\'' + t.id + '\')" title="' + (t.done ? '未完了に戻す' : '完了にする') + '" class="w-5 h-5 shrink-0 flex items-center justify-center rounded-md border-2 ' + (t.done ? 'bg-indigo-500 border-indigo-500 text-white' : 'bg-white border-slate-300 text-transparent hover:border-indigo-400') + ' text-[10px] transition"><i class="fa-solid fa-check"></i></button>'
@@ -7504,8 +7544,8 @@
                         + '</div></div>';
                 }
                 html += '<div class="flex items-center gap-2 mt-2.5">'
-                    + ((t.driveLink && t.driveLink.url)
-                        ? '<a href="' + escapeHtml(t.driveLink.url) + '" target="_blank" rel="noopener" class="flex-1 h-10 flex items-center justify-center gap-1.5 text-xs font-bold bg-emerald-500 text-white rounded-xl px-3 hover:bg-emerald-600 transition"><i class="fa-brands fa-google-drive"></i>' + escapeHtml(t.driveLink.name || 'ドライブの資料') + 'を開く</a>'
+                    + (driveArr.length
+                        ? '<div class="flex-1 flex flex-wrap gap-1.5">' + driveArr.map(l => '<a href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener" class="h-10 flex items-center justify-center gap-1.5 text-xs font-bold bg-emerald-500 text-white rounded-xl px-3 hover:bg-emerald-600 transition"><i class="fa-brands fa-google-drive"></i>' + escapeHtml(l.name || 'ドライブの資料') + 'を開く</a>').join('') + '</div>'
                         : '<span class="flex-1"></span>')
                     + '<div class="relative shrink-0">'
                     + '<button type="button" onclick="event.stopPropagation(); toggleSideTaskMenu(\'' + t.id + '\')" title="その他の操作" class="w-10 h-10 flex items-center justify-center rounded-xl bg-white/70 hover:bg-white border border-slate-300/70 text-slate-600 transition shadow-sm"><i class="fa-solid fa-ellipsis"></i></button>'
