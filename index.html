@@ -1300,7 +1300,6 @@
                         <button type="button" onclick="closeWeekMenu(); openApplyTimetableModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-emerald-50"><i class="fa-solid fa-calendar-days text-emerald-600 w-5 text-center"></i><span id="applyTimetableBtnText">時間割を反映</span></button>
                         <button type="button" onclick="closeWeekMenu(); showUnitsView()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-violet-50"><i class="fa-solid fa-book-open text-violet-600 w-5 text-center"></i>単元計画</button>
                         <button type="button" id="toggleWeekendBtn" onclick="closeWeekMenu(); toggleWeekendDisplay()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-emerald-50"><i class="fa-solid fa-calendar-week text-emerald-600 w-5 text-center"></i><span id="weekendToggleText">土日を表示</span></button>
-                        <button type="button" id="hwToggleBtn" onclick="closeWeekMenu(); toggleHandwritingMode()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-amber-50"><i class="fa-solid fa-pen text-amber-600 w-5 text-center"></i>手書き</button>
                         <button type="button" id="swapToggleBtn" onclick="closeWeekMenu(); toggleSwapMode()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-amber-50"><i class="fa-solid fa-arrow-right-arrow-left text-amber-600 w-5 text-center"></i>コマの入れ替え</button>
                         <button type="button" id="clearBtn" onclick="closeWeekMenu(); clearCurrentWeekSchedule()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-red-600 transition text-left touch-target hover:bg-red-50"><i class="fa-solid fa-trash text-red-500 w-5 text-center"></i>クリア</button>
                         <button type="button" onclick="closeWeekMenu(); window.print()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-slate-100"><i class="fa-solid fa-print text-slate-500 w-5 text-center"></i>印刷/PDF</button>
@@ -1347,8 +1346,6 @@
                             <!-- JS dynamically generates rows including 1-6 periods, 下校時間, and その他 -->
                         </tbody>
                     </table>
-                    <canvas id="handwritingCanvas" class="no-print" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; touch-action:pinch-zoom; z-index:5;"></canvas>
-                    <canvas id="handwritingActiveCanvas" class="no-print" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; touch-action:none; z-index:6;"></canvas>
                     </div>
 
                     <!-- Footer: 持ち物＆連絡 / 今週の一言 -->
@@ -1446,22 +1443,6 @@
                 </aside>
                 </div>
             </main>
-        <!-- 手書きツールバー（画面下部に固定） -->
-        <div id="hwTools" class="hidden no-print fixed bottom-20 left-1/2 z-40 bg-white rounded-3xl shadow-xl border border-slate-300 px-3 py-2 flex flex-wrap justify-center items-center gap-2 max-w-[95vw]" style="transform: translateX(-50%);">
-            <button type="button" onclick="setHwColor('#1e293b', this)" class="hw-color-btn w-6 h-6 rounded-full border-2 border-amber-400 p-0" style="background:#1e293b;" title="黒"></button>
-            <button type="button" onclick="setHwColor('#2563eb', this)" class="hw-color-btn w-6 h-6 rounded-full border-2 border-slate-200 p-0" style="background:#2563eb;" title="青"></button>
-            <button type="button" onclick="setHwColor('#dc2626', this)" class="hw-color-btn w-6 h-6 rounded-full border-2 border-slate-200 p-0" style="background:#dc2626;" title="赤"></button>
-            <span class="w-px h-5 bg-slate-200"></span>
-            <button type="button" data-w="0.8" onclick="setHwWidth(0.8, this)" class="hw-width-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border-2 border-slate-200 bg-white text-xs font-bold text-slate-600 transition" title="極細"><span class="inline-block w-3.5 rounded-full bg-slate-700" style="height:1px;"></span>極細</button>
-            <button type="button" data-w="1.5" onclick="setHwWidth(1.5, this)" class="hw-width-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border-2 border-amber-400 bg-white text-xs font-bold text-slate-600 transition" title="細い"><span class="inline-block w-3.5 rounded-full bg-slate-700" style="height:2px;"></span>細</button>
-            <button type="button" data-w="3" onclick="setHwWidth(3, this)" class="hw-width-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border-2 border-slate-200 bg-white text-xs font-bold text-slate-600 transition" title="普通"><span class="inline-block w-3.5 rounded-full bg-slate-700" style="height:3.5px;"></span>中</button>
-            <button type="button" data-w="5" onclick="setHwWidth(5, this)" class="hw-width-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border-2 border-slate-200 bg-white text-xs font-bold text-slate-600 transition" title="太い"><span class="inline-block w-3.5 rounded-full bg-slate-700" style="height:5.5px;"></span>太</button>
-            <span class="w-px h-5 bg-slate-200"></span>
-            <button type="button" id="hwEraserBtn" onclick="toggleHwEraser()" class="text-xs font-bold px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition"><i class="fa-solid fa-eraser mr-1"></i>消しゴム</button>
-            <button type="button" onclick="undoHandwriting()" class="text-xs font-bold px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition"><i class="fa-solid fa-rotate-left mr-1"></i>戻る</button>
-            <button type="button" onclick="clearHandwriting()" class="text-xs font-bold px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-500 transition">全消し</button>
-            <button type="button" onclick="setHandwritingMode(false)" class="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white transition">終わる</button>
-        </div>
 
         </div>
 
@@ -2690,7 +2671,6 @@
         });
 
         function showHomeView() {
-            setHandwritingMode(false);
             exitArchiveView();
             document.getElementById('view-home').classList.remove('hidden');
             document.getElementById('view-tasks').classList.add('hidden');
@@ -5752,7 +5732,6 @@
             if (next && !swapMode) {
                 const banner = document.getElementById('archiveViewBanner');
                 if (banner && !banner.classList.contains('hidden')) { showToast('アーカイブ表示中は入れ替えできません'); return; }
-                if (handwritingMode) setHandwritingMode(false);
             }
             swapMode = next;
             if (!swapMode) swapFirst = null;
@@ -5860,429 +5839,6 @@
             renderScheduleTable();
             showToast('コマを入れ替えました');
         }
-
-        // ===== 週案への手書き =====
-        let handwritingMode = false;
-        let hwDrawing = false;
-        let hwCurrentStroke = null;
-        let hwRectCache = null;
-        let hwFilt = null;
-        let hwRawPrev = null;
-        let hwPress = 0.5;
-        let hwVel = 0;
-        let hwRafId = 0;
-        let hwPredictedPts = [];
-        function hwRequestDraw() {
-            if (hwRafId) return;
-            hwRafId = requestAnimationFrame(() => { hwRafId = 0; redrawActiveHandwriting(); });
-        }
-        let hwEraserOn = false;
-        let hwColorValue = '#1e293b';
-        let hwWidthValue = 1.5;
-        try { const sw = parseFloat(localStorage.getItem('sa_hw_width') || ''); if (sw) hwWidthValue = sw; } catch (e) {}
-        function setHwWidth(w, btn) {
-            hwWidthValue = w;
-            try { localStorage.setItem('sa_hw_width', String(w)); } catch (e) {}
-            document.querySelectorAll('.hw-width-btn').forEach(b => {
-                const on = parseFloat(b.dataset.w) === w;
-                b.classList.toggle('border-amber-400', on);
-                b.classList.toggle('border-slate-200', !on);
-            });
-        }
-
-        function setHandwritingMode(on) {
-            handwritingMode = !!on;
-            const canvas = document.getElementById('handwritingCanvas');
-            const tools = document.getElementById('hwTools');
-            const btn = document.getElementById('hwToggleBtn');
-            if (canvas) canvas.style.pointerEvents = handwritingMode ? 'auto' : 'none';
-            if (tools) tools.classList.toggle('hidden', !handwritingMode);
-            if (btn) {
-                btn.style.background = handwritingMode ? '#fcd34d' : '';
-                btn.style.color = handwritingMode ? '#1e293b' : '';
-            }
-            if (handwritingMode) updateHandwritingLayer();
-        }
-        function toggleHandwritingMode() {
-            if (!handwritingMode) {
-                const banner = document.getElementById('archiveViewBanner');
-                if (banner && !banner.classList.contains('hidden')) { showToast('アーカイブ表示中は手書きできません'); return; }
-                if (sidePanelOpen && !sidePanelPrintRestore) { showToast('パネルを閉じると手書きできます'); return; }
-                if (swapMode) toggleSwapMode(false);
-            }
-            setHandwritingMode(!handwritingMode);
-        }
-        function setHwColor(color, btn) {
-            hwColorValue = color;
-            hwEraserOn = false;
-            const eraserBtn = document.getElementById('hwEraserBtn');
-            if (eraserBtn) { eraserBtn.classList.remove('bg-amber-200', 'text-amber-900'); eraserBtn.classList.add('bg-slate-100', 'text-slate-600'); }
-            document.querySelectorAll('.hw-color-btn').forEach(b => {
-                b.classList.remove('border-amber-400');
-                b.classList.add('border-slate-200');
-            });
-            if (btn) { btn.classList.remove('border-slate-200'); btn.classList.add('border-amber-400'); }
-        }
-        function toggleHwEraser() {
-            hwEraserOn = !hwEraserOn;
-            const eraserBtn = document.getElementById('hwEraserBtn');
-            if (eraserBtn) {
-                eraserBtn.classList.toggle('bg-amber-200', hwEraserOn);
-                eraserBtn.classList.toggle('text-amber-900', hwEraserOn);
-                eraserBtn.classList.toggle('bg-slate-100', !hwEraserOn);
-                eraserBtn.classList.toggle('text-slate-600', !hwEraserOn);
-            }
-        }
-        function undoHandwriting() {
-            if (hwDrawing) { hwDrawing = false; hwCurrentStroke = null; hwFilt = null; hwRawPrev = null; hwRectCache = null; }
-            if (!currentHandwriting.length) return;
-            currentHandwriting.pop();
-            hwPredictedPts = [];
-            redrawHandwriting();
-            redrawActiveHandwriting();
-            saveCurrentWeekData();
-        }
-        function clearHandwriting() {
-            if (!currentHandwriting.length) return;
-            if (!confirm('この週の手書きを全部消しますか？')) return;
-            currentHandwriting = [];
-            redrawHandwriting();
-            saveCurrentWeekData();
-        }
-        function updateHandwritingLayer() {
-            const canvas = document.getElementById('handwritingCanvas');
-            if (!canvas) return;
-            const ac = document.getElementById('handwritingActiveCanvas');
-            if (sidePanelOpen && !sidePanelPrintRestore) {
-                canvas.style.display = 'none';
-                if (ac) ac.style.display = 'none';
-                if (handwritingMode) setHandwritingMode(false);
-                return;
-            }
-            const hasStrokes = Array.isArray(currentHandwriting) && currentHandwriting.length > 0;
-            if (!handwritingMode && !hasStrokes) {
-                // 手書きを使っていない週ではレイヤー自体を表示しない（一部の環境で透明なキャンバスが黒く描画され、週案の表が真っ黒になる不具合への対策）
-                canvas.style.display = 'none';
-                if (ac) ac.style.display = 'none';
-                return;
-            }
-            canvas.style.display = '';
-            if (ac) ac.style.display = '';
-            const w = canvas.clientWidth;
-            const h = canvas.clientHeight;
-            if (!w || !h) return;
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            canvas.width = Math.round(w * dpr);
-            canvas.height = Math.round(h * dpr);
-            if (ac) { ac.width = Math.round(w * dpr); ac.height = Math.round(h * dpr); }
-            redrawHandwriting();
-            redrawActiveHandwriting();
-        }
-        function redrawHandwriting() {
-            const canvas = document.getElementById('handwritingCanvas');
-            if (!canvas || !canvas.width || !canvas.height) return;
-            const ctx = canvas.getContext('2d');
-            if (!ctx) return;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            currentHandwriting.forEach(st => {
-                if (!st || !Array.isArray(st.pts) || !st.pts.length) return;
-                if (hwDrawing && st === hwCurrentStroke) return;
-                if (st.v === 2) { hwFillStroke(ctx, st, canvas); return; }
-                ctx.strokeStyle = st.c || '#1e293b';
-                ctx.fillStyle = st.c || '#1e293b';
-                ctx.lineWidth = Math.max(1, (st.w || 0.004) * canvas.width);
-                if (st.pts.length === 1) {
-                    ctx.beginPath();
-                    ctx.arc(st.pts[0][0] * canvas.width, st.pts[0][1] * canvas.height, ctx.lineWidth / 2, 0, Math.PI * 2);
-                    ctx.fill();
-                    return;
-                }
-                const P = st.pts;
-                ctx.beginPath();
-                ctx.moveTo(P[0][0] * canvas.width, P[0][1] * canvas.height);
-                if (P.length === 2) {
-                    ctx.lineTo(P[1][0] * canvas.width, P[1][1] * canvas.height);
-                } else {
-                    const e0 = hwSegEnd(P[0], P[1], canvas.width, canvas.height);
-                    ctx.lineTo(e0[0] * canvas.width, e0[1] * canvas.height);
-                    for (let i = 1; i < P.length - 1; i++) {
-                        const ei = hwSegEnd(P[i], P[i + 1], canvas.width, canvas.height);
-                        ctx.quadraticCurveTo(P[i][0] * canvas.width, P[i][1] * canvas.height, ei[0] * canvas.width, ei[1] * canvas.height);
-                    }
-                    ctx.lineTo(P[P.length - 1][0] * canvas.width, P[P.length - 1][1] * canvas.height);
-                }
-                ctx.stroke();
-            });
-        }
-        function redrawActiveHandwriting() {
-            const ac = document.getElementById('handwritingActiveCanvas');
-            if (!ac || !ac.width || !ac.height) return;
-            const ctx = ac.getContext('2d', { desynchronized: true });
-            if (!ctx) return;
-            ctx.clearRect(0, 0, ac.width, ac.height);
-            const st = hwCurrentStroke;
-            if (!st || !hwDrawing || !Array.isArray(st.pts) || !st.pts.length) return;
-            if (st.v === 2) {
-                const pts = (hwPredictedPts && hwPredictedPts.length) ? st.pts.concat(hwPredictedPts) : st.pts;
-                hwFillStroke(ctx, { c: st.c, w: st.w, v: 2, pts: pts }, ac);
-            }
-        }
-        function hwPos(e) {
-            const canvas = document.getElementById('handwritingCanvas');
-            const r = hwRectCache || canvas.getBoundingClientRect();
-            return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
-        }
-        function hwRound(v) { return Math.round(v * 10000) / 10000; }
-        function hwRound2(v) { return Math.round(v * 100) / 100; }
-        function hwSegEnd(a, b, W, H) {
-            const dx = (b[0] - a[0]) * W;
-            const dy = (b[1] - a[1]) * H;
-            const d = Math.sqrt(dx * dx + dy * dy);
-            let t = d / 24;
-            if (t < 0.15) t = 0.15;
-            if (t > 1) t = 1;
-            return [a[0] + (b[0] - a[0]) * 0.5 * t, a[1] + (b[1] - a[1]) * 0.5 * t];
-        }
-        function hwDrawSegment(a, b, st) {
-            const canvas = document.getElementById('handwritingCanvas');
-            const ctx = canvas.getContext('2d');
-            ctx.strokeStyle = st.c;
-            ctx.lineWidth = Math.max(1, st.w * canvas.width);
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.beginPath();
-            ctx.moveTo(a[0] * canvas.width, a[1] * canvas.height);
-            ctx.lineTo(b[0] * canvas.width, b[1] * canvas.height);
-            ctx.stroke();
-        }
-        function hwDrawQuad(a, ctrl, b, st) {
-            const canvas = document.getElementById('handwritingCanvas');
-            const ctx = canvas.getContext('2d');
-            ctx.strokeStyle = st.c;
-            ctx.lineWidth = Math.max(1, st.w * canvas.width);
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.beginPath();
-            ctx.moveTo(a[0] * canvas.width, a[1] * canvas.height);
-            ctx.quadraticCurveTo(ctrl[0] * canvas.width, ctrl[1] * canvas.height, b[0] * canvas.width, b[1] * canvas.height);
-            ctx.stroke();
-        }
-        function hwDrawDot(p, st) {
-            const canvas = document.getElementById('handwritingCanvas');
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = st.c;
-            ctx.beginPath();
-            ctx.arc(p[0] * canvas.width, p[1] * canvas.height, Math.max(1, st.w * canvas.width) / 2, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        function hwPointRadius(st, i, cum, total, W) {
-            const pt = st.pts[i];
-            const p = (pt.length > 2 && typeof pt[2] === 'number') ? pt[2] : 0.5;
-            let f = 0.3 + 0.8 * p;
-            const taperLen = Math.min(14, Math.max(4, st.w * W * 2));
-            const ts = Math.min(1, cum / taperLen);
-            const te = Math.min(1, (total - cum) / taperLen);
-            f *= 0.2 + 0.8 * Math.min(ts, te);
-            return Math.max(0.6, (st.w * W) / 2 * f);
-        }
-        function hwFillStroke(ctx, st, canvas) {
-            const W = canvas.width, H = canvas.height;
-            const pts = st.pts;
-            const P = pts.map(pt => [pt[0] * W, pt[1] * H]);
-            ctx.fillStyle = st.c || '#1e293b';
-            if (P.length === 1) {
-                const r = Math.max(1, (st.w * W) / 2 * 0.55);
-                ctx.beginPath();
-                ctx.arc(P[0][0], P[0][1], r, 0, Math.PI * 2);
-                ctx.fill();
-                return;
-            }
-            const cum = [0];
-            for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-            const total = cum[cum.length - 1];
-            let R = pts.map((pt, i) => hwPointRadius(st, i, cum[i], total, W));
-            R = R.map((r, i) => {
-                const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)];
-                return (a + r * 2 + b) / 4;
-            });
-            const left = [], right = [];
-            let prevDir = [1, 0], startDir = [1, 0], endDir = [1, 0];
-            for (let i = 0; i < P.length; i++) {
-                const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)];
-                let dx = b[0] - a[0], dy = b[1] - a[1];
-                const len = Math.hypot(dx, dy);
-                if (len < 1e-6) { dx = prevDir[0]; dy = prevDir[1]; } else { dx /= len; dy /= len; prevDir = [dx, dy]; }
-                if (i === 0) startDir = [dx, dy];
-                endDir = [dx, dy];
-                left.push([P[i][0] + (-dy) * R[i], P[i][1] + dx * R[i]]);
-                right.push([P[i][0] - (-dy) * R[i], P[i][1] - dx * R[i]]);
-            }
-            const n = P.length;
-            ctx.beginPath();
-            ctx.moveTo(left[0][0], left[0][1]);
-            for (let i = 1; i < n; i++) ctx.lineTo(left[i][0], left[i][1]);
-            ctx.quadraticCurveTo(P[n - 1][0] + endDir[0] * R[n - 1], P[n - 1][1] + endDir[1] * R[n - 1], right[n - 1][0], right[n - 1][1]);
-            for (let i = n - 2; i >= 0; i--) ctx.lineTo(right[i][0], right[i][1]);
-            ctx.quadraticCurveTo(P[0][0] - startDir[0] * R[0], P[0][1] - startDir[1] * R[0], left[0][0], left[0][1]);
-            ctx.closePath();
-            ctx.fill();
-            ctx.strokeStyle = st.c || '#1e293b';
-            ctx.lineWidth = 1;
-            ctx.lineJoin = 'round';
-            ctx.stroke();
-        }
-        function hwEraseAt(p) {
-            const before = currentHandwriting.length;
-            const r2 = 0.02 * 0.02;
-            currentHandwriting = currentHandwriting.filter(st => !(st.pts || []).some(pt => {
-                const dx = pt[0] - p[0];
-                const dy = pt[1] - p[1];
-                return dx * dx + dy * dy < r2;
-            }));
-            if (currentHandwriting.length !== before) redrawHandwriting();
-        }
-        (function initHandwriting() {
-            const canvas = document.getElementById('handwritingCanvas');
-            if (!canvas) return;
-            document.querySelectorAll('.hw-width-btn').forEach(b => {
-                const on = parseFloat(b.dataset.w) === hwWidthValue;
-                b.classList.toggle('border-amber-400', on);
-                b.classList.toggle('border-slate-200', !on);
-            });
-            canvas.addEventListener('pointerdown', e => {
-                if (!handwritingMode) return;
-                if (e.pointerType === 'touch') {
-                    if (hwTouchId === null) { hwTouchId = e.pointerId; hwTouchLast = [e.clientX, e.clientY]; }
-                    return;
-                }
-                e.preventDefault();
-                try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-                hwRectCache = canvas.getBoundingClientRect();
-                const p = hwPos(e);
-                hwDrawing = true;
-                if (hwEraserOn) { hwEraseAt(p); return; }
-                const p0 = (e.pointerType === 'pen' && e.pressure > 0) ? e.pressure : 0.5;
-                hwFilt = p.slice();
-                hwRawPrev = p.slice();
-                hwPress = p0;
-                hwVel = 0;
-                hwPredictedPts = [];
-                hwCurrentStroke = { c: hwColorValue, w: hwWidthValue / (canvas.clientWidth || 1), v: 2, pts: [[hwRound(p[0]), hwRound(p[1]), hwRound2(p0)]] };
-                currentHandwriting.push(hwCurrentStroke);
-                hwRequestDraw();
-            });
-            let hwTouchId = null;
-            let hwTouchLast = null;
-            const hwScrollTarget = () => {
-                let el = canvas.parentElement;
-                while (el && el !== document.body) {
-                    const cs = getComputedStyle(el);
-                    if (/(auto|scroll)/.test(cs.overflowX + ' ' + cs.overflowY) && (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight)) return el;
-                    el = el.parentElement;
-                }
-                return null;
-            };
-            canvas.addEventListener('pointermove', e => {
-                if (hwTouchId === null || e.pointerId !== hwTouchId || !hwTouchLast) return;
-                let rx = -(e.clientX - hwTouchLast[0]);
-                let ry = -(e.clientY - hwTouchLast[1]);
-                hwTouchLast = [e.clientX, e.clientY];
-                const t = hwScrollTarget();
-                if (t) {
-                    const ox = t.scrollLeft; t.scrollLeft += rx; rx -= (t.scrollLeft - ox);
-                    const oy = t.scrollTop; t.scrollTop += ry; ry -= (t.scrollTop - oy);
-                }
-                if (rx || ry) window.scrollBy(rx, ry);
-            });
-            const hwTouchEnd = e => { if (e.pointerId === hwTouchId) { hwTouchId = null; hwTouchLast = null; } };
-            canvas.addEventListener('pointerup', hwTouchEnd);
-            canvas.addEventListener('pointercancel', hwTouchEnd);
-            canvas.addEventListener('pointermove', e => {
-                if (!hwDrawing || !handwritingMode) return;
-                const Wc = hwRectCache ? hwRectCache.width : canvas.clientWidth;
-                const Hc = hwRectCache ? hwRectCache.height : canvas.clientHeight;
-                const evs = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : null;
-                const list = (evs && evs.length) ? evs : [e];
-                for (const ev of list) {
-                    const p = hwPos(ev);
-                    if (hwEraserOn) { hwEraseAt(p); continue; }
-                    if (!hwCurrentStroke || !hwFilt || !hwRawPrev) return;
-                    const dxPx = (p[0] - hwRawPrev[0]) * Wc;
-                    const dyPx = (p[1] - hwRawPrev[1]) * Hc;
-                    const distPx = Math.sqrt(dxPx * dxPx + dyPx * dyPx);
-                    hwVel = hwVel * 0.6 + distPx * 0.4;
-                    let pRaw;
-                    if (ev.pointerType === 'pen' && ev.pressure > 0) pRaw = ev.pressure;
-                    else { pRaw = 1.15 - hwVel / 16; if (pRaw < 0.15) pRaw = 0.15; if (pRaw > 1) pRaw = 1; }
-                    hwPress = hwPress + (pRaw - hwPress) * 0.5;
-                    const alpha = Math.min(1, 0.62 + distPx * 0.03);
-                    hwFilt = [hwFilt[0] + (p[0] - hwFilt[0]) * alpha, hwFilt[1] + (p[1] - hwFilt[1]) * alpha];
-                    hwRawPrev = p;
-                    const pts = hwCurrentStroke.pts;
-                    const last = pts[pts.length - 1];
-                    const ddx = hwFilt[0] - last[0];
-                    const ddy = hwFilt[1] - last[1];
-                    if (ddx * ddx + ddy * ddy < 0.0008 * 0.0008) continue;
-                    pts.push([hwRound(hwFilt[0]), hwRound(hwFilt[1]), hwRound2(hwPress)]);
-                }
-                hwPredictedPts = [];
-                if (!hwEraserOn && hwCurrentStroke && hwFilt && typeof e.getPredictedEvents === 'function') {
-                    try {
-                        const preds = e.getPredictedEvents() || [];
-                        let f = hwFilt, rp = hwRawPrev, pr = hwPress, v = hwVel;
-                        let lastP = hwCurrentStroke.pts[hwCurrentStroke.pts.length - 1];
-                        const tmp = [];
-                        for (const pev of preds) {
-                            const pp = hwPos(pev);
-                            const dxPx = (pp[0] - rp[0]) * Wc;
-                            const dyPx = (pp[1] - rp[1]) * Hc;
-                            const distPx = Math.sqrt(dxPx * dxPx + dyPx * dyPx);
-                            v = v * 0.6 + distPx * 0.4;
-                            let pRaw;
-                            if (pev.pointerType === 'pen' && pev.pressure > 0) pRaw = pev.pressure;
-                            else { pRaw = 1.15 - v / 16; if (pRaw < 0.15) pRaw = 0.15; if (pRaw > 1) pRaw = 1; }
-                            pr = pr + (pRaw - pr) * 0.5;
-                            const alpha = Math.min(1, 0.62 + distPx * 0.03);
-                            f = [f[0] + (pp[0] - f[0]) * alpha, f[1] + (pp[1] - f[1]) * alpha];
-                            rp = pp;
-                            const ddx = f[0] - lastP[0];
-                            const ddy = f[1] - lastP[1];
-                            if (ddx * ddx + ddy * ddy < 0.0008 * 0.0008) continue;
-                            const np = [hwRound(f[0]), hwRound(f[1]), hwRound2(pr)];
-                            tmp.push(np);
-                            lastP = np;
-                            if (tmp.length >= 8) break;
-                        }
-                        hwPredictedPts = tmp;
-                    } catch (err) { hwPredictedPts = []; }
-                }
-                if (!hwEraserOn) hwRequestDraw();
-            });
-            const endStroke = () => {
-                if (!hwDrawing) return;
-                hwDrawing = false;
-                if (hwCurrentStroke && hwCurrentStroke.v === 2 && hwFilt) {
-                    const pts = hwCurrentStroke.pts;
-                    const last = pts[pts.length - 1];
-                    const ddx = hwFilt[0] - last[0];
-                    const ddy = hwFilt[1] - last[1];
-                    if (ddx * ddx + ddy * ddy >= 0.0004 * 0.0004) pts.push([hwRound(hwFilt[0]), hwRound(hwFilt[1]), hwRound2(hwPress)]);
-                }
-                hwCurrentStroke = null;
-                hwFilt = null;
-                hwRawPrev = null;
-                hwRectCache = null;
-                hwPredictedPts = [];
-                redrawHandwriting();
-                redrawActiveHandwriting();
-                saveCurrentWeekData();
-            };
-            canvas.addEventListener('pointerup', endStroke);
-            canvas.addEventListener('pointercancel', endStroke);
-            window.addEventListener('resize', () => { updateHandwritingLayer(); });
-        })();
 
         // ===== 朝の連絡（連絡帳） =====
         const RENRAKU_TARGETS_KEY = 'edu_renraku_targets';
@@ -6858,10 +6414,8 @@
             const wcEl = document.getElementById('weekCommentInput');
             if (bnEl) bnEl.value = savedData.bringNotes || '';
             if (wcEl) wcEl.value = savedData.weekComment || '';
-            currentHandwriting = Array.isArray(savedData.handwriting) ? JSON.parse(JSON.stringify(savedData.handwriting)) : [];
             footerLoadedForKey = getWeekKey(currentMonday);
             requestAnimationFrame(() => { fitFooterFonts(); syncFooterPrintText(); });
-            requestAnimationFrame(() => { updateHandwritingLayer(); });
             const dayNotes = loadDayNotes();
 
             let headerHtml = `<th class="w-20 md:w-24 p-2 text-center font-bold text-slate-700 bg-slate-200 border border-slate-800">時限/時間</th>`;
@@ -7250,7 +6804,6 @@
                 const wcInput = document.getElementById('weekCommentInput');
                 if (bnInput) existing.bringNotes = bnInput.value;
                 if (wcInput) existing.weekComment = wcInput.value;
-                existing.handwriting = currentHandwriting;
             }
 
             localStorage.setItem(key, JSON.stringify(existing));
@@ -7299,7 +6852,6 @@
         let sidePanelFocusIdx = 0;
         let sidePanelPrintRestore = false;
         const WEEK_SCHEDULE_LINKS_KEY = 'edu_week_schedule_links';
-        let currentHandwriting = [];
 
         function loadWeekScheduleLinks() {
             try { return JSON.parse(localStorage.getItem(WEEK_SCHEDULE_LINKS_KEY) || '{}'); } catch (e) { return {}; }
