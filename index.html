@@ -1298,6 +1298,7 @@
                         <button type="button" onclick="closeWeekMenu(); openHoursMonthModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-amber-50"><i class="fa-solid fa-calculator text-amber-500 w-5 text-center"></i>時数の計算</button>
                         <button type="button" onclick="closeWeekMenu(); openApplyTimetableModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-emerald-50"><i class="fa-solid fa-calendar-days text-emerald-600 w-5 text-center"></i><span id="applyTimetableBtnText">時間割を反映</span></button>
                         <button type="button" id="toggleWeekendBtn" onclick="closeWeekMenu(); toggleWeekendDisplay()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-emerald-50"><i class="fa-solid fa-calendar-week text-emerald-600 w-5 text-center"></i><span id="weekendToggleText">土日を表示</span></button>
+                        <button type="button" onclick="closeWeekMenu(); openMonthScheduleModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-blue-50"><i class="fa-solid fa-calendar-days text-blue-600 w-5 text-center"></i>月予定</button>
                         <button type="button" id="swapToggleBtn" onclick="closeWeekMenu(); toggleSwapMode()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-amber-50"><i class="fa-solid fa-arrow-right-arrow-left text-amber-600 w-5 text-center"></i>コマの入れ替え</button>
                         <button type="button" id="clearBtn" onclick="closeWeekMenu(); clearCurrentWeekSchedule()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-red-600 transition text-left touch-target hover:bg-red-50"><i class="fa-solid fa-trash text-red-500 w-5 text-center"></i>クリア</button>
                         <button type="button" onclick="closeWeekMenu(); window.print()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-slate-700 transition text-left touch-target hover:bg-slate-100"><i class="fa-solid fa-print text-slate-500 w-5 text-center"></i>印刷/PDF</button>
@@ -1448,6 +1449,39 @@
 
     <!-- MODALS -->
     
+    <!-- Modal: 月予定（ドライブの月間予定表） -->
+    <div id="month-schedule-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 modal-backdrop">
+        <div class="bg-white rounded-3xl border-2 border-slate-800 max-w-3xl w-full p-5 shadow-2xl space-y-3 max-h-[92vh] flex flex-col">
+            <div class="flex justify-between items-center border-b pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xl border border-blue-300"><i class="fa-solid fa-calendar-days"></i></div>
+                    <h3 class="font-bold text-slate-800 text-lg">月予定</h3>
+                </div>
+                <button onclick="closeModal('month-schedule-modal')" class="text-slate-400 hover:text-slate-700 text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex items-center justify-center gap-3">
+                <button onclick="shiftMonthSchedule(-1)" class="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-100 border border-slate-300 text-slate-600 hover:bg-slate-50 font-bold" title="前の月"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                <span id="monthScheduleLabel" class="text-lg font-bold text-slate-800 min-w-[130px] text-center"></span>
+                <button onclick="shiftMonthSchedule(1)" class="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-100 border border-slate-300 text-slate-600 hover:bg-slate-50 font-bold" title="次の月"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+            </div>
+            <div class="border border-slate-300 rounded-xl overflow-hidden bg-slate-50 flex flex-col w-full flex-1 min-h-[320px]" style="height:56vh;">
+                <iframe id="monthScheduleFrame" class="w-full hidden bg-white flex-1 min-h-0 h-full" title="月予定プレビュー"></iframe>
+                <div id="monthScheduleEmpty" class="p-4 text-sm text-slate-500 leading-relaxed flex-1">
+                    この月の月予定はまだ登録されていません。<br>
+                    ドライブの「R8 月間予定表」フォルダにスキャンを入れると、毎朝7時5分に自動で登録されます。下の欄にリンクを貼っても表示できます。
+                </div>
+            </div>
+            <div class="flex gap-2 items-center">
+                <a id="monthScheduleOpenBtn" href="#" target="_blank" rel="noopener" class="hidden flex-1 text-center bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold px-3 py-2.5 rounded-lg transition">ドライブで開く</a>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <label class="text-[11px] font-bold text-slate-400 whitespace-nowrap">リンク</label>
+                <input id="monthScheduleLinkInput" type="text" placeholder="https://drive.google.com/file/d/..." class="flex-1 min-w-0 text-[11px] text-slate-500 border border-slate-200 rounded px-1.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-400">
+                <button onclick="saveMonthScheduleLink()" class="bg-slate-600 hover:bg-slate-500 text-white text-[11px] font-bold px-2.5 py-1.5 rounded transition">保存</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal 1: Hours Calculation - Month Selection Modal -->
     <div id="hours-month-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 modal-backdrop">
         <div class="bg-white rounded-3xl border-2 border-slate-800 max-w-md w-full p-6 shadow-2xl space-y-5">
@@ -7280,6 +7314,68 @@
             localStorage.setItem(WEEK_SCHEDULE_LINKS_KEY, JSON.stringify(links));
             refreshSidePanel(true);
             showToast(v ? '週予定のリンクを保存しました' : '週予定のリンクを削除しました');
+        }
+
+
+        // ===== 月予定（ドライブの月間予定表を月ごとに表示） =====
+        const MONTH_SCHEDULE_LINKS_KEY = 'edu_month_schedule_links';
+        let monthScheduleCursor = null; // Date（その月の1日）
+        function loadMonthScheduleLinks() {
+            try { return JSON.parse(localStorage.getItem(MONTH_SCHEDULE_LINKS_KEY) || '{}'); } catch (e) { return {}; }
+        }
+        function monthScheduleKey(d) {
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+        }
+        function openMonthScheduleModal() {
+            const base = (typeof currentMonday !== 'undefined' && currentMonday) ? new Date(currentMonday) : new Date();
+            monthScheduleCursor = new Date(base.getFullYear(), base.getMonth(), 1);
+            openModal('month-schedule-modal');
+            refreshMonthSchedule();
+        }
+        function shiftMonthSchedule(delta) {
+            if (!monthScheduleCursor) monthScheduleCursor = new Date();
+            monthScheduleCursor = new Date(monthScheduleCursor.getFullYear(), monthScheduleCursor.getMonth() + delta, 1);
+            refreshMonthSchedule();
+        }
+        function refreshMonthSchedule() {
+            if (!monthScheduleCursor) return;
+            const key = monthScheduleKey(monthScheduleCursor);
+            const links = loadMonthScheduleLinks();
+            const url = links[key] || '';
+            const label = document.getElementById('monthScheduleLabel');
+            if (label) label.textContent = monthScheduleCursor.getFullYear() + '年' + (monthScheduleCursor.getMonth() + 1) + '月';
+            const frame = document.getElementById('monthScheduleFrame');
+            const empty = document.getElementById('monthScheduleEmpty');
+            const openBtn = document.getElementById('monthScheduleOpenBtn');
+            const input = document.getElementById('monthScheduleLinkInput');
+            if (input && document.activeElement !== input) input.value = url;
+            const preview = drivePreviewUrl(url);
+            if (frame && empty) {
+                if (preview) {
+                    if (frame.getAttribute('src') !== preview) frame.src = preview;
+                    frame.classList.remove('hidden');
+                    empty.classList.add('hidden');
+                } else {
+                    frame.removeAttribute('src');
+                    frame.classList.add('hidden');
+                    empty.classList.remove('hidden');
+                }
+            }
+            if (openBtn) {
+                if (preview) { openBtn.href = driveOpenUrl(url); openBtn.classList.remove('hidden'); }
+                else openBtn.classList.add('hidden');
+            }
+        }
+        function saveMonthScheduleLink() {
+            const input = document.getElementById('monthScheduleLinkInput');
+            if (!input || !monthScheduleCursor) return;
+            const links = loadMonthScheduleLinks();
+            const key = monthScheduleKey(monthScheduleCursor);
+            const v = (input.value || '').trim();
+            if (v) links[key] = v; else delete links[key];
+            localStorage.setItem(MONTH_SCHEDULE_LINKS_KEY, JSON.stringify(links));
+            refreshMonthSchedule();
+            showToast(v ? '月予定のリンクを保存しました' : '月予定のリンクを削除しました');
         }
 
         window.addEventListener('beforeprint', () => {
