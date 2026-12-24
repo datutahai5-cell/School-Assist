@@ -1451,7 +1451,7 @@
     
     <!-- Modal: 月予定（ドライブの月間予定表） -->
     <div id="month-schedule-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 modal-backdrop">
-        <div class="bg-white rounded-3xl border-2 border-slate-800 max-w-6xl w-full p-4 shadow-2xl space-y-2 max-h-[96vh] flex flex-col">
+        <div class="bg-white rounded-3xl border-2 border-slate-800 max-w-6xl w-full p-4 shadow-2xl space-y-2 h-[96vh] max-h-[96vh] flex flex-col">
             <div class="flex justify-between items-center border-b pb-3">
                 <div class="flex items-center gap-2.5">
                     <div class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xl border border-blue-300"><i class="fa-solid fa-calendar-days"></i></div>
@@ -1464,7 +1464,7 @@
                 <span id="monthScheduleLabel" class="text-lg font-bold text-slate-800 min-w-[130px] text-center"></span>
                 <button onclick="shiftMonthSchedule(1)" class="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-100 border border-slate-300 text-slate-600 hover:bg-slate-50 font-bold" title="次の月"><i class="fa-solid fa-chevron-right text-xs"></i></button>
             </div>
-            <div class="border border-slate-300 rounded-xl overflow-hidden bg-slate-50 flex flex-col w-full flex-1 min-h-[320px]" style="height:78vh;">
+            <div class="border border-slate-300 rounded-xl overflow-hidden bg-slate-50 flex flex-col w-full flex-1 min-h-0">
                 <iframe id="monthScheduleFrame" class="w-full hidden bg-white flex-1 min-h-0 h-full" title="月予定プレビュー"></iframe>
                 <div id="monthScheduleEmpty" class="p-4 text-sm text-slate-500 leading-relaxed flex-1">
                     この月の月予定はまだ登録されていません。<br>
